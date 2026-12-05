@@ -87,7 +87,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Russia:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Israel:'Ligat Ha\'al',Finland:'Veikkausliiga',Iceland:'Úrvalsdeild',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Bosnia:'Premijer Liga',Albania:'Superliga',Kosovo:'Superliga','North-Macedonia':'First League',Montenegro:'First League',Belarus:'Premier League',Lithuania:'A Lyga',Latvia:'Virsliga',Estonia:'Meistriliiga',Georgia:'Erovnuli Liga',Armenia:'Premier League',Azerbaijan:'Premyer Liqa',Kazakhstan:'Premier League',Moldova:'Super Liga',Luxembourg:'National Division',Malta:'Premier League','Faroe-Islands':'Meistaradeildin',Andorra:'1a Divisió','San-Marino':'Campionato',Gibraltar:'National League'};
 const BAD=/\b(2|II|B|U\d+|Women|Youth|Reserve|Cup|Play|Amateur|Second|Division 2|Liga 2|League 2|One|Championship|Juniors)\b/i;
 let key=location.hash==='#demo'?'demo':LS.get('key',''),thr=LS.get('thr',80),st2=LS.get('st2',6),tab='live',timer=null,inflight=false;
-const S={stand:LS.get('stand',{}),snap:LS.get('snap',{}),odds:LS.get('odds',{}),cal:LS.get('cal',null),leagues:LS.get('leagues',null),off:LS.get('off',{}),teams:LS.get('teams2',{}),live:[],pre:[],xg:{},used:null};
+const S={done:LS.get('done',{}),seen:{},stand:LS.get('stand',{}),snap:LS.get('snap',{}),odds:LS.get('odds',{}),cal:LS.get('cal',null),leagues:LS.get('leagues',null),off:LS.get('off',{}),teams:LS.get('teams2',{}),live:[],pre:[],xg:{},used:null};
 async function api(path){
   if(key==='demo')return Demo.api(path);
   const r=await fetch(API+path,{headers:{'x-apisports-key':key}});
@@ -166,8 +166,10 @@ async function standings(league,season,ttl){const k=league+'_'+season,c=S.stand[
   const o={t:Date.now(),rows,multi:groups.length>1};S.stand[k]=o;LS.set('stand',S.stand);return o}
 function liveRows(lg,season){const s=S.stand[lg+'_'+season];if(!s)return null;
   const rows=s.rows.map(r=>({...r,o:r.r,lv:null}));const by=new Map(rows.map(r=>[r.id,r]));
-  for(const f of S.live){if(f.league.id!==lg)continue;const gh=f.goals.home??0,ga=f.goals.away??0;
-    const H=by.get(f.teams.home.id),A=by.get(f.teams.away.id);if(!H||!A)continue;
+  const pend=Object.values(S.done).filter(d=>d.lg===lg&&!S.live.some(f=>f.fixture.id===d.id)).filter(d=>{const H=by.get(d.h),A=by.get(d.a);return H&&A&&H.pl===d.plh&&A.pl===d.pla});
+  const list=[...S.live.filter(f=>f.league.id===lg).map(f=>({h:f.teams.home.id,a:f.teams.away.id,gh:f.goals.home??0,ga:f.goals.away??0})),...pend];
+  for(const f of list){const gh=f.gh,ga=f.ga;
+    const H=by.get(f.h),A=by.get(f.a);if(!H||!A)continue;
     const upd=(r,gf,gc)=>{r.pl=(r.pl||0)+1;r.gf=(r.gf||0)+gf;r.ga=(r.ga||0)+gc;r.gd=(r.gd||0)+gf-gc;r.p+=gf>gc?3:gf===gc?1:0;r.lv=gf>gc?'W':gf===gc?'D':'L'};
     upd(H,gh,ga);upd(A,ga,gh)}
   const groups=[...new Set(rows.map(r=>r.g))];
@@ -189,6 +191,15 @@ async function refreshLive(){
   await withLimit(live,4,f=>oddsFor(f));
   S.live=live;
   await standFor(live,15*6e4);
+  // remember official played counts while live; when a match disappears, fetch its final score and keep counting it until the official table includes it
+  for(const f of live){const s=S.stand[f.league.id+'_'+f.league.season];const H=s&&s.rows.find(r=>r.id===f.teams.home.id),A=s&&s.rows.find(r=>r.id===f.teams.away.id);
+    const o=S.done[f.fixture.id]||{};S.done[f.fixture.id]={id:f.fixture.id,lg:f.league.id,h:f.teams.home.id,a:f.teams.away.id,gh:f.goals.home??0,ga:f.goals.away??0,plh:o.plh??H?.pl,pla:o.pla??A?.pl,t:Date.now()}}
+  const gone=Object.values(S.done).filter(d=>!live.some(f=>f.fixture.id===d.id)&&!d.fin);
+  for(let i=0;i<gone.length;i+=20){try{const r=await api('/fixtures?ids='+gone.slice(i,i+20).map(d=>d.id).join('-'));for(const f of r){const d=S.done[f.fixture.id];if(!d)continue;d.gh=f.goals.home??d.gh;d.ga=f.goals.away??d.ga;if(['FT','AET','PEN'].includes(f.fixture.status.short))d.fin=1;else if(['PST','CANC','ABD','AWD','WO'].includes(f.fixture.status.short))delete S.done[f.fixture.id]}}catch(_){}}
+  for(const k in S.done)if(Date.now()-S.done[k].t>8*36e5)delete S.done[k];
+  LS.set('done',S.done);
+  // refresh official table sooner for leagues with finished-but-pending matches
+  const pl=[...new Set(Object.values(S.done).filter(d=>d.fin).map(d=>d.lg))];for(const lg of pl){const k=Object.keys(S.stand).find(x=>x.startsWith(lg+'_'));if(k){const [l,se]=k.split('_');await standings(+l,+se,5*6e4).catch(()=>{})}}
   S.live=live;
 }
 async function refreshPre(){
