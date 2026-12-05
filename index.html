@@ -185,14 +185,20 @@ function recordSnap(d){const st=statsOf(d);if(!st)return;const id=d.fixture.id,m
   const a=S.snap[id]=S.snap[id]||[];const last=a[a.length-1];if(last&&last.m===m){a[a.length-1]={m,t:Date.now(),...st}}else a.push({m,t:Date.now(),...st});if(a.length>130)a.splice(0,a.length-130);
   const now=Date.now();for(const k in S.snap){const z=S.snap[k];if(!z.length||now-z[z.length-1].t>3*36e5)delete S.snap[k]}LS.set('snap',S.snap)}
 function momentum(fx,L){const a=S.snap[fx.fixture.id];if(!a||a.length<2)return null;const cur=a[a.length-1];
-  let base=a[0];for(const s of a){if(s.m<=cur.m-10)base=s}const span=cur.m-base.m;if(span<5)return{span,wait:true};
+  const T=cur.m-10;let base,partial=false;
+  const ex=a.find(s=>s.m===T);
+  if(ex)base=ex;else{let lo=null,hi=null;for(const s of a){if(s.m<T)lo=s;else if(s.m>T&&!hi)hi=s}
+    if(lo&&hi){const f=(T-lo.m)/(hi.m-lo.m);const mix=(x,y)=>{const o={};for(const k of ['sh','sot','cor','xg','box'])o[k]=x[k]!=null&&y[k]!=null?x[k]+(y[k]-x[k])*f:(y[k]??x[k]);o.all={};for(const k of new Set([...Object.keys(x.all||{}),...Object.keys(y.all||{})]))o.all[k]=(x.all?.[k]??y.all?.[k])+((y.all?.[k]??x.all?.[k])-(x.all?.[k]??y.all?.[k]))*f;return o};
+      base={m:T,h:mix(lo.h,hi.h),a:mix(lo.a,hi.a)}}
+    else{base=a[0];partial=true}}
+  const span=cur.m-base.m;if(span<5)return{span,wait:true};
   const dl=(x,y,k)=>Math.max(0,(x[k]??0)-(y[k]??0));
   const proxy=(c,b)=>{const xg=c.xg!=null&&b.xg!=null?Math.max(0,c.xg-b.xg):null;const est=0.07*dl(c,b,'sh')+0.13*dl(c,b,'sot')+0.03*dl(c,b,'cor');return xg!=null?(xg*0.7+est*0.3):est};
   const ph=proxy(cur.h,base.h),pa=proxy(cur.a,base.a);
   const series=[];for(let i=1;i<a.length;i++){const x=a[i],y=a[i-1];series.push({m:x.m,h:proxy(x.h,y.h),a:proxy(x.a,y.a),dm:Math.max(1,x.m-y.m)})}
   const eh=L.lH*span/93*1.15,ea=L.lA*span/93*1.15;
   const cl=x=>Math.max(0.65,Math.min(1.6,x));
-  return{span,cur,base,series,from:base.m,to:cur.m,mh:cl((ph+eh)/(2*eh)),ma:cl((pa+ea)/(2*ea)),ph,pa,eh,ea,d:{h:{sh:dl(cur.h,base.h,'sh'),sot:dl(cur.h,base.h,'sot'),cor:dl(cur.h,base.h,'cor')},a:{sh:dl(cur.a,base.a,'sh'),sot:dl(cur.a,base.a,'sot'),cor:dl(cur.a,base.a,'cor')}}}}
+  return{span,partial,cur,base,series,from:base.m,to:cur.m,mh:cl((ph+eh)/(2*eh)),ma:cl((pa+ea)/(2*ea)),ph,pa,eh,ea,d:{h:{sh:dl(cur.h,base.h,'sh'),sot:dl(cur.h,base.h,'sot'),cor:dl(cur.h,base.h,'cor')},a:{sh:dl(cur.a,base.a,'sh'),sot:dl(cur.a,base.a,'sot'),cor:dl(cur.a,base.a,'cor')}}}}
 async function standings(league,season,ttl){const k=league+'_'+season,c=S.stand[k];if(c&&Date.now()-c.t<(ttl||6*36e5))return c;
   const r=await api(`/standings?league=${league}&season=${season}`);const groups=r[0]?.league?.standings||[];
   const rows=[];for(const g of groups)for(const x of g)rows.push({r:x.rank,id:x.team?.id,n:x.team?.name,p:x.points,pl:x.all?.played,gd:x.goalsDiff,gf:x.all?.goals?.for,ga:x.all?.goals?.against,f:x.form,d:x.description,g:x.group});
@@ -402,16 +408,21 @@ function momSec(o,fx){const m=o.mo;if(!m)return'';if(m.wait)return`<p class="not
   const keys=[...new Set([...Object.keys(cH),...Object.keys(cA)])];
   const pctT=k=>/Possession|%/.test(k);
   const fmt=(v,k)=>k==='expected_goals'||k==='goals_prevented'?v.toFixed(2):pctT(k)?Math.round(v)+'%':Math.round(v);
-  const rows=keys.map(k=>{let h,a2;if(pctT(k)){h=cH[k]??0;a2=cA[k]??0}else{h=Math.max(0,(cH[k]??0)-(bH[k]??0));a2=Math.max(0,(cA[k]??0)-(bA[k]??0))}
-    const tot=h+a2,w=tot?h/tot*100:50;return`<div class="sr"><div class="lb">${esc(GR[k]||k)}${pctT(k)?' (σύνολο αγώνα)':''}</div><span class="v">${fmt(h,k)}</span><div class="dual"><i style="width:${w.toFixed(0)}%"></i></div><span class="v">${fmt(a2,k)}</span></div>`}).join('');
+  const D=(c,b,k)=>Math.max(0,(c[k]??0)-(b[k]??0));
+  const pH=D(cH,bH,'Total passes'),pA=D(cA,bA,'Total passes'),aH=D(cH,bH,'Passes accurate'),aA=D(cA,bA,'Passes accurate');
+  const rows=keys.map(k=>{let h,a2,lbl=GR[k]||k;
+    if(k==='Ball Possession'){if(pH+pA<4)return'';h=pH/(pH+pA)*100;a2=100-h;lbl='Κατοχή (από τις πάσες του 10λέπτου)'}
+    else if(k==='Passes %'){if(!pH||!pA)return'';h=aH/pH*100;a2=aA/pA*100}
+    else{h=D(cH,bH,k);a2=D(cA,bA,k)}
+    const tot=h+a2,w=tot?h/tot*100:50;return`<div class="sr"><div class="lb">${esc(lbl)}</div><span class="v">${fmt(h,k)}</span><div class="dual"><i style="width:${w.toFixed(0)}%"></i></div><span class="v">${fmt(a2,k)}</span></div>`}).join('');
   const ev=(fx.events||[]).filter(e=>((e.time?.elapsed||0)+(e.time?.extra||0))>m.from);
   const evh=ev.length?evRows({...fx,events:ev}):'<p class="note">Κανένα γεγονός (γκολ, κάρτα, αλλαγή, VAR) σε αυτό το διάστημα.</p>';
   const verdict=m.mh>=1.25&&m.mh>m.ma?`Πιέζει η <b>${esc(fx.teams.home.name)}</b>`:m.ma>=1.25&&m.ma>m.mh?`Πιέζει η <b>${esc(fx.teams.away.name)}</b>`:m.mh<0.85&&m.ma<0.85?'Ο αγώνας έχει «κοιμηθεί»':'Ισορροπημένο παιχνίδι';
   return`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px"><div style="font:700 19px var(--num)">${verdict}</div><div class="note">${m.from}'–${m.to}'</div></div>
 ${chart}
 <div class="cols2" style="margin:10px 0;text-align:center"><div><div class="note">Συντελεστής Γηπ.</div><b style="font:800 26px var(--num);color:var(--lime)">×${m.mh.toFixed(2)}</b></div><div><div class="note">Συντελεστής Φιλ.</div><b style="font:800 26px var(--num);color:var(--acc)">×${m.ma.toFixed(2)}</b></div></div>
-<h3 style="font:700 16px var(--num);margin:12px 0 2px">Στατιστικά τελευταίων ${m.span}'</h3>${rows||'<p class="note">Το API δεν δίνει στατιστικά για αυτόν τον αγώνα.</p>'}
-<h3 style="font:700 16px var(--num);margin:12px 0 2px">Γεγονότα τελευταίων ${m.span}'</h3>${evh}
+<h3 style="font:700 16px var(--num);margin:12px 0 2px">Στατιστικά ${m.from}'–${m.to}'</h3>${m.partial?`<p class="note">Η εφαρμογή είναι ανοιχτή μόνο ${m.span}', οπότε δείχνει αυτά τα λεπτά. Σε λίγο θα είναι ακριβώς 10'.</p>`:''}${rows||'<p class="note">Το API δεν δίνει στατιστικά για αυτόν τον αγώνα.</p>'}
+<h3 style="font:700 16px var(--num);margin:12px 0 2px">Γεγονότα ${m.from}'–${m.to}'</h3>${evh}
 <p class="note">Δημιουργία (xG) ${m.ph.toFixed(2)} – ${m.pa.toFixed(2)}, αναμενόμενο ${m.eh.toFixed(2)} – ${m.ea.toFixed(2)}. Ο συντελεστής (0,65 έως 1,6) πολλαπλασιάζει τον ρυθμό γκολ κάθε ομάδας για το υπόλοιπο του αγώνα.</p>`}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
 function standSec(fx){const s=liveRows(fx.league.id,fx.league.season);if(!s||!s.rows.length)return'';
