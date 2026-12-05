@@ -201,12 +201,19 @@ async function refreshPre(){
   await withLimit(S.pre,4,f=>oddsFor(f));
   await standFor(S.pre);
 }
+function estStop(fx,events){const st=fx.fixture.status;const E=(events||[]).filter(e=>(e.time?.elapsed||0)>45);
+  const n=f=>E.filter(f).length;
+  const goals=n(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')),subs=n(e=>/subst/i.test(e.type)),vars=n(e=>e.type==='Var'),reds=n(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')),cards=n(e=>e.type==='Card');
+  let est=2+1.0*goals+0.3*subs+1.2*vars+1.0*reds+0.2*cards;
+  const now=(st.elapsed||0)>=90&&st.extra?st.extra:null;
+  if(now!=null)est=Math.max(est,now+1);
+  est=Math.max(3,Math.min(13,Math.round(est)));return{est,now,goals,subs,vars,reds}}
 function predict(fx,live){
   const s=f=>S.teams[f+'_'+fx.league.id+'_'+fx.league.season];
   const H=s(fx.teams.home.id),Aw=s(fx.teams.away.id),L=lambdas(fx,H,Aw);
   const o={...L,thr,st2};
   if(live){const st=fx.fixture.status,ex=S.xg[fx.fixture.id]||{};const ev={...fx,events:(ex.events&&ex.events.length)?ex.events:fx.events};
-    const r=reds(ev);o.minute=(st.elapsed||0)+(st.extra||0);o.half=['1H','HT'].includes(st.short)?1:2;if(st.short==='HT'){o.minute=45;o.half=2}
+    const r=reds(ev);const sp=estStop(fx,ev.events);if(['2H','ET'].includes(st.short)||(st.elapsed||0)>45)o.st2=sp.est;o.sp=sp;o.minute=(st.elapsed||0)+(st.extra||0);o.half=['1H','HT'].includes(st.short)?1:2;if(st.short==='HT'){o.minute=45;o.half=2}
     o.d0=(fx.goals.home||0)-(fx.goals.away||0);o.rh=r.rh;o.ra=r.ra;
     if(ex.x){o.xh=ex.x[fx.teams.home.id]??null;o.xa=ex.x[fx.teams.away.id]??null}
     const mo=momentum(fx,L);if(mo&&!mo.wait){o.mh=mo.mh;o.ma=mo.ma}o.mo=mo}
@@ -223,7 +230,7 @@ function card(fx,live){
 <div><div class="tm">${esc(fx.teams.home.name)}${rk(fx,fx.teams.home.id)} ${score}</div><div class="tm">${esc(fx.teams.away.name)}${rk(fx,fx.teams.away.id)}</div></div>
 <div class="p"><b>${done?'–':pc(r.any)}</b><small>δίκαιη ${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div>
 <div class="bar"><i style="width:${Math.min(100,r.any*100).toFixed(0)}%"></i></div>
-<div class="det"><span>Γηπ. ${pc(r.ph)}</span><span>Φιλ. ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${o.xh!=null&&live&&o.xh!==undefined?`<span>live xG ${o.xh}-${o.xa??'?'}</span>`:''}${o.rh?`<span class="r">🟥 Γηπ. ${o.rh}</span>`:''}${o.ra?`<span class="r">🟥 Φιλ. ${o.ra}</span>`:''}${o.mo&&!o.mo.wait?`<span class="${o.mo.mh>1.15||o.mo.ma>1.15?'r':''}">πίεση ${o.mo.span}': Γηπ ×${o.mo.mh.toFixed(2)} · Φιλ ×${o.mo.ma.toFixed(2)}</span>`:(live&&o.mo&&o.mo.wait?'<span>πίεση: συλλογή δεδομένων…</span>':'')}${r.mkt?`<span>αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`:''}${r.known?'':'<span>χωρίς στατιστικά ομάδων</span>'}</div></div>`;
+<div class="det"><span>Γηπ. ${pc(r.ph)}</span><span>Φιλ. ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${o.xh!=null&&live&&o.xh!==undefined?`<span>live xG ${o.xh}-${o.xa??'?'}</span>`:''}${o.rh?`<span class="r">🟥 Γηπ. ${o.rh}</span>`:''}${o.ra?`<span class="r">🟥 Φιλ. ${o.ra}</span>`:''}${o.mo&&!o.mo.wait?`<span class="${o.mo.mh>1.15||o.mo.ma>1.15?'r':''}">πίεση ${o.mo.span}': Γηπ ×${o.mo.mh.toFixed(2)} · Φιλ ×${o.mo.ma.toFixed(2)}</span>`:(live&&o.mo&&o.mo.wait?'<span>πίεση: συλλογή δεδομένων…</span>':'')}${o.sp&&live?`<span>καθυστερήσεις ~${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`:''}${r.mkt?`<span>αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`:''}${r.known?'':'<span>χωρίς στατιστικά ομάδων</span>'}</div></div>`;
 }
 function render(){
   $('thrBox').style.display=tab==='set'?'none':'flex';
@@ -271,8 +278,8 @@ async function loadDetail(full){
     const r=await api('/fixtures?id='+D.id);if(r[0])D.fx=r[0];
     const fx=D.fx;if(!fx)return;
     const lg=fx.league;
-    const tasks=[teamStats(fx.teams.home.id,lg.id,lg.season),teamStats(fx.teams.away.id,lg.id,lg.season),standings(lg.id,lg.season,isLive?15*6e4:null)];
     const isLive=!['NS','TBD','FT','AET','PEN','PST','CANC'].includes(fx.fixture.status.short);
+    const tasks=[teamStats(fx.teams.home.id,lg.id,lg.season),teamStats(fx.teams.away.id,lg.id,lg.season),standings(lg.id,lg.season,isLive?15*6e4:null)];
     if(full){
       tasks.push(api('/predictions?fixture='+D.id).then(x=>D.pred=x[0]||null).catch(()=>{}));
       tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>D.h2h=x).catch(()=>{}));
@@ -333,6 +340,8 @@ function oddsSec(){let h='';
   return h}
 function lateSec(fx){const live=!['NS','TBD'].includes(fx.fixture.status.short);
   return`<div class="cols2" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${[70,75,80,85,90].map(t=>{const sv=thr;thr=t;const r=predict(fx,live);thr=sv;return`<div><div class="note">${t===90?"90'+":t+"'+"}</div><b style="font-size:20px">${pc(r.any)}</b><div class="note">${r.any>0.01?(1/r.any).toFixed(2):'–'}</div></div>`}).join('')}</div>`}
+function stopSec(o,live){const sp=o.sp;if(!live||!sp)return`<p class="note" style="margin:0">Πριν τον αγώνα υπολογίζονται ${o.st2??st2}' (ρύθμιση). Στο 2ο ημίχρονο η εκτίμηση γίνεται ανά αγώνα.</p>`;
+  return`<div style="font-size:28px;font-weight:800">~${o.st2}'</div><p class="note">${sp.now!=null?`Παίζονται ήδη καθυστερήσεις: 90+${sp.now}. `:''}Εκτίμηση από τα γεγονότα του 2ου ημιχρόνου: ${sp.goals} γκολ, ${sp.subs} αλλαγές, ${sp.vars} VAR, ${sp.reds} κόκκινες. Ο αριθμός μπαίνει στον υπολογισμό της πιθανότητας. Το API δεν δίνει τον αριθμό που σηκώνει ο 4ος διαιτητής, μόνο πόσα λεπτά έχουν παιχτεί στις καθυστερήσεις.</p>`}
 function momSec(o){const m=o.mo;if(!m)return'';if(m.wait)return`<p class="note">Μαζεύω δεδομένα, χρειάζονται τουλάχιστον 6 λεπτά με ανοιχτή την εφαρμογή (τώρα ${m.span}').</p>`;
   const r=(l,a,b)=>`<tr><td>${l}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
   return`<table><tr><th>Τελευταία ${m.span}'</th><th class="n">Γηπ.</th><th class="n">Φιλ.</th></tr>${r('Σουτ',m.d.h.sh,m.d.a.sh)}${r('Σουτ στην εστία',m.d.h.sot,m.d.a.sot)}${r('Κόρνερ',m.d.h.cor,m.d.a.cor)}${r('Δημιουργία (xG)',m.ph.toFixed(2),m.pa.toFixed(2))}${r('Αναμενόμενο',m.eh.toFixed(2),m.ea.toFixed(2))}${r('<b>Συντελεστής</b>','<b>×'+m.mh.toFixed(2)+'</b>','<b>×'+m.ma.toFixed(2)+'</b>')}</table>
@@ -354,6 +363,7 @@ function renderDetail(){
 <div class="note" style="margin-top:6px">${esc(st.long||'')}${st.elapsed?` · ${st.elapsed}'${st.extra?'+'+st.extra:''}`:''}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
 ${sec('Πιθανότητα late goal',`<div class="cols2"><div>Γκολ μετά το ${thr===90?"90'":thr+"'"}: <b style="font-size:24px;color:var(--acc)">${pc(r.any)}</b></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
+${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
 ${sec('Πίεση (momentum)',momSec(r.o))}
 ${sec('Στατιστικά αγώνα',statRows(fx))}
 ${sec('Γεγονότα',evRows(fx))}
