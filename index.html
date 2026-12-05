@@ -24,7 +24,7 @@ header h1 svg{width:26px;height:26px}
 header h1 em{font-style:inherit;color:var(--lime)}
 header .st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;background:var(--line);padding:4px 10px;border-radius:20px}
 header .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:rgba(6,18,12,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:rgba(6,18,12,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
 nav button{background:none;border:0;color:var(--mut);font:600 11px Inter,system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;border-radius:14px}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed=true]{color:var(--lime)}
@@ -104,7 +104,7 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
 </head>
 <body>
 <header><h1><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="#f2f7f3" stroke-width="3"/><path d="M16 3a13 13 0 0 1 13 13H16z" fill="#ff5a4e"/><circle cx="16" cy="16" r="2.6" fill="#c8f53b"/></svg>Late <em>Goal</em></h1><span class="st" id="st"></span></header>
-<nav><button id="tLive" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>Live</button><button id="tPre" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Σήμερα</button><button id="tBt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Έλεγχος</button><button id="tSet" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ρυθμίσεις</button></nav>
+<nav><button id="tLive" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>Live</button><button id="tPre" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Σήμερα</button><button id="tBt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Έλεγχος</button><button id="tBk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Ταμείο</button><button id="tSet" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ρυθμίσεις</button></nav>
 <main>
 <div id="err"></div>
 <div class="thr" id="thrBox"><span>Γκολ μετά το</span></div>
@@ -235,6 +235,7 @@ async function refreshLive(){
   S.live=live;
   try{const lo=await api('/odds/live');S.lodds={};for(const x of lo||[])if(x.fixture?.id)S.lodds[x.fixture.id]=x.odds||[]}catch(_){}
   checkAlerts();
+  try{await settleBets()}catch(_){}
 }
 // ---- Value: model P(at least one more goal) vs live Over (goals+0.5) odds
 function predictRest(fx){const s=f=>S.teams[f+'_'+fx.league.id+'_'+fx.league.season];const r=predict(fx,true);
@@ -326,17 +327,18 @@ function render(){
   const v=$('view');
   if(!key){tab='set'}
   if(tab!=='det'&&location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);
-  for(const [id,t] of [['tLive','live'],['tPre','pre'],['tBt','bt'],['tSet','set']])$(id).setAttribute('aria-pressed',tab===t);
+  for(const [id,t] of [['tLive','live'],['tPre','pre'],['tBt','bt'],['tBk','bk'],['tSet','set']])$(id).setAttribute('aria-pressed',tab===t);
   if(tab==='set'){renderSettings();return}
   if(tab==='det'){renderDetail();return}
   if(tab==='bt'){renderBt();return}
+  if(tab==='bk'){renderBk();return}
   const list=tab==='live'?S.live:S.pre;
   if(!list.length){v.innerHTML=`<div class="empty">${tab==='live'?'Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.':'Δεν υπάρχουν άλλοι αγώνες σήμερα στις επιλεγμένες λίγκες.'}</div>`;return}
   const arr=list.map(f=>({f,p:predict(f,tab==='live').any}));
   const mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
   if(tab==='live')arr.sort((a,b)=>mn(b.f)-mn(a.f)||b.p-a.p);else arr.sort((a,b)=>new Date(a.f.fixture.date)-new Date(b.f.fixture.date));
   let ban='';if(tab==='live'){const vs=arr.map(x=>({f:x.f,v:valueOf(x.f)})).filter(x=>x.v&&x.v.edge*100>=minEdge).sort((a,b)=>b.v.edge-a.v.edge);
-    if(vs.length)ban=`<div class="vbar"><b>💰 Value τώρα (${vs.length})</b>${vs.map(x=>`<div data-id="${x.f.fixture.id}">${esc(x.f.teams.home.name)} – ${esc(x.f.teams.away.name)} · Over ${x.v.line} @${x.v.odd.toFixed(2)} · μοντέλο ${Math.round(x.v.p*100)}% · <b>+${Math.round(x.v.edge*100)}%</b></div>`).join('')}</div>`}
+    if(vs.length)ban=`<div class="vbar"><b>💰 Value τώρα (${vs.length})</b>${vs.map(x=>`<div data-id="${x.f.fixture.id}">${esc(x.f.teams.home.name)} – ${esc(x.f.teams.away.name)} · Over ${x.v.line} @${x.v.odd.toFixed(2)} · μοντέλο ${Math.round(x.v.p*100)}% · <b>+${Math.round(x.v.edge*100)}%</b>${(s=>s.ok?` · ποντάρισμα <b>${eur(s.stake)}</b>`:'')(suggest(x.f,x.v))}</div>`).join('')}</div>`}
   v.innerHTML=ban+arr.map(x=>card(x.f,tab==='live')).join('');
 }
 function renderSettings(){
@@ -484,10 +486,11 @@ function hdEvents(fx){const E=(fx.events||[]).filter(e=>(e.type==='Goal'&&!/miss
 function valSec(fx,live){if(!live)return'';if(D.lodds&&D.lodds.odds){S.lodds[fx.fixture.id]=D.lodds.odds}const v=valueOf(fx);
   if(!v)return sec('Value (live αποδόσεις)','<p class="note" style="margin:0">Δεν υπάρχει τώρα live απόδοση Over για το επόμενο γκολ (γκολ+0.5).</p>');
   const ok=v.edge*100>=minEdge;return sec('Value (live αποδόσεις)',`<div class="cols2"><div>Over ${v.line} @<b>${v.odd.toFixed(2)}</b><div class="note">αγορά ${Math.round(100/v.odd)}%</div></div><div>Μοντέλο <b>${Math.round(v.p*100)}%</b><div class="note">δίκαιη απόδοση ${v.fair.toFixed(2)}</div></div></div>
-<p style="margin:8px 0 0;font-weight:700;color:${ok?'#1db954':v.edge>0?'#ffc94d':'var(--mut)'}">${ok?'💰 ':''}Πλεονέκτημα ${v.edge>=0?'+':''}${(v.edge*100).toFixed(1)}%</p><p class="note" style="margin:4px 0 0">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ μέχρι το τέλος. Όριο ειδοποίησης: +${minEdge}%.</p>`)}
+<p style="margin:8px 0 0;font-weight:700;color:${ok?'#1db954':v.edge>0?'#ffc94d':'var(--mut)'}">${ok?'💰 ':''}Πλεονέκτημα ${v.edge>=0?'+':''}${(v.edge*100).toFixed(1)}%</p><p class="note" style="margin:4px 0 0">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ μέχρι το τέλος. Όριο ειδοποίησης: +${minEdge}%.</p>${betBox(fx,v)}`)}
 function motSec(o){if(!o.MH&&!o.MA)return'';const f=(M,n)=>M?`<div><b>${esc(n)}</b><div class="note">${M.tags.join(', ')} · ρυθμός γκολ στο late ×${M.w.toFixed(2)}${M.hi?' (όταν δεν κερδίζει)':''}</div></div>`:`<div><b>${esc(n)}</b><div class="note">ουδέτερο</div></div>`;
   return sec('Κίνητρο αγώνα',`<div class="cols2">${f(o.MH,D.fx.teams.home.name)}${f(o.MA,D.fx.teams.away.name)}</div><p class="note" style="margin:6px 0 0">Από τη live βαθμολογία και τις ζώνες του API (Ευρώπη, υποβιβασμός). Μετράει περισσότερο όσο προχωράει η σεζόν.</p>`)}
 function renderDetail(){
+  if(['bS','bO'].includes(document.activeElement&&document.activeElement.id))return;
   const fx=D.fx,v=$('view');$('thrBox').style.display='none';
   if(!fx){v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button><div class="empty">Φόρτωση…</div>`;$('bk').onclick=()=>history.back();return}
   const st=fx.fixture.status,live=!['NS','TBD'].includes(st.short);
@@ -512,7 +515,7 @@ ${sec('Αποδόσεις',oddsSec())}
 ${sec('Τελευταίες αναμετρήσεις (H2H)',h2hSec())}
 ${sec('Συνθέσεις',lineups(fx))}
 ${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
-  $('bk').onclick=()=>history.back();
+  $('bk').onclick=()=>history.back();bindBet(fx);
 }
 $('view').addEventListener('click',e=>{const m=e.target.closest('.m[data-id],.vbar [data-id]');if(m)openMatch(m.dataset.id)});
 
@@ -598,6 +601,96 @@ $('tLive').onclick=()=>{tab='live';render()};
 $('tPre').onclick=()=>{tab='pre';render();if(!S.pre.length)cycle(true)};
 $('tSet').onclick=()=>{tab='set';render()};
 $('tBt').onclick=()=>{tab='bt';render()};
+// ---- Ταμείο (bankroll): staking plan, bet log, auto-settle
+const BK=Object.assign({start:100,mode:'test',flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:85},LS.get('bk',{}));
+let BETS=LS.get('bets',[]),bkReset=false;
+const eur=x=>(x<-0.004?'−':'')+'€'+Math.abs(x).toFixed(2);
+function bkSave(){LS.set('bk',BK);LS.set('bets',BETS)}
+function pnl(b){return b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0}
+function bank(){return BK.start+BETS.reduce((a,b)=>a+pnl(b),0)}
+function openStake(){return BETS.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0)}
+const dayKey=t=>new Date(t).toLocaleDateString('sv-SE');
+function todayBets(){const k=dayKey(Date.now());return BETS.filter(b=>dayKey(b.t)===k)}
+function suggest(fx,v){const why=[],B=bank(),T=todayBets(),dl=T.reduce((a,b)=>a+pnl(b),0)-T.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
+  const st=fx.fixture.status,mn=(st.elapsed||0);
+  if(v.edge*100<minEdge)why.push(`πλεονέκτημα κάτω από +${minEdge}%`);
+  if(v.odd<BK.minOdd||v.odd>BK.maxOdd)why.push(`απόδοση εκτός ${BK.minOdd}–${BK.maxOdd}`);
+  if(st.short==='2H'&&mn>=BK.maxMin)why.push(`μετά το ${BK.maxMin}' (οι αποδόσεις αλλάζουν πολύ γρήγορα)`);
+  if(BETS.some(b=>b.fid===fx.fixture.id))why.push('έχεις ήδη στοίχημα σε αυτόν τον αγώνα');
+  if(T.length>=BK.maxDay)why.push(`έπιασες το όριο των ${BK.maxDay} στοιχημάτων σήμερα`);
+  if(-dl>=BK.stopDay)why.push(`stop-loss ημέρας (${eur(dl)} μαζί με τα ανοιχτά)`);
+  if(B<=BK.floor)why.push(`ταμείο ${eur(B)}, κάτω από ${eur(BK.floor)}: παύση και έλεγχος μοντέλου`);
+  const k=Math.max(0,(v.p*v.odd-1)/(v.odd-1));
+  let s=BK.mode==='kelly'?Math.min(B*BK.kf*k,B*BK.cap/100):BK.flat;
+  s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.max(0,Math.floor((B-openStake())*2)/2));
+  return{stake:s,why,k,ok:!why.length&&s>0}}
+function betBox(fx,v){const s=suggest(fx,v);
+  return`<div style="margin-top:12px;padding:12px;border-radius:14px;border:1px solid ${s.ok?'#1db954':'var(--line)'};background:${s.ok?'rgba(29,185,84,.10)':'rgba(0,0,0,.2)'}">
+<b style="color:${s.ok?'#7dffa8':'var(--ink)'}">${s.ok?'Πρόταση: '+eur(s.stake):'Μην παίξεις'}</b>
+<div class="note">${s.ok?(BK.mode==='kelly'?`¼ Kelly = ${(s.k*BK.kf*100).toFixed(1)}% του ταμείου, ταβάνι ${BK.cap}%`:`Δοκιμαστική φάση: σταθερό ${eur(BK.flat)} ανά στοίχημα`):esc(s.why.join(' · '))}</div>
+<div class="cols2" style="margin-top:4px"><label style="margin:6px 0 0">Ποσό €<input id="bS" type="number" inputmode="decimal" step="0.5" min="0.1" value="${s.stake}"></label><label style="margin:6px 0 0">Απόδοση που πήρες<input id="bO" type="number" inputmode="decimal" step="0.01" min="1.01" value="${v.odd.toFixed(2)}"></label></div>
+<button class="btn" id="bGo" data-line="${v.line}" data-p="${v.p}" ${s.ok?'':'style="background:var(--card);color:var(--ink);box-shadow:none"'}>Το έπαιξα: Over ${v.line}</button>
+<p class="note" style="margin:6px 0 0">Καταγράφεται στο Ταμείο και κλείνει αυτόματα με το τελικό σκορ (κανονικός χρόνος).</p></div>`}
+function bindBet(fx){const b=$('bGo');if(!b)return;b.onclick=()=>{const stake=parseFloat($('bS').value),odd=parseFloat($('bO').value);
+  if(!(stake>0)||!(odd>1)){setErr('Βάλε ποσό και απόδοση.');return}
+  const st=fx.fixture.status,p=+b.dataset.p;
+  BETS.push({id:Date.now(),t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.name,line:+b.dataset.line,odd,stake,p,edge:p*odd-1,min:st.short==='HT'?45:(st.elapsed||0),sc:`${fx.goals.home??0}-${fx.goals.away??0}`,res:null});
+  bkSave();b.textContent='✓ Καταχωρήθηκε στο Ταμείο';b.disabled=true}}
+async function settleBets(){const P=BETS.filter(b=>!b.res);if(!P.length)return;let ch=false;const need=new Set();
+  for(const b of P){const fx=S.live.find(f=>f.fixture.id===b.fid);
+    if(fx&&(fx.goals.home||0)+(fx.goals.away||0)>b.line){b.res='W';b.st=Date.now();ch=true;continue}
+    if(!fx&&Date.now()-b.t>3*60e3)need.add(b.fid)}
+  const ids=[...need].slice(0,20);
+  if(ids.length){const R=await api('/fixtures?ids='+ids.join('-'));
+    for(const fx of R){const s=fx.fixture.status.short;let res=null;
+      const ft=fx.score?.fulltime,g=ft&&ft.home!=null&&['AET','PEN'].includes(s)?ft.home+ft.away:(fx.goals.home||0)+(fx.goals.away||0);
+      if(['FT','AET','PEN'].includes(s))res='F';else if(['PST','CANC','ABD','AWD','WO'].includes(s))res='V';
+      if(!res)continue;for(const b of P)if(b.fid===fx.fixture.id&&!b.res){b.res=res==='V'?'V':g>b.line?'W':'L';b.fs=`${ft&&['AET','PEN'].includes(s)?ft.home:fx.goals.home}-${ft&&['AET','PEN'].includes(s)?ft.away:fx.goals.away}`;b.st=Date.now();ch=true}}}
+  if(ch){bkSave();if(tab==='bk')render()}}
+function spark(){const S2=BETS.filter(b=>b.res).sort((a,b)=>(a.st||a.t)-(b.st||b.t));if(S2.length<2)return'';let x=BK.start;const pts=[x];for(const b of S2){x+=pnl(b);pts.push(x)}
+  const lo=Math.min(...pts,BK.floor),hi=Math.max(...pts,BK.start),W=300,H=70,X=i=>i/(pts.length-1)*W,Y=v=>H-4-(v-lo)/((hi-lo)||1)*(H-8);
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:70px;margin-top:8px" aria-label="Πορεία ταμείου"><line x1="0" x2="${W}" y1="${Y(BK.start)}" y2="${Y(BK.start)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 4"/><line x1="0" x2="${W}" y1="${Y(BK.floor)}" y2="${Y(BK.floor)}" stroke="rgba(255,90,78,.5)" stroke-dasharray="2 4"/><polyline fill="none" stroke="${x>=BK.start?'#1db954':'#ff5a4e'}" stroke-width="2.5" points="${pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/></svg>`}
+function renderBk(){$('thrBox').style.display='none';
+  const B=bank(),done=BETS.filter(b=>b.res==='W'||b.res==='L'),W=done.filter(b=>b.res==='W').length,staked=done.reduce((a,b)=>a+b.stake,0),pl=B-BK.start;
+  const T=todayBets(),tpl=T.reduce((a,b)=>a+pnl(b),0),exp=done.reduce((a,b)=>a+b.p,0),ev=done.reduce((a,b)=>a+b.stake*b.edge,0);
+  const col=x=>x>0.004?'#1db954':x<-0.004?'var(--acc)':'var(--ink)';
+  const big=(l,v,c)=>`<div><div class="note">${l}</div><div style="font:800 26px var(--num);color:${c||'var(--ink)'}">${v}</div></div>`;
+  let h='';
+  if(B<=BK.floor)h+=`<div class="err"><b>Παύση.</b> Το ταμείο έπεσε στα ${eur(B)} (όριο ${eur(BK.floor)}). Μην ξαναβάλεις χρήματα: τρέξε πρώτα τον Έλεγχο και δες αν το μοντέλο στέκει.</div>`;
+  h+=`<div class="card"><div class="cols2">${big('Ταμείο',eur(B),col(pl))}${big('Κέρδος/Ζημιά',(pl>0?'+':'')+eur(pl),col(pl))}${big('Στοιχήματα',`${W}/${done.length}${openStake()?` <span style="font-size:15px;color:var(--mut)">+${BETS.filter(b=>!b.res).length} ανοιχτά</span>`:''}`)}${big('ROI',staked?((pl/staked)*100).toFixed(1)+'%':'–',col(pl))}</div>${spark()}
+<p class="note" style="margin:8px 0 0">Σήμερα: ${T.length}/${BK.maxDay} στοιχήματα · ${(tpl>0?'+':'')+eur(tpl)} (stop-loss ${eur(-BK.stopDay)}) · Ανοιχτά: ${eur(openStake())} · Φάση: <b>${BK.mode==='kelly'?'¼ Kelly':'Δοκιμή (σταθερό '+eur(BK.flat)+')'}</b></p></div>`;
+  if(done.length)h+=sec('Μοντέλο vs πραγματικότητα',`<table><tr><td>Κερδισμένα που περίμενε το μοντέλο</td><td class="n">${exp.toFixed(1)}</td></tr><tr><td>Κερδισμένα στην πράξη</td><td class="n" style="color:${W>=exp?'var(--ok)':'var(--acc)'}">${W}</td></tr><tr><td>Αναμενόμενο κέρδος (από το edge)</td><td class="n">${(ev>0?'+':'')+eur(ev)}</td></tr><tr><td>Πραγματικό κέρδος</td><td class="n" style="color:${col(pl)}">${(pl>0?'+':'')+eur(pl)}</td></tr><tr><td>Μέση απόδοση</td><td class="n">${(done.reduce((a,b)=>a+b.odd,0)/done.length).toFixed(2)}</td></tr></table><p class="note">${done.length<50?`Με ${done.length} στοιχήματα η διαφορά είναι κυρίως τύχη. Μετά τα 50 αρχίζει να λέει κάτι, μετά τα 150 αρκετά.`:W<exp*0.85?'Κερδίζεις αισθητά λιγότερα από όσα περιμένει το μοντέλο: μάλλον υπερεκτιμά. Μείνε σε σταθερό ποντάρισμα ή ανέβασε το ελάχιστο πλεονέκτημα.':'Τα κερδισμένα είναι κοντά ή πάνω από την πρόβλεψη: καλό σημάδι.'}</p>`);
+  const ST={W:['Κέρδος','#1db954'],L:['Χάσιμο','var(--acc)'],V:['Άκυρο','var(--mut)']};
+  const L=BETS.slice().sort((a,b)=>b.t-a.t);
+  h+=sec(`Στοιχήματα (${BETS.length})`,L.length?L.map(b=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">${esc(b.h)} – ${esc(b.a)}</b><span style="font-weight:700;color:${b.res?ST[b.res][1]:'var(--amb)'};white-space:nowrap">${b.res?ST[b.res][0]+(b.res!=='V'?' '+(pnl(b)>0?'+':'')+eur(pnl(b)):''):'Ανοιχτό'}</span></div>
+<div class="note">${esc(new Date(b.t).toLocaleString('el-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${b.min}' στο ${esc(b.sc)}${b.fs?' → '+esc(b.fs):''} · Over ${b.line} @${b.odd.toFixed(2)} · ${eur(b.stake)} · μοντέλο ${Math.round(b.p*100)}% · ${b.edge>=0?'+':''}${Math.round(b.edge*100)}%</div>
+<div style="display:flex;gap:6px;margin-top:6px">${[['W','✓ Κέρδος'],['L','✗ Χάσιμο'],['V','Άκυρο'],['','Ανοιχτό']].filter(([r])=>r!==(b.res||'')).map(([r,l])=>`<button class="pill" style="border:0;color:var(--ink)" data-bs="${b.id}" data-r="${r}">${l}</button>`).join('')}<button class="pill" style="border:0;color:var(--acc);margin-left:auto" data-bd="${b.id}">Διαγραφή</button></div></div>`).join(''):'<p class="note" style="margin:0">Δεν υπάρχουν ακόμα. Όταν βλέπεις 💰 value, άνοιξε τον αγώνα και πάτα «Το έπαιξα».</p>');
+  h+=sec('Η στρατηγική',`<ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.55">
+<li><b>Ταμείο ${eur(BK.start)}, μία φορά.</b> Δεν ξαναγεμίζει. Αν πέσει στα ${eur(BK.floor)}, σταματάς και ελέγχεις το μοντέλο.</li>
+<li><b>Μόνο value:</b> πλεονέκτημα τουλάχιστον +${minEdge}%, απόδοση ${BK.minOdd}–${BK.maxOdd}, μέχρι το ${BK.maxMin}'.</li>
+<li><b>Ποσό:</b> ${BK.mode==='kelly'?`¼ Kelly του τρέχοντος ταμείου, ποτέ πάνω από ${BK.cap}% (${eur(bank()*BK.cap/100)} τώρα).`:`σταθερό ${eur(BK.flat)} μέχρι να μαζευτούν 50 στοιχήματα και να τρέξει ο Έλεγχος. Μετά, ¼ Kelly με ταβάνι ${BK.cap}%.`}</li>
+<li><b>Ένα στοίχημα ανά αγώνα</b>, όχι κυνήγι μετά από χαμένο.</li>
+<li><b>Ανά ημέρα:</b> μέχρι ${BK.maxDay} στοιχήματα, stop-loss ${eur(BK.stopDay)}.</li>
+<li><b>Καταγραφή όλων</b> με την απόδοση που πήρες πραγματικά, ώστε το «Μοντέλο vs πραγματικότητα» να λέει την αλήθεια.</li></ol>`);
+  const fld=(id,l,v,st)=>`<label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" step="${st||1}" value="${v}">`;
+  h+=`<div class="card"><details><summary>Ρυθμίσεις ταμείου</summary>
+<label for="bm">Φάση</label><select id="bm"><option value="test" ${BK.mode==='test'?'selected':''}>Δοκιμή: σταθερό ποσό</option><option value="kelly" ${BK.mode==='kelly'?'selected':''}>Κλασματικό Kelly</option></select>
+${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο (€)',BK.start)}${fld('b2','Σταθερό ποσό στη Δοκιμή (€)',BK.flat,0.5)}${fld('b3','Κλάσμα Kelly (0.25 = ¼)',BK.kf,0.05)}${fld('b4','Ταβάνι ανά στοίχημα (% ταμείου)',BK.cap,0.5)}${fld('b5','Μέγιστα στοιχήματα την ημέρα',BK.maxDay)}${fld('b6','Stop-loss ημέρας (€)',BK.stopDay)}${fld('b7','Παύση αν το ταμείο πέσει στα (€)',BK.floor)}${fld('b8','Ελάχιστη απόδοση',BK.minOdd,0.05)}${fld('b9','Μέγιστη απόδοση',BK.maxOdd,0.1)}${fld('b10','Τελευταίο λεπτό για στοίχημα',BK.maxMin)}
+<p class="note">Το ελάχιστο πλεονέκτημα (+${minEdge}%) αλλάζει στις Ρυθμίσεις, μαζί με τις ειδοποιήσεις.</p>
+<button class="btn" id="bSave">Αποθήκευση</button>
+<button class="btn" id="bCsv" style="background:var(--card);color:var(--ink);box-shadow:none">Εξαγωγή σε CSV</button>
+<button class="btn" id="bClr" style="background:transparent;color:var(--acc);box-shadow:none;border:1px solid var(--acc)">${bkReset?'Σίγουρα; Πάτα ξανά για διαγραφή όλων':'Μηδενισμός ταμείου και στοιχημάτων'}</button></details></div>
+<p class="note" style="text-align:center;padding:0 10px">Παίζεις μόνο χρήματα που αντέχεις να χάσεις. Αν το παιχνίδι πάψει να είναι διασκέδαση, βάλε όριο κατάθεσης στο site ή μίλα με κάποιον (στην Ελβετία: sos-spielsucht.ch).</p>`;
+  $('view').innerHTML=h;
+  $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
+  $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
+  $('bSave').onclick=()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
+    BK.mode=$('bm').value;BK.start=n('b1',100,1,1e6);BK.flat=n('b2',1,0.1,1e5);BK.kf=n('b3',0.25,0.05,1);BK.cap=n('b4',3,0.5,25);BK.maxDay=n('b5',5,1,50);BK.stopDay=n('b6',10,1,1e6);BK.floor=n('b7',70,0,1e6);BK.minOdd=n('b8',1.4,1.01,50);BK.maxOdd=n('b9',4,1.05,100);BK.maxMin=n('b10',85,1,120);bkSave();render()};
+  $('bCsv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['date','home','away','league','minute','score_at_bet','line','odd','stake','model_p','edge','result','final','pnl']].concat(BETS.map(b=>[new Date(b.t).toISOString(),b.h,b.a,b.lg,b.min,b.sc,b.line,b.odd,b.stake,b.p.toFixed(3),b.edge.toFixed(3),b.res||'open',b.fs||'',pnl(b).toFixed(2)]));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='lategoal-bets.csv';a.click()};
+  $('bClr').onclick=()=>{if(!bkReset){bkReset=true;render();return}bkReset=false;BETS=[];bkSave();render()};
+}
+$('tBk').onclick=()=>{tab='bk';render();safe(settleBets)};
 // Demo data for testing without a key
 const Demo={api(p){const now=Date.now();
   if(p.startsWith('/leagues'))return[['England','Premier League',39],['Greece','Super League 1',197],['Switzerland','Super League',207],['Germany','Bundesliga',78],['Germany','2. Bundesliga',79]].map(([c,n,id])=>({league:{id,name:n},country:{name:c},seasons:[{year:2026,current:true}]}));
