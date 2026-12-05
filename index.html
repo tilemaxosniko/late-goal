@@ -38,6 +38,24 @@ main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:760px;
 .det .r{color:var(--acc);font-weight:700}
 .bar{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .empty{color:var(--mut);text-align:center;padding:40px 10px}
+.m{cursor:pointer}.m:active{transform:scale(.99)}
+.back{background:none;border:0;color:var(--ink);font:600 16px system-ui;min-height:44px;padding:0 4px;margin-bottom:4px}
+.hd{background:var(--pitch);border-radius:14px;padding:14px;margin-bottom:12px;text-align:center}
+.hd .sc2{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.hd .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:600}
+.hd img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto 4px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sec h3{margin:0 0 8px;font-size:16px}
+.sr{display:grid;grid-template-columns:3em 1fr 3em;gap:6px;align-items:center;font-size:14px;margin:6px 0}
+.sr .lb{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px;margin-bottom:-4px}
+.sr .v{font-variant-numeric:tabular-nums}.sr .v:last-child{text-align:right}
+.dual{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}.dual i{background:var(--ink)}.dual u{background:var(--acc);margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ev{display:grid;grid-template-columns:3.2em 1fr;gap:6px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}.ev.a{text-align:right;grid-template-columns:1fr 3.2em}.ev .t{color:var(--mut);font-variant-numeric:tabular-nums}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--line);font-size:12px;margin:2px}
+details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mut)}
+.fm{white-space:nowrap}.f{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:4px;font-size:12px;font-weight:700;margin:1px;color:#fff}.f.W{background:#2e9e5e}.f.D{background:#777}.f.L{background:#c0443b}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 input,select{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -69,7 +87,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Russia:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Israel:'Ligat Ha\'al',Finland:'Veikkausliiga',Iceland:'Úrvalsdeild',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Bosnia:'Premijer Liga',Albania:'Superliga',Kosovo:'Superliga','North-Macedonia':'First League',Montenegro:'First League',Belarus:'Premier League',Lithuania:'A Lyga',Latvia:'Virsliga',Estonia:'Meistriliiga',Georgia:'Erovnuli Liga',Armenia:'Premier League',Azerbaijan:'Premyer Liqa',Kazakhstan:'Premier League',Moldova:'Super Liga',Luxembourg:'National Division',Malta:'Premier League','Faroe-Islands':'Meistaradeildin',Andorra:'1a Divisió','San-Marino':'Campionato',Gibraltar:'National League'};
 const BAD=/\b(2|II|B|U\d+|Women|Youth|Reserve|Cup|Play|Amateur|Second|Division 2|Liga 2|League 2|One|Championship|Juniors)\b/i;
 let key=location.hash==='#demo'?'demo':LS.get('key',''),thr=LS.get('thr',80),st2=LS.get('st2',6),tab='live',timer=null,inflight=false;
-const S={leagues:LS.get('leagues',null),off:LS.get('off',{}),teams:LS.get('teams',{}),live:[],pre:[],xg:{},used:null};
+const S={leagues:LS.get('leagues',null),off:LS.get('off',{}),teams:LS.get('teams2',{}),live:[],pre:[],xg:{},used:null};
 async function api(path){
   if(key==='demo')return Demo.api(path);
   const r=await fetch(API+path,{headers:{'x-apisports-key':key}});
@@ -100,9 +118,10 @@ async function teamStats(team,league,season){
   const g=(r&&!Array.isArray(r))?r.goals:(r[0]&&r[0].goals);if(!g)return null;
   const mf=g.for?.minute||{},ma=g.against?.minute||{};
   const late=m=>{const a=pctNum(m['76-90']?.percentage),b=pctNum(m['91-105']?.percentage);return a==null?null:(a+(b||0))/100};
-  const n=v=>parseFloat(v)||null;
-  const o={t:Date.now(),fh:n(g.for?.average?.home),fa:n(g.for?.average?.away),ah:n(g.against?.average?.home),aa:n(g.against?.average?.away),lf:late(mf),la:late(ma)};
-  S.teams[k]=o;LS.set('teams',S.teams);return o;
+  const n=v=>{const x=parseFloat(v);return isFinite(x)?Math.round(x*100)/100:null};
+  const pick=m=>{const o={};for(const b in m)o[b]=[m[b]?.total??0,m[b]?.percentage||''];return o};
+  const o={t:Date.now(),mf:pick(mf),ma:pick(ma),form:r.form||(r[0]&&r[0].form)||'',pl:(r.fixtures||{}).played,cs:r.clean_sheet,fts:r.failed_to_score,tf:g.for?.total,ta:g.against?.total,fh:n(g.for?.average?.home),fa:n(g.for?.average?.away),ah:n(g.against?.average?.home),aa:n(g.against?.average?.away),lf:late(mf),la:late(ma)};
+  S.teams[k]=o;LS.set('teams2',S.teams);return o;
 }
 function lambdas(fx,H,A){
   const dflt=1.35;
@@ -150,7 +169,7 @@ function card(fx,live){
   const t=live?`${st.short==='HT'?'Ημίχρονο':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'"}`:new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});
   const score=live?`<span class="sc">${fx.goals.home??0} - ${fx.goals.away??0}</span>`:'';
   const done=live&&o.minute>=90+st2&&r.any<0.02;
-  return`<div class="m${r.any>=0.5?' hot':''}">
+  return`<div class="m${r.any>=0.5?' hot':''}" data-id="${fx.fixture.id}">
 <div class="lg"><span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span>${esc(t)}</span></div>
 <div><div class="tm">${esc(fx.teams.home.name)} ${score}</div><div class="tm">${esc(fx.teams.away.name)}</div></div>
 <div class="p"><b>${done?'–':pc(r.any)}</b><small>δίκαιη ${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div>
@@ -162,8 +181,10 @@ function render(){
   $('thrBox').innerHTML='<span>Γκολ μετά το</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
   const v=$('view');
   if(!key){tab='set'}
+  if(tab!=='det'&&location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);
   for(const [id,t] of [['tLive','live'],['tPre','pre'],['tSet','set']])$(id).setAttribute('aria-pressed',tab===t);
   if(tab==='set'){renderSettings();return}
+  if(tab==='det'){renderDetail();return}
   const list=tab==='live'?S.live:S.pre;
   if(!list.length){v.innerHTML=`<div class="empty">${tab==='live'?'Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.':'Δεν υπάρχουν άλλοι αγώνες σήμερα στις επιλεγμένες λίγκες.'}</div>`;return}
   const arr=list.map(f=>({f,p:predict(f,tab==='live').any}));
@@ -190,8 +211,104 @@ async function cycle(full){
   await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full)await refreshPre();await refreshLive()});
   inflight=false;$('st').textContent=new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});render();
 }
-function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')cycle(false)},60000)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cycle(false)});
+
+const D={id:null,fx:null,pred:null,odds:null,lodds:null,h2h:null,from:'live',loading:false};
+function findFx(id){return S.live.find(f=>f.fixture.id==id)||S.pre.find(f=>f.fixture.id==id)}
+async function openMatch(id){D.id=+id;D.from=tab;D.fx=findFx(id)||null;D.pred=D.odds=D.lodds=D.h2h=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
+async function loadDetail(full){
+  if(!D.id||D.loading)return;D.loading=true;
+  await safe(async()=>{
+    const r=await api('/fixtures?id='+D.id);if(r[0])D.fx=r[0];
+    const fx=D.fx;if(!fx)return;
+    const lg=fx.league;
+    const tasks=[teamStats(fx.teams.home.id,lg.id,lg.season),teamStats(fx.teams.away.id,lg.id,lg.season)];
+    const isLive=!['NS','TBD','FT','AET','PEN','PST','CANC'].includes(fx.fixture.status.short);
+    if(full){
+      tasks.push(api('/predictions?fixture='+D.id).then(x=>D.pred=x[0]||null).catch(()=>{}));
+      tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>D.h2h=x).catch(()=>{}));
+      tasks.push(api('/odds?fixture='+D.id).then(x=>D.odds=x[0]||null).catch(()=>{}));
+    }
+    if(isLive)tasks.push(api('/odds/live?fixture='+D.id).then(x=>D.lodds=x[0]||null).catch(()=>{}));
+    await Promise.all(tasks.map(p=>p.catch?p.catch(()=>{}):p));
+    if(fx.statistics){const x={};for(const t of fx.statistics){const v=(t.statistics||[]).find(s=>/expected_goals/i.test(s.type));if(v&&v.value!=null)x[t.team.id]=parseFloat(v.value)}S.xg[D.id]={x,events:fx.events}}
+  });
+  D.loading=false;if(tab==='det')render();
+}
+function closeDetail(){tab=D.from||'live';D.id=null;if(location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);render()}
+window.addEventListener('popstate',()=>{if(tab==='det')closeDetail()});
+const sec=(t,h)=>h?`<div class="sec"><h3>${t}</h3>${h}</div>`:'';
+const sv=v=>v==null?'0':String(v);
+function statRows(fx){
+  const st=fx.statistics||[];if(st.length<2)return'';
+  const H=st.find(t=>t.team.id===fx.teams.home.id)||st[0],A=st.find(t=>t.team.id===fx.teams.away.id)||st[1];
+  const GR={'Ball Possession':'Κατοχή','Total Shots':'Σουτ','Shots on Goal':'Σουτ στην εστία','Shots off Goal':'Άστοχα σουτ','Blocked Shots':'Μπλοκαρισμένα','Shots insidebox':'Σουτ μέσα στην περιοχή','Shots outsidebox':'Σουτ έξω από την περιοχή','Corner Kicks':'Κόρνερ','Fouls':'Φάουλ','Offsides':'Οφσάιντ','Yellow Cards':'Κίτρινες','Red Cards':'Κόκκινες','Goalkeeper Saves':'Αποκρούσεις','Total passes':'Πάσες','Passes accurate':'Εύστοχες πάσες','Passes %':'Ακρίβεια πάσας','expected_goals':'xG','goals_prevented':'Γκολ που αποτράπηκαν'};
+  return (H.statistics||[]).map(s=>{const b=(A.statistics||[]).find(z=>z.type===s.type)||{};const a=parseFloat(sv(s.value)),c=parseFloat(sv(b.value));const tot=(a||0)+(c||0);const w=tot?(a||0)/tot*100:50;
+    return`<div class="sr"><div class="lb">${esc(GR[s.type]||s.type)}</div><span class="v">${esc(sv(s.value))}</span><div class="dual"><i style="width:${w.toFixed(0)}%"></i></div><span class="v">${esc(sv(b.value))}</span></div>`}).join('');
+}
+function evRows(fx){
+  const ev=(fx.events||[]).slice().sort((a,b)=>(a.time.elapsed+(a.time.extra||0)/100)-(b.time.elapsed+(b.time.extra||0)/100));if(!ev.length)return'';
+  const ic=e=>e.type==='Goal'?(/Missed/i.test(e.detail)?'❌':'⚽'):e.type==='Card'?(/Red/i.test(e.detail)?'🟥':'🟨'):e.type==='subst'?'🔁':e.type==='Var'?'📺':'•';
+  return ev.map(e=>{const h=e.team?.id===fx.teams.home.id;const t=`${e.time.elapsed}'${e.time.extra?'+'+e.time.extra:''}`;
+    const txt=`${ic(e)} ${esc(e.player?.name||'')}${e.assist?.name?` <span class="note">(${e.type==='subst'?'βγαίνει ':''}${esc(e.assist.name)})</span>`:''} <span class="note">${esc(e.detail||'')}</span>`;
+    return h?`<div class="ev"><span class="t">${t}</span><span>${txt}</span></div>`:`<div class="ev a"><span>${txt}</span><span class="t">${t}</span></div>`}).join('');
+}
+function lineups(fx){const L=fx.lineups||[];if(L.length<2)return'';
+  const col=l=>`<div><b>${esc(l.team?.name)}</b><div class="note">${esc(l.formation||'')} · ${esc(l.coach?.name||'')}</div>${(l.startXI||[]).map(p=>`<div>${esc(p.player?.number??'')} ${esc(p.player?.name)}</div>`).join('')}<div class="note" style="margin-top:6px">Πάγκος: ${(l.substitutes||[]).map(p=>esc(p.player?.name)).join(', ')}</div></div>`;
+  return`<div class="cols2">${col(L[0])}${col(L[1])}</div>`}
+function minuteTable(fx){
+  const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H||!A||!H.mf)return'';
+  const B=['0-15','16-30','31-45','46-60','61-75','76-90','91-105'];
+  const c=(o,b)=>o&&o[b]?`${o[b][0]}<span class="note"> ${esc(o[b][1])}</span>`:'0';
+  return`<table><tr><th>Λεπτά</th><th class="n">Γηπ. βάζει</th><th class="n">Γηπ. δέχεται</th><th class="n">Φιλ. βάζει</th><th class="n">Φιλ. δέχεται</th></tr>${B.map(b=>`<tr${b==='76-90'||b==='91-105'?' style="color:var(--acc)"':''}><td>${b}</td><td class="n">${c(H.mf,b)}</td><td class="n">${c(H.ma,b)}</td><td class="n">${c(A.mf,b)}</td><td class="n">${c(A.ma,b)}</td></tr>`).join('')}</table>`}
+const formH=s=>'<span class="fm">'+String(s||'').slice(-5).split('').map(x=>`<span class="f ${x}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</span>`).join('')+'</span>';
+function teamSeason(fx){
+  const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H||!A)return'';
+  const row=(l,a,b)=>`<tr><td>${l}</td><td class="n">${a??'–'}</td><td class="n">${b??'–'}</td></tr>`;
+  return`<table><tr><th></th><th class="n">${esc(fx.teams.home.name)}</th><th class="n">${esc(fx.teams.away.name)}</th></tr>
+${row('Φόρμα',formH(H.form),formH(A.form))}${row('Αγώνες',H.pl?.total,A.pl?.total)}${row('Γκολ υπέρ (σύνολο)',H.tf?.total,A.tf?.total)}${row('Γκολ κατά (σύνολο)',H.ta?.total,A.ta?.total)}
+${row('Μ.Ο. υπέρ εντός/εκτός',`${H.fh??'–'} / ${H.fa??'–'}`,`${A.fh??'–'} / ${A.fa??'–'}`)}${row('Μ.Ο. κατά εντός/εκτός',`${H.ah??'–'} / ${H.aa??'–'}`,`${A.ah??'–'} / ${A.aa??'–'}`)}
+${row('Clean sheets',H.cs?.total,A.cs?.total)}${row('Χωρίς γκολ',H.fts?.total,A.fts?.total)}${row('% γκολ υπέρ μετά το 75\'',H.lf!=null?Math.round(H.lf*100)+'%':null,A.lf!=null?Math.round(A.lf*100)+'%':null)}${row('% γκολ κατά μετά το 75\'',H.la!=null?Math.round(H.la*100)+'%':null,A.la!=null?Math.round(A.la*100)+'%':null)}</table>`}
+function predSec(){const p=D.pred;if(!p)return'';const pr=p.predictions||{},c=p.comparison||{};
+  const GR={form:'Φόρμα',att:'Επίθεση',def:'Άμυνα',poisson_distribution:'Poisson',h2h:'H2H',goals:'Γκολ',total:'Σύνολο'};
+  return`<div><b>${esc(pr.advice||'')}</b></div><div class="note">Νικητής: ${esc(pr.winner?.name||'–')} ${esc(pr.winner?.comment||'')} · Under/Over: ${esc(pr.under_over??'–')} · Γκολ: ${esc(pr.goals?.home??'–')} / ${esc(pr.goals?.away??'–')}</div>
+<div style="margin:6px 0">${pr.percent?`<span class="pill">1: ${esc(pr.percent.home)}</span><span class="pill">X: ${esc(pr.percent.draw)}</span><span class="pill">2: ${esc(pr.percent.away)}</span>`:''}</div>
+${Object.keys(c).map(k=>{const a=parseFloat(c[k].home)||0,b=parseFloat(c[k].away)||0;return`<div class="sr"><div class="lb">${esc(GR[k]||k)}</div><span class="v">${esc(c[k].home)}</span><div class="dual"><i style="width:${a+b?(a/(a+b)*100).toFixed(0):50}%"></i></div><span class="v">${esc(c[k].away)}</span></div>`}).join('')}`}
+function h2hSec(){const h=D.h2h;if(!h||!h.length)return'';
+  return`<table>${h.slice().sort((a,b)=>new Date(b.fixture.date)-new Date(a.fixture.date)).map(f=>`<tr><td class="note">${esc(new Date(f.fixture.date).toLocaleDateString('el-CH'))}</td><td>${esc(f.teams.home.name)}</td><td class="n"><b>${esc(f.goals.home??'-')}-${esc(f.goals.away??'-')}</b></td><td>${esc(f.teams.away.name)}</td></tr>`).join('')}</table>`}
+function oddsSec(){let h='';
+  if(D.lodds&&D.lodds.odds&&D.lodds.odds.length){h+=`<div class="note">Live αποδόσεις</div>`+D.lodds.odds.map(b=>`<details><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}${v.handicap?' '+esc(v.handicap):''}: <b>${esc(v.odd)}</b>${v.suspended?' ⛔':''}</span>`).join('')}</details>`).join('')}
+  const bm=D.odds&&D.odds.bookmakers&&D.odds.bookmakers[0];
+  if(bm){const pri=b=>/Goals Over\/Under|Match Winner|Both Teams|Last|Minute|Interval|Second Half/i.test(b.name)?0:1;
+    h+=`<div class="note" style="margin-top:6px">Αποδόσεις πριν τον αγώνα · ${esc(bm.name)}</div>`+bm.bets.slice().sort((a,b)=>pri(a)-pri(b)).map((b,i)=>`<details${i<2?' open':''}><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}: <b>${esc(v.odd)}</b></span>`).join('')}</details>`).join('')}
+  return h}
+function lateSec(fx){const live=!['NS','TBD'].includes(fx.fixture.status.short);
+  return`<div class="cols2" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${[70,75,80,85,90].map(t=>{const sv=thr;thr=t;const r=predict(fx,live);thr=sv;return`<div><div class="note">${t===90?"90'+":t+"'+"}</div><b style="font-size:20px">${pc(r.any)}</b><div class="note">${r.any>0.01?(1/r.any).toFixed(2):'–'}</div></div>`}).join('')}</div>`}
+function renderDetail(){
+  const fx=D.fx,v=$('view');$('thrBox').style.display='none';
+  if(!fx){v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button><div class="empty">Φόρτωση…</div>`;$('bk').onclick=()=>history.back();return}
+  const st=fx.fixture.status,live=!['NS','TBD'].includes(st.short);
+  const r=predict(fx,live);
+  const img=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
+  v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button>
+<div class="hd"><div class="note">${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>
+<div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}</div><div class="sc2">${live?`${fx.goals.home??0}-${fx.goals.away??0}`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}</div></div>
+<div class="note" style="margin-top:6px">${esc(st.long||'')}${st.elapsed?` · ${st.elapsed}'${st.extra?'+'+st.extra:''}`:''}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
+<div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
+${sec('Πιθανότητα late goal',`<div class="cols2"><div>Γκολ μετά το ${thr===90?"90'":thr+"'"}: <b style="font-size:24px;color:var(--acc)">${pc(r.any)}</b></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
+${sec('Στατιστικά αγώνα',statRows(fx))}
+${sec('Γεγονότα',evRows(fx))}
+${sec('Γκολ ανά 15λεπτο (σεζόν)',minuteTable(fx))}
+${sec('Σεζόν ομάδων',teamSeason(fx))}
+${sec('Πρόβλεψη API-Football',predSec())}
+${sec('Αποδόσεις',oddsSec())}
+${sec('Τελευταίες αναμετρήσεις (H2H)',h2hSec())}
+${sec('Συνθέσεις',lineups(fx))}
+${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
+  $('bk').onclick=()=>history.back();
+}
+$('view').addEventListener('click',e=>{const m=e.target.closest('.m[data-id]');if(m)openMatch(m.dataset.id)});
+function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}},60000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}});
 $('thrBox').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;thr=+b.dataset.t;LS.set('thr',thr);render()});
 $('tLive').onclick=()=>{tab='live';render()};
 $('tPre').onclick=()=>{tab='pre';render();if(!S.pre.length)cycle(true)};
@@ -204,7 +321,17 @@ const Demo={api(p){const now=Date.now();
   if(p.startsWith('/fixtures?live'))return L;
   if(p.startsWith('/fixtures?ids'))return L;
   if(p.startsWith('/fixtures?date'))return[mk(5,39,'England','Premier League','Liverpool','Spurs',-120,null,null),mk(6,197,'Greece','Super League 1','AEK','Panathinaikos',-240,null,null)];
-  if(p.startsWith('/teams/statistics')){const t=+p.match(/team=(\d+)/)[1],r=(t%7)/10;return{goals:{for:{average:{home:String(1.3+r),away:String(1.0+r)},minute:{'76-90':{percentage:(22+t%9)+'%'},'91-105':{percentage:'4%'}}},against:{average:{home:String(1.0+r/2),away:String(1.4-r/2)},minute:{'76-90':{percentage:(20+t%7)+'%'},'91-105':{percentage:'3%'}}}}}}
+  if(p.startsWith('/fixtures?id=')){const id=+p.split('=')[1];const f=[...L,mk(5,39,'England','Premier League','Liverpool','Spurs',-120,null,null)].find(x=>x.fixture.id===id);if(!f)return[];
+    f.fixture.venue={name:'Stadium',city:'City'};f.fixture.referee='M. Oliver';f.league.round='Regular Season - 15';f.fixture.status.long='Second Half';
+    f.statistics=[{team:{id:f.teams.home.id},statistics:[{type:'Ball Possession',value:'58%'},{type:'Total Shots',value:14},{type:'Shots on Goal',value:5},{type:'Corner Kicks',value:7},{type:'Yellow Cards',value:2},{type:'expected_goals',value:'1.62'}]},{team:{id:f.teams.away.id},statistics:[{type:'Ball Possession',value:'42%'},{type:'Total Shots',value:8},{type:'Shots on Goal',value:3},{type:'Corner Kicks',value:2},{type:'Yellow Cards',value:3},{type:'expected_goals',value:'0.88'}]}];
+    f.events=[{time:{elapsed:23},team:{id:f.teams.home.id},player:{name:'B. Saka'},assist:{name:'M. Ødegaard'},type:'Goal',detail:'Normal Goal'},{time:{elapsed:51},team:{id:f.teams.away.id},player:{name:'C. Palmer'},assist:{},type:'Card',detail:'Yellow Card'},{time:{elapsed:67,extra:null},team:{id:f.teams.away.id},player:{name:'N. Jackson'},assist:{name:'C. Palmer'},type:'Goal',detail:'Normal Goal'}];
+    f.lineups=[{team:{name:f.teams.home.name},formation:'4-3-3',coach:{name:'Coach A'},startXI:[{player:{number:1,name:'Raya'}},{player:{number:7,name:'Saka'}}],substitutes:[{player:{name:'Trossard'}}]},{team:{name:f.teams.away.name},formation:'4-2-3-1',coach:{name:'Coach B'},startXI:[{player:{number:1,name:'Sánchez'}}],substitutes:[]}];
+    return[f]}
+  if(p.startsWith('/predictions'))return[{predictions:{winner:{name:'Arsenal',comment:'Win or draw'},advice:'Double chance : Arsenal or draw',under_over:'-2.5',goals:{home:'-2.5',away:'-1.5'},percent:{home:'50%',draw:'30%',away:'20%'}},comparison:{form:{home:'60%',away:'40%'},att:{home:'55%',away:'45%'},def:{home:'52%',away:'48%'},total:{home:'56%',away:'44%'}}}];
+  if(p.startsWith('/fixtures/headtohead'))return[{fixture:{date:'2025-04-20T15:00:00Z'},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}},goals:{home:2,away:1}},{fixture:{date:'2024-10-02T15:00:00Z'},teams:{home:{name:'Chelsea'},away:{name:'Arsenal'}},goals:{home:1,away:1}}];
+  if(p.startsWith('/odds/live'))return[{odds:[{name:'Over/Under Line',values:[{value:'Over',handicap:'2.5',odd:'1.85'},{value:'Under',handicap:'2.5',odd:'1.95'}]}]}];
+  if(p.startsWith('/odds?'))return[{bookmakers:[{name:'Bet365',bets:[{name:'Match Winner',values:[{value:'Home',odd:'1.80'},{value:'Draw',odd:'3.60'},{value:'Away',odd:'4.20'}]},{name:'Goals Over/Under',values:[{value:'Over 2.5',odd:'1.70'},{value:'Under 2.5',odd:'2.10'}]},{name:'Exact Score',values:[{value:'1:0',odd:'7.00'}]}]}]}];
+  if(p.startsWith('/teams/statistics')){const t=+p.match(/team=(\d+)/)[1],r=(t%7)/10;return{form:'WWDLW',fixtures:{played:{total:14}},clean_sheet:{total:5},failed_to_score:{total:2},goals:{for:{total:{total:24},average:{home:String(1.3+r),away:String(1.0+r)},minute:{'0-15':{total:3,percentage:'12%'},'76-90':{percentage:(22+t%9)+'%'},'91-105':{percentage:'4%'}}},against:{average:{home:String(1.0+r/2),away:String(1.4-r/2)},minute:{'76-90':{percentage:(20+t%7)+'%'},'91-105':{percentage:'3%'}}}}}}
   return[]}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();schedule();cycle(true);
