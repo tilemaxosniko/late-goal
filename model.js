@@ -45,7 +45,8 @@
       for (const [k, p] of P) {
         const [d, hf, af] = k.split('|').map(Number);
         const sm = scoreMult(Math.max(-2, Math.min(2, d)));
-        const h = b.h * rH * redH * sm[0], a = b.a * rA * redA * sm[1];
+        const cm = win && o.cal ? (o.cal[Math.min(2, Math.abs(d))] || 1) : 1;
+        const h = b.h * rH * redH * sm[0] * cm * (o.mh || 1), a = b.a * rA * redA * sm[1] * cm * (o.ma || 1);
         if (win) xgWin += p * (h + a);
         const pg = 1 - Math.exp(-(h + a));
         add(k, p * (1 - pg));
