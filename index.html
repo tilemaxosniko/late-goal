@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f3d2a">
+<meta name="theme-color" content="#06120c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Late Goal">
@@ -11,66 +11,97 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Late Goal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1f16;--card:#123025;--ink:#eef4ef;--mut:#9fb5a8;--line:#24493a;--acc:#ff5a4e;--ok:#3ccf7f;--pitch:#0f3d2a}
+:root{--bg:#06120c;--bg2:#0a1d14;--card:#0f241a;--card2:#13301f;--ink:#f2f7f3;--mut:#8ea597;--line:rgba(255,255,255,.08);--acc:#ff5a4e;--lime:#c8f53b;--ok:#34d17f;--amb:#ffc94d;--pitch:#0f3d2a;--num:"Barlow Condensed",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:var(--pitch);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
-header h1{font-size:20px;margin:0;flex:1;font-weight:800;letter-spacing:.2px}
-header .st{font-size:12px;color:var(--mut)}
-nav{display:flex;gap:6px;padding:10px 12px;background:var(--bg);position:sticky;top:calc(env(safe-area-inset-top) + 48px);z-index:4;border-bottom:1px solid var(--line)}
-nav button,.btn{flex:1;padding:0 6px;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px system-ui,sans-serif}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--pitch);border-color:var(--ink)}
-main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:760px;margin:0 auto}
-.thr{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.thr span{color:var(--mut);font-size:13px;margin-right:2px}
-.thr button{min-height:36px;padding:0 9px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px system-ui}
-.thr button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.m .lg{grid-column:1/-1;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
-.m .tm{font-weight:600;line-height:1.3}
-.m .sc{font-variant-numeric:tabular-nums}
-.p{text-align:right}
-.p b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.p small{color:var(--mut);font-size:12px}
-.hot b{color:var(--acc)}
-.det{grid-column:1/-1;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
-.det .r{color:var(--acc);font-weight:700}
-.bar{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.empty{color:var(--mut);text-align:center;padding:40px 10px}
-.m{cursor:pointer}.m:active{transform:scale(.99)}
-.back{background:none;border:0;color:var(--ink);font:600 16px system-ui;min-height:44px;padding:0 4px;margin-bottom:4px}
-.hd{background:var(--pitch);border-radius:14px;padding:14px;margin-bottom:12px;text-align:center}
-.hd .sc2{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-.hd .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:600}
-.hd img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto 4px}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.sec h3{margin:0 0 8px;font-size:16px}
-.sr{display:grid;grid-template-columns:3em 1fr 3em;gap:6px;align-items:center;font-size:14px;margin:6px 0}
-.sr .lb{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px;margin-bottom:-4px}
-.sr .v{font-variant-numeric:tabular-nums}.sr .v:last-child{text-align:right}
-.dual{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}.dual i{background:var(--ink)}.dual u{background:var(--acc);margin-left:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.ev{display:grid;grid-template-columns:3.2em 1fr;gap:6px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}.ev.a{text-align:right;grid-template-columns:1fr 3.2em}.ev .t{color:var(--mut);font-variant-numeric:tabular-nums}
+html,body{margin:0;color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 60% at 50% -10%,rgba(200,245,59,.10),transparent 60%),repeating-linear-gradient(180deg,#06120c 0 64px,#071510 64px 128px);background-attachment:fixed;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom) + 78px)}
+header{position:sticky;top:0;z-index:6;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:rgba(6,18,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header h1{margin:0;flex:1;font:italic 800 26px/1 var(--num);letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+header h1 svg{width:26px;height:26px}
+header h1 em{font-style:inherit;color:var(--lime)}
+header .st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;background:var(--line);padding:4px 10px;border-radius:20px}
+header .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:rgba(6,18,12,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);font:600 11px Inter,system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;border-radius:14px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true]{color:var(--lime)}
+nav button[aria-pressed=true] svg{filter:drop-shadow(0 0 6px rgba(200,245,59,.5))}
+main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
+.thr{display:flex;gap:4px;margin:2px 0 12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.thr span{color:var(--mut);font-size:12px;padding:0 6px;white-space:nowrap}
+.thr button{flex:1;min-height:34px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:700 17px var(--num)}
+.thr button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(255,90,78,.35)}
+.m{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:12px 14px 12px;margin-bottom:12px;cursor:pointer;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .15s}
+.m:active{transform:scale(.985)}
+.m.hot{border-color:rgba(255,90,78,.45);box-shadow:0 0 0 1px rgba(255,90,78,.15),0 10px 30px rgba(255,90,78,.12)}
+.m .lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.m .lg img{width:16px;height:12px;object-fit:cover;border-radius:2px}
+.m .lg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m .lg .min{flex:none}
+.min{font:700 15px var(--num);padding:2px 9px;border-radius:20px;background:var(--line);color:var(--ink);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.min.lv{background:rgba(255,90,78,.15);color:#ff8178}
+.min.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,78,.7)}70%{box-shadow:0 0 0 7px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:10px;align-items:center}
+.tms{display:grid;gap:6px}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;line-height:1.2}
+.tm img{width:22px;height:22px;object-fit:contain;flex:none}
+.tm .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk{font:600 12px Inter;color:var(--mut);flex:none}
+.scs{display:grid;gap:6px;text-align:center;font:800 24px/22px var(--num);font-variant-numeric:tabular-nums;min-width:18px}
+.ring{--p:0;--c:var(--mut);width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1turn),rgba(255,255,255,.07) 0);display:grid;place-items:center;position:relative}
+.ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
+.ring div{position:relative;z-index:1;text-align:center;line-height:1}
+.ring b{font:800 24px var(--num);color:var(--c);display:block}
+.ring small{font-size:10px;color:var(--mut)}
+.tl{position:relative;height:6px;margin:12px 0 8px;background:rgba(255,255,255,.06);border-radius:3px}
+.tl .ps{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.22);border-radius:3px}
+.tl .wn{position:absolute;top:-2px;bottom:-2px;background:repeating-linear-gradient(135deg,rgba(255,90,78,.55) 0 4px,rgba(255,90,78,.25) 4px 8px);border-radius:3px}
+.tl .nw{position:absolute;top:-4px;width:3px;height:14px;background:var(--lime);border-radius:2px;box-shadow:0 0 8px var(--lime);transform:translateX(-1px)}
+.det{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mut)}
+.det span{background:rgba(255,255,255,.05);border:1px solid var(--line);padding:3px 8px;border-radius:20px;white-space:nowrap}
+.det .r{color:#ff8178;border-color:rgba(255,90,78,.35);background:rgba(255,90,78,.08)}
+.det .g{color:var(--lime);border-color:rgba(200,245,59,.3)}
+.p b,.bar{display:none}
+.empty{color:var(--mut);text-align:center;padding:50px 16px}
+.back{background:none;border:0;color:var(--lime);font:600 16px Inter;min-height:44px;padding:0 4px;margin-bottom:4px}
+.hd{background:radial-gradient(90% 120% at 50% 0%,rgba(200,245,59,.12),transparent 60%),linear-gradient(160deg,#164a32,#0d2a1d);border:1px solid var(--line);border-radius:22px;padding:16px 12px;margin-bottom:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.hd .sc2{font:800 54px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:1px}
+.hd .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:700}
+.hd img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.sec{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sec h3{margin:0 0 10px;font:700 20px var(--num);letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--lime)}
+.sr{display:grid;grid-template-columns:3em 1fr 3em;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.sr .lb{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px;margin-bottom:-6px}
+.sr .v{font:700 17px var(--num);font-variant-numeric:tabular-nums}.sr .v:last-child{text-align:right}
+.dual{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--acc)}.dual i{background:var(--lime);border-right:2px solid var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ev{display:grid;grid-template-columns:3.2em 1fr;gap:6px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}.ev.a{text-align:right;grid-template-columns:1fr 3.2em}.ev .t{color:var(--lime);font:700 15px var(--num)}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
-.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--line);font-size:12px;margin:2px}
-details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mut)}
-.fm{white-space:nowrap}.f{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:4px;font-size:12px;font-weight:700;margin:1px;color:#fff}.f.W{background:#2e9e5e}.f.D{background:#777}.f.L{background:#c0443b}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-.btn{width:100%;margin-top:12px;background:var(--ink);color:var(--pitch)}
-.note{font-size:13px;color:var(--mut)}
-.err{background:#4a1714;border:1px solid var(--acc);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
-.lgl{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px}
-.lgl label{display:flex;gap:8px;align-items:center;margin:0;padding:6px;color:var(--ink)}
-.lgl input{width:auto;min-height:0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.07);font-size:12px;margin:2px}
+details summary{cursor:pointer;min-height:38px;display:flex;align-items:center;color:var(--mut)}
+.fm{white-space:nowrap}.f{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;font-size:11px;font-weight:700;margin:1px;color:#fff}.f.W{background:#22a35a}.f.D{background:#5f6b66}.f.L{background:#d0453b}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
+.btn{width:100%;margin-top:14px;min-height:48px;border:0;border-radius:14px;background:var(--lime);color:#0b1f10;font:800 18px var(--num);letter-spacing:.4px;box-shadow:0 6px 20px rgba(200,245,59,.25)}
+.btn[disabled]{opacity:.6}
+.note{font-size:12.5px;color:var(--mut)}
+.err{background:rgba(255,90,78,.12);border:1px solid rgba(255,90,78,.5);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.lgl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:rgba(0,0,0,.2)}
+.lgl label{display:flex;gap:10px;align-items:center;margin:0;padding:8px;color:var(--ink);font-size:14px}
+.lgl input{width:18px;height:18px;min-height:0;accent-color:var(--lime)}
 .edge{color:var(--ok);font-weight:700}
+@media(prefers-reduced-motion:reduce){.min.lv::before{animation:none}.m{transition:none}}
 </style>
 </head>
 <body>
-<header><h1>⚽ Late Goal</h1><span class="st" id="st"></span></header>
-<nav><button id="tLive" aria-pressed="true">Live</button><button id="tPre" aria-pressed="false">Σήμερα</button><button id="tBt" aria-pressed="false">Έλεγχος</button><button id="tSet" aria-pressed="false">⚙︎</button></nav>
+<header><h1><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="#f2f7f3" stroke-width="3"/><path d="M16 3a13 13 0 0 1 13 13H16z" fill="#ff5a4e"/><circle cx="16" cy="16" r="2.6" fill="#c8f53b"/></svg>Late <em>Goal</em></h1><span class="st" id="st"></span></header>
+<nav><button id="tLive" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>Live</button><button id="tPre" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Σήμερα</button><button id="tBt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Έλεγχος</button><button id="tSet" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ρυθμίσεις</button></nav>
 <main>
 <div id="err"></div>
 <div class="thr" id="thrBox"><span>Γκολ μετά το</span></div>
@@ -220,21 +251,32 @@ function predict(fx,live){
   return{...LateModel.compute(o),o,known:!!(H&&Aw),mkt:L.mkt};
 }
 const pc=x=>(x*100).toFixed(x<0.1?1:0)+'%';
+function pcol(p){return p>=0.6?'#ff4d4d':p>=0.45?'#ff8a3d':p>=0.3?'#ffc94d':'#8ea597'}
 function card(fx,live){
   const r=predict(fx,live),o=r.o,st=fx.fixture.status;
-  const t=live?`${st.short==='HT'?'Ημίχρονο':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'"}`:new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});
-  const score=live?`<span class="sc">${fx.goals.home??0} - ${fx.goals.away??0}</span>`:'';
-  const done=live&&o.minute>=90+st2&&r.any<0.02;
-  return`<div class="m${r.any>=0.5?' hot':''}" data-id="${fx.fixture.id}">
-<div class="lg"><span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span>${esc(t)}</span></div>
-<div><div class="tm">${esc(fx.teams.home.name)}${rk(fx,fx.teams.home.id)} ${score}</div><div class="tm">${esc(fx.teams.away.name)}${rk(fx,fx.teams.away.id)}</div></div>
-<div class="p"><b>${done?'–':pc(r.any)}</b><small>δίκαιη ${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div>
-<div class="bar"><i style="width:${Math.min(100,r.any*100).toFixed(0)}%"></i></div>
-<div class="det"><span>Γηπ. ${pc(r.ph)}</span><span>Φιλ. ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${o.xh!=null&&live&&o.xh!==undefined?`<span>live xG ${o.xh}-${o.xa??'?'}</span>`:''}${o.rh?`<span class="r">🟥 Γηπ. ${o.rh}</span>`:''}${o.ra?`<span class="r">🟥 Φιλ. ${o.ra}</span>`:''}${o.mo&&!o.mo.wait?`<span class="${o.mo.mh>1.15||o.mo.ma>1.15?'r':''}">πίεση ${o.mo.span}': Γηπ ×${o.mo.mh.toFixed(2)} · Φιλ ×${o.mo.ma.toFixed(2)}</span>`:(live&&o.mo&&o.mo.wait?'<span>πίεση: συλλογή δεδομένων…</span>':'')}${o.sp&&live?`<span>καθυστερήσεις ~${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`:''}${r.mkt?`<span>αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`:''}${r.known?'':'<span>χωρίς στατιστικά ομάδων</span>'}</div></div>`;
+  const t=live?`${st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'"}`:new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});
+  const done=live&&o.minute>=90+(o.st2??st2)&&r.any<0.02;
+  const logo=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
+  const rkN=id=>{const x=rankOf(fx,id);return x?`<span class="rk">${x.r}.</span>`:''};
+  const tot=90+(o.st2??st2)+2,mm=live?Math.min(o.minute||0,tot):0,ws=(thr>=90?92:thr+2)/tot*100;
+  const tags=[];
+  if(live&&o.xh!=null)tags.push(`<span>xG ${o.xh}–${o.xa??'?'}</span>`);
+  if(o.rh)tags.push(`<span class="r">🟥 Γηπ ${o.rh}</span>`);if(o.ra)tags.push(`<span class="r">🟥 Φιλ ${o.ra}</span>`);
+  if(o.mo&&!o.mo.wait)tags.push(`<span class="${o.mo.mh>1.15||o.mo.ma>1.15?'r':''}">πίεση ×${o.mo.mh.toFixed(2)} / ×${o.mo.ma.toFixed(2)}</span>`);else if(live&&o.mo&&o.mo.wait)tags.push('<span>πίεση: συλλογή…</span>');
+  if(o.sp&&live)tags.push(`<span>⏱ +${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`);
+  if(r.mkt)tags.push(`<span class="g">αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`);
+  if(!r.known)tags.push('<span>χωρίς στατιστικά</span>');
+  return`<div class="m${r.any>=0.5&&!done?' hot':''}" data-id="${fx.fixture.id}">
+<div class="lg">${fx.league.flag?`<img src="${esc(fx.league.flag)}" alt="">`:''}<span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span class="min${live?' lv':''}">${esc(t)}</span></div>
+<div class="mrow"><div class="tms"><div class="tm">${logo(fx.teams.home.logo)}<span class="nm">${esc(fx.teams.home.name)}</span>${rkN(fx.teams.home.id)}</div><div class="tm">${logo(fx.teams.away.logo)}<span class="nm">${esc(fx.teams.away.name)}</span>${rkN(fx.teams.away.id)}</div></div>
+<div class="scs">${live?`<span>${fx.goals.home??0}</span><span>${fx.goals.away??0}</span>`:''}</div>
+<div class="ring" style="--p:${done?0:r.any.toFixed(3)};--c:${pcol(r.any)}"><div><b>${done?'–':pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div></div>
+<div class="tl"><div class="wn" style="left:${ws.toFixed(1)}%;right:0"></div>${live?`<div class="ps" style="width:${(mm/tot*100).toFixed(1)}%"></div><div class="nw" style="left:${(mm/tot*100).toFixed(1)}%"></div>`:''}</div>
+<div class="det"><span>Γηπ ${pc(r.ph)}</span><span>Φιλ ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${tags.join('')}</div></div>`;
 }
 function render(){
   $('thrBox').style.display=tab==='set'?'none':'flex';
-  $('thrBox').innerHTML='<span>Γκολ μετά το</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
+  $('thrBox').innerHTML='<span>Γκολ μετά</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
   const v=$('view');
   if(!key){tab='set'}
   if(tab!=='det'&&location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);
@@ -339,7 +381,7 @@ function oddsSec(){let h='';
     h+=`<div class="note" style="margin-top:6px">Αποδόσεις πριν τον αγώνα · ${esc(bm.name)}</div>`+bm.bets.slice().sort((a,b)=>pri(a)-pri(b)).map((b,i)=>`<details${i<2?' open':''}><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}: <b>${esc(v.odd)}</b></span>`).join('')}</details>`).join('')}
   return h}
 function lateSec(fx){const live=!['NS','TBD'].includes(fx.fixture.status.short);
-  return`<div class="cols2" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${[70,75,80,85,90].map(t=>{const sv=thr;thr=t;const r=predict(fx,live);thr=sv;return`<div><div class="note">${t===90?"90'+":t+"'+"}</div><b style="font-size:20px">${pc(r.any)}</b><div class="note">${r.any>0.01?(1/r.any).toFixed(2):'–'}</div></div>`}).join('')}</div>`}
+  return`<div class="cols2" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${[70,75,80,85,90].map(t=>{const sv=thr;thr=t;const r=predict(fx,live);thr=sv;return`<div><div class="note">${t===90?"90'+":t+"'+"}</div><b style="font:800 24px var(--num);color:${pcol(r.any)}">${pc(r.any)}</b><div class="note">${r.any>0.01?(1/r.any).toFixed(2):'–'}</div></div>`}).join('')}</div>`}
 function stopSec(o,live){const sp=o.sp;if(!live||!sp)return`<p class="note" style="margin:0">Πριν τον αγώνα υπολογίζονται ${o.st2??st2}' (ρύθμιση). Στο 2ο ημίχρονο η εκτίμηση γίνεται ανά αγώνα.</p>`;
   return`<div style="font-size:28px;font-weight:800">~${o.st2}'</div><p class="note">${sp.now!=null?`Παίζονται ήδη καθυστερήσεις: 90+${sp.now}. `:''}Εκτίμηση από τα γεγονότα του 2ου ημιχρόνου: ${sp.goals} γκολ, ${sp.subs} αλλαγές, ${sp.vars} VAR, ${sp.reds} κόκκινες. Ο αριθμός μπαίνει στον υπολογισμό της πιθανότητας. Το API δεν δίνει τον αριθμό που σηκώνει ο 4ος διαιτητής, μόνο πόσα λεπτά έχουν παιχτεί στις καθυστερήσεις.</p>`}
 function momSec(o){const m=o.mo;if(!m)return'';if(m.wait)return`<p class="note">Μαζεύω δεδομένα, χρειάζονται τουλάχιστον 6 λεπτά με ανοιχτή την εφαρμογή (τώρα ${m.span}').</p>`;
@@ -362,7 +404,7 @@ function renderDetail(){
 <div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${posTxt(fx,fx.teams.home.id)}</div><div class="sc2">${live?`${fx.goals.home??0}-${fx.goals.away??0}`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${posTxt(fx,fx.teams.away.id)}</div></div>
 <div class="note" style="margin-top:6px">${esc(st.long||'')}${st.elapsed?` · ${st.elapsed}'${st.extra?'+'+st.extra:''}`:''}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
-${sec('Πιθανότητα late goal',`<div class="cols2"><div>Γκολ μετά το ${thr===90?"90'":thr+"'"}: <b style="font-size:24px;color:var(--acc)">${pc(r.any)}</b></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
+${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
 ${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
 ${sec('Πίεση (momentum)',momSec(r.o))}
 ${sec('Στατιστικά αγώνα',statRows(fx))}
