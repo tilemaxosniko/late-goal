@@ -118,7 +118,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // European countries and the name of their top division as API-Football names it (fallback: lowest league id without lower-tier words)
-const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Russia:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Israel:'Ligat Ha\'al',Finland:'Veikkausliiga',Iceland:'Úrvalsdeild',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Bosnia:'Premijer Liga',Albania:'Superliga',Kosovo:'Superliga','North-Macedonia':'First League',Montenegro:'First League',Belarus:'Premier League',Lithuania:'A Lyga',Latvia:'Virsliga',Estonia:'Meistriliiga',Georgia:'Erovnuli Liga',Armenia:'Premier League',Azerbaijan:'Premyer Liqa',Kazakhstan:'Premier League',Moldova:'Super Liga',Luxembourg:'National Division',Malta:'Premier League','Faroe-Islands':'Meistaradeildin',Andorra:'1a Divisió','San-Marino':'Campionato',Gibraltar:'National League'};
+const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Russia:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Israel:'Ligat Ha\'al',Finland:'Veikkausliiga',Iceland:'Úrvalsdeild',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Bosnia:'Premijer Liga',Albania:'Superliga',Kosovo:'Superliga','North-Macedonia':'First League',Montenegro:'First League',Belarus:'Premier League',Lithuania:'A Lyga',Latvia:'Virsliga',Estonia:'Meistriliiga',Georgia:'Erovnuli Liga',Armenia:'Premier League',Azerbaijan:'Premyer Liqa',Kazakhstan:'Premier League',Moldova:'Super Liga',Luxembourg:'National Division',Malta:'Premier League','Faroe-Islands':'Meistaradeildin',Andorra:'1a Divisió','San-Marino':'Campionato',Gibraltar:'National League',Chile:'Primera División',USA:'Major League Soccer'};
 const BAD=/\b(2|II|B|U\d+|Women|Youth|Reserve|Cup|Play|Amateur|Second|Division 2|Liga 2|League 2|One|Championship|Juniors)\b/i;
 let minEdge=LS.get('minEdge',5),sound=LS.get('sound',true),actx=null;
 let key=location.hash==='#demo'?'demo':LS.get('key',''),thr=LS.get('thr',80),st2=LS.get('st2',6),tab='live',timer=null,inflight=false;
@@ -134,7 +134,7 @@ async function api(path){
 }
 function setErr(m){$('err').innerHTML=m?`<div class="err">${esc(m)}</div>`:''}
 async function loadLeagues(force){
-  if(S.leagues&&!force&&Date.now()-S.leagues.t<6*864e5)return;
+  if(S.leagues&&S.leagues.v===2&&!force&&Date.now()-S.leagues.t<6*864e5)return;
   const all=await api('/leagues?type=league&current=true');
   const by={};for(const x of all){const c=x.country?.name;if(!(c in EU))continue;(by[c]=by[c]||[]).push(x)}
   const out=[];
@@ -142,7 +142,7 @@ async function loadLeagues(force){
     if(!pick)pick=L.filter(x=>!BAD.test(x.league.name)).sort((a,b)=>a.league.id-b.league.id)[0];
     if(pick){const s=(pick.seasons||[]).find(z=>z.current)||{};out.push({id:pick.league.id,name:pick.league.name,country:c,season:s.year})}}
   out.sort((a,b)=>a.country.localeCompare(b.country));
-  S.leagues={t:Date.now(),list:out};LS.set('leagues',S.leagues);
+  S.leagues={v:2,t:Date.now(),list:out};LS.set('leagues',S.leagues);
 }
 const active=()=>new Map((S.leagues?.list||[]).filter(l=>!S.off[l.id]).map(l=>[l.id,l]));
 function pctNum(s){const v=parseFloat(String(s||'').replace('%',''));return isFinite(v)?v:null}
@@ -349,7 +349,7 @@ function renderSettings(){
 <button class="btn" id="ntf" style="background:var(--card);color:var(--ink)">${window.Notification&&Notification.permission==='granted'?'Ειδοποιήσεις οθόνης: ενεργές ✓':'Ενεργοποίηση ειδοποιήσεων οθόνης'}</button>
 <p class="note">Value = η πιθανότητα του μοντέλου για τουλάχιστον ένα ακόμα γκολ μέχρι το τέλος, επί τη live απόδοση του Over (γκολ+0.5), μείον 1. Οι ειδοποιήσεις έρχονται μόνο όσο η εφαρμογή είναι ανοιχτή (ή στο παρασκήνιο σε Android). Η δόνηση δουλεύει μόνο σε Android.</p>
 <button class="btn" id="save">Αποθήκευση</button></div>
-<div class="card"><b>Λίγκες (${L.filter(l=>!S.off[l.id]).length}/${L.length})</b><p class="note">Πρώτες κατηγορίες Ευρώπης. Ξετσέκαρε όσες δεν θες.</p>
+<div class="card"><b>Λίγκες (${L.filter(l=>!S.off[l.id]).length}/${L.length})</b><p class="note">Πρώτες κατηγορίες Ευρώπης, Χιλής και ΗΠΑ (MLS). Ξετσέκαρε όσες δεν θες.</p>
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
