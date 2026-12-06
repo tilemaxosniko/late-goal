@@ -133,16 +133,22 @@ async function api(path){
   return j.response||[];
 }
 function setErr(m){$('err').innerHTML=m?`<div class="err">${esc(m)}</div>`:''}
+// Sporttip (Swisslos) football offer, from the user's list (2026-12-06). [API-Football league id, country as the API names it]; country is checked so a wrong id is ignored.
+const SPT=`England:39,40,41,42,45,48,528;Germany:78,79,80,81,529;Spain:140,141,143,556;Italy:135,136,137,547;France:61,62,66,526;Austria:218,219,220;Netherlands:88,89,90;Portugal:94,95,96;Belgium:144,145,147;Scotland:179,180,181,185;Turkey:203,204,206;Greece:197,199;Cyprus:318;Sweden:113,114;Norway:103,104;Denmark:119,120;Finland:244;Poland:106;Czech-Republic:345;Croatia:210;Serbia:286;Romania:283;Bulgaria:172;Hungary:271;Slovakia:332;Slovenia:373;Ukraine:333;Georgia:327;Ireland:357;Northern-Ireland:408;Wales:110;World:2,3,848,531,525,14,1,4,5,9,6,10,666,16,13,11,17;USA:253,257;Mexico:262;Brazil:71,72,73;Argentina:128,130;Chile:265;Colombia:239;Uruguay:268;Japan:98,99;South-Korea:292;Australia:188;Saudi-Arabia:307;Switzerland:207,208`.split(';').map(x=>x.split(':')).flatMap(([c,ids])=>ids.split(',').map(i=>[+i,c]));
+const SPT_RX=[['Switzerland',/cup|pokal|promotion league|women/i],['Italy',/^serie c/i],['France',/^national( 1)?$/i],['World',/^world cup - qualification|^uefa youth league|champions league women/i]];
 async function loadLeagues(force){
-  if(S.leagues&&S.leagues.v===4&&!force&&Date.now()-S.leagues.t<6*864e5)return;
-  const all=await api('/leagues?type=league&current=true');
+  if(S.leagues&&S.leagues.v===5&&!force&&Date.now()-S.leagues.t<6*864e5)return;
+  const ALL=await api('/leagues?current=true');const all=ALL.filter(x=>/league/i.test(x.league?.type||'League'));
   const by={};for(const x of all){const c=x.country?.name;if(!(c in EU))continue;(by[c]=by[c]||[]).push(x)}
   const out=[];
   for(const c in by){const L=by[c];let pick=L.find(x=>x.league.name.toLowerCase()===EU[c].toLowerCase())||L.find(x=>x.league.name.toLowerCase().includes(EU[c].toLowerCase()));
     if(!pick)pick=L.filter(x=>!BAD.test(x.league.name)).sort((a,b)=>a.league.id-b.league.id)[0];
     if(pick){const s=(pick.seasons||[]).find(z=>z.current)||{};out.push({id:pick.league.id,name:pick.league.name,country:c,season:s.year})}}
-  out.sort((a,b)=>a.country.localeCompare(b.country));
-  S.leagues={v:4,t:Date.now(),list:out};LS.set('leagues',S.leagues);
+  const have=new Set(out.map(l=>l.id)),ids=new Map(SPT);
+  for(const x of ALL){const id=x.league?.id,c=x.country?.name;if(have.has(id))continue;
+    if((ids.get(id)===c)||SPT_RX.some(([cc,rx])=>cc===c&&rx.test(x.league.name))){const s=(x.seasons||[]).find(z=>z.current)||{};out.push({id,name:x.league.name,country:c,season:s.year,cup:/cup/i.test(x.league.type||''),spt:1});have.add(id)}}
+  out.sort((a,b)=>(a.country==='World')-(b.country==='World')||a.country.localeCompare(b.country)||(a.cup?1:0)-(b.cup?1:0)||a.id-b.id);
+  S.leagues={v:5,t:Date.now(),list:out};LS.set('leagues',S.leagues);
 }
 const active=()=>new Map((S.leagues?.list||[]).filter(l=>!S.off[l.id]).map(l=>[l.id,l]));
 function pctNum(s){const v=parseFloat(String(s||'').replace('%',''));return isFinite(v)?v:null}
@@ -398,7 +404,7 @@ function renderSettings(){
 <button class="btn" id="ntf" style="background:var(--card);color:var(--ink)">${window.Notification&&Notification.permission==='granted'?'Ειδοποιήσεις οθόνης: ενεργές ✓':'Ενεργοποίηση ειδοποιήσεων οθόνης'}</button>
 <p class="note">Value = η πιθανότητα του μοντέλου για τουλάχιστον ένα ακόμα γκολ μέχρι το τέλος, επί τη live απόδοση του Over (γκολ+0.5), μείον 1. Οι ειδοποιήσεις έρχονται μόνο όσο η εφαρμογή είναι ανοιχτή (ή στο παρασκήνιο σε Android). Η δόνηση δουλεύει μόνο σε Android.</p>
 <button class="btn" id="save">Αποθήκευση</button></div>
-<div class="card"><b>Λίγκες (${L.filter(l=>!S.off[l.id]).length}/${L.length})</b><p class="note">Πρώτες κατηγορίες Ευρώπης, Χιλής, ΗΠΑ (MLS), Αυστραλίας (A-League) και Ιαπωνίας (J1). Ξετσέκαρε όσες δεν θες.</p>
+<div class="card"><b>Λίγκες (${L.filter(l=>!S.off[l.id]).length}/${L.length})</b><p class="note">Πρώτες κατηγορίες Ευρώπης και όλα όσα έχει το Sporttip (κατηγορίες, κύπελλα, διεθνή). Φαίνονται μόνο όσα έχουν τρέχουσα σεζόν. Ξετσέκαρε όσες δεν θες.</p>
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
