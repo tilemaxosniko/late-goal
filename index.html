@@ -61,7 +61,7 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .tl .wn{position:absolute;top:-2px;bottom:-2px;background:repeating-linear-gradient(135deg,rgba(255,90,78,.55) 0 4px,rgba(255,90,78,.25) 4px 8px);border-radius:3px}
 .tl .nw{position:absolute;top:-4px;width:3px;height:14px;background:var(--lime);border-radius:2px;box-shadow:0 0 8px var(--lime);transform:translateX(-1px)}
 .det{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mut)}
-.det span.cl{border-color:#5aa9ff;color:#8fc7ff}.det span.val{background:rgba(29,185,84,.18);border-color:#1db954;color:#7dffa8;font-weight:700}.det span.mo{border-color:#ffc94d;color:#ffd97a}
+.det span.op{border-color:#ffc94d;color:#ffd97a}.det span.cl{border-color:#5aa9ff;color:#8fc7ff}.det span.val{background:rgba(29,185,84,.18);border-color:#1db954;color:#7dffa8;font-weight:700}.det span.mo{border-color:#ffc94d;color:#ffd97a}
 .m.vm{border-color:#1db954;box-shadow:0 0 0 1px #1db954,0 10px 30px rgba(0,0,0,.25)}
 .vbar{background:rgba(29,185,84,.12);border:1px solid #1db954;border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:13px}.vbar b{color:#7dffa8}.vbar div{padding:5px 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}.vbar div:first-of-type{border-top:0}
 .det span{background:rgba(255,255,255,.05);border:1px solid var(--line);padding:3px 8px;border-radius:20px;white-space:nowrap}
@@ -310,7 +310,7 @@ function card(fx,live){
   if(o.sp&&live)tags.push(`<span>⏱ +${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`);
   if(r.mkt)tags.push(`<span class="g">αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`);
   if(!r.known)tags.push('<span>χωρίς στατιστικά</span>');
-  {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="cl">${c.lvl===2?'🔒🔒 Πολύ κλειστό':'🔒 Κλειστό ματς'}</span>`)}
+  {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="${c.open?'op':'cl'}">${closedLbl(c)}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
   if(val)tags.unshift(`<span class="${isV?'val':''}">${isV?'💰 ':''}Over ${val.line} @${val.odd.toFixed(2)} · ${val.edge>=0?'+':''}${Math.round(val.edge*100)}%</span>`);
   for(const [M,l] of [[o.MH,'Γηπ'],[o.MA,'Φιλ']])if(M)tags.push(`<span class="${M.hi?'mo':''}">${l}: ${M.tags.join(', ')}</span>`);
@@ -479,12 +479,16 @@ function teamProf(fx,id){const t=S.teams[id+'_'+fx.league.id+'_'+fx.league.seaso
   const avg=lgAvg(fx),gf=(t.tf?.total??0)/pl,ga=(t.ta?.total??0)/pl,cs=(t.cs?.total??0)/pl,fts=(t.fts?.total??0)/pl;
   return{pl,gf,ga,cs,fts,avg,def:ga<=0.75*avg&&cs>=0.35,att:gf<=0.8*avg||fts>=0.30}}
 function closed(fx){const H=teamProf(fx,fx.teams.home.id),A=teamProf(fx,fx.teams.away.id);if(!H||!A)return null;
-  const a=H.def&&A.att,b=A.def&&H.att;const lvl=a&&b?2:a||b?1:0;return{H,A,lvl}}
+  const a=H.def&&A.att,b=A.def&&H.att;const lvl=a&&b?2:a||b?1:0;
+  // opens: live and the tight-defence team is behind (it has to come out and attack)
+  let open=false;const st=fx.fixture?.status?.short;if(lvl&&['1H','HT','2H','ET','BT','P'].includes(st)){const d=(fx.goals.home||0)-(fx.goals.away||0);open=(d<0&&H.def)||(d>0&&A.def)}
+  return{H,A,lvl,open}}
+const closedLbl=c=>c.open?'🔓 Ανοίγει':c.lvl===2?'🔒🔒 Πολύ κλειστό':'🔒 Κλειστό ματς';
 function closedSec(fx){const c=closed(fx);if(!c)return'<p class="note" style="margin:0">Χρειάζονται τουλάχιστον 8 αγώνες σεζόν για κάθε ομάδα.</p>';
   const p=x=>Math.round(x*100)+'%',row=(n,t)=>`<tr><td>${esc(n)}</td><td class="n">${t.gf.toFixed(2)}</td><td class="n">${t.ga.toFixed(2)}</td><td class="n">${p(t.cs)}</td><td class="n">${p(t.fts)}</td></tr>`,
   tg=(n,t)=>[t.def?`🔒 ${esc(n)}: σφιχτή άμυνα`:'',t.att?`${esc(n)}: αδύναμη επίθεση`:''].filter(Boolean).join(' · ');
   const tags=[tg(D.fx.teams.home.name,c.H),tg(D.fx.teams.away.name,c.A)].filter(Boolean).join('<br>');
-  return`<p style="margin:0 0 8px;font-weight:700;color:${c.lvl?'#8fc7ff':'var(--mut)'}">${c.lvl===2?'🔒🔒 Πολύ κλειστό ματς':c.lvl?'🔒 Κλειστό ματς':'Όχι κλειστό ματς'}</p>${tags?`<p class="note" style="margin:0 0 8px">${tags}</p>`:''}
+  return`<p style="margin:0 0 8px;font-weight:700;color:${c.lvl?'#8fc7ff':'var(--mut)'}">${c.open?'🔓 Ανοίγει: η ομάδα με τη σφιχτή άμυνα είναι πίσω στο σκορ και πρέπει να βγει μπροστά':c.lvl===2?'🔒🔒 Πολύ κλειστό ματς':c.lvl?'🔒 Κλειστό ματς':'Όχι κλειστό ματς'}</p>${tags?`<p class="note" style="margin:0 0 8px">${tags}</p>`:''}
 <table><tr><th>Ομάδα</th><th class="n">Γκολ υπέρ/αγ.</th><th class="n">Κατά/αγ.</th><th class="n">Χωρίς γκολ κατά</th><th class="n">Χωρίς γκολ υπέρ</th></tr>${row(D.fx.teams.home.name,c.H)}${row(D.fx.teams.away.name,c.A)}</table>
 <p class="note" style="margin:6px 0 0">Μ.Ο. λίγκας ${c.H.avg.toFixed(2)} γκολ ανά ομάδα ανά αγώνα. Σφιχτή άμυνα: δέχεται ≤75% του Μ.Ο. και κρατάει μηδέν ≥35%. Αδύναμη επίθεση: βάζει ≤80% του Μ.Ο. ή μένει χωρίς γκολ ≥30%. Η σήμανση δεν αλλάζει την πιθανότητα.</p>`}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
@@ -554,7 +558,8 @@ function btEval(fx,c,T){
   const rh=c>0?R.filter(r=>r.t<=c&&r.h).length:0,ra=c>0?R.filter(r=>r.t<=c&&!r.h).length:0;
   const R2=LateModel.compute({...L,thr:T,st2,minute:c,half:c>45?2:1,d0,rh,ra}),p=R2.any;
   const y=G.some(g=>T>=90?(g.t===90&&g.x>0):(g.t>T))?1:0;
-  return{p,y,d:d0,mu:R2.xgWin,mkt:L.mkt,lg:fx.league.country+' · '+fx.league.name};
+  const cz=closed({...fx,fixture:{...fx.fixture,status:{short:'FT'}}});
+  return{p,y,d:d0,mu:R2.xgWin,mkt:L.mkt,lg:fx.league.country+' · '+fx.league.name,cl:cz?cz.lvl:null};
 }
 async function runBt(){
   if(BT.running)return;BT.running=true;BT.data=[];const A=active();const n=Math.max(1,Math.min(30,parseInt(BT.days)||7));
@@ -570,6 +575,7 @@ async function runBt(){
     const tm=[...new Map(full.flatMap(f=>[[f.teams.home.id+'_'+f.league.id,[f.teams.home.id,f]],[f.teams.away.id+'_'+f.league.id,[f.teams.away.id,f]]])).values()];
     let od=0;await withLimit(full,4,async f=>{await oddsFor(f);od++;if(od%20===0){BT.msg=`Αποδόσεις ${od}/${full.length}…`;render()}});
     let done=0;await withLimit(tm,4,async([t,f])=>{await teamStats(t,f.league.id,f.league.season);done++;if(done%10===0){BT.msg=`Στατιστικά ομάδων ${done}/${tm.length}…`;render()}});
+    BT.msg='Βαθμολογίες…';render();await standFor(full);
     BT.data=full.map(f=>({fixture:f.fixture,league:f.league,teams:f.teams,goals:f.goals,events:(f.events||[]).map(e=>({time:e.time,team:{id:e.team?.id},type:e.type,detail:e.detail}))}));
   });
   BT.running=false;BT.msg=ok?'':BT.msg;render();
@@ -601,6 +607,11 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
 <p class="note">Brier τώρα ${a0.b.toFixed(4)} → μετά ${a1.b.toFixed(4)} (μικρότερο = καλύτερο). Η διόρθωση πολλαπλασιάζει τον ρυθμό γκολ στο παράθυρο late και «μαζεύεται» προς ×1 όταν οι αγώνες είναι λίγοι. Αγώνες με αποδόσεις αγοράς: ${mk}/${rows.length}.</p>
 <button class="btn" id="calA">Εφάρμοσε τη νέα βαθμονόμηση</button>${S.cal?'<button class="btn" id="calR" style="background:var(--card);color:var(--ink)">Επαναφορά στις αρχικές τιμές</button>':''}`);
      BT.newCal=nw}
+    {const GRP=[['🔒🔒 Πολύ κλειστά',r=>r.cl===2],['🔒 Κλειστά',r=>r.cl===1],['Όλα τα κλειστά',r=>r.cl>=1],['Υπόλοιπα',r=>r.cl===0]];
+     const tbl=rs=>`<table><tr><th>Ομάδα αγώνων</th><th class="n">Αγώνες</th><th class="n">Πρόβλ.</th><th class="n">Πραγματικό</th><th class="n">Διαφορά</th></tr>${GRP.map(([l,f])=>{const a=agg(rs.filter(f));if(!a)return`<tr><td>${l}</td><td class="n">0</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>`;const df=(a.my-a.mp)*100;return`<tr><td>${l}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td><td class="n" style="color:${a.n>=30&&df<=-5?'#8fc7ff':a.n>=30&&df>=5?'var(--acc)':'inherit'}">${df>=0?'+':''}${df.toFixed(1)}</td></tr>`}).join('')}</table>`;
+     const nk=rows.filter(r=>r.cl==null).length;
+     h+=sec(`Κλειστά ματς · γκολ μετά το ${thr===90?"90'":thr+"'"}`,`${CK.includes(0)&&c0!==0?`<p class="note" style="margin:0 0 4px">Πρόβλεψη πριν τη σέντρα</p>${tbl(all[0])}<p class="note" style="margin:10px 0 4px">Πρόβλεψη στο ${c0}'</p>`:''}${tbl(rows)}
+<p class="note">Αν στα κλειστά ματς το «Πραγματικό» βγαίνει σταθερά κάτω από την «Πρόβλ.» (μπλε, 30+ αγώνες, πάνω από 5 μονάδες), τότε αξίζει να μειώνει το μοντέλο την πιθανότητα. Με λιγότερους από 30 αγώνες είναι κυρίως τύχη, οπότε τρέξε 14-30 μέρες. Χρησιμοποιούνται τα στατιστικά σεζόν όπως είναι σήμερα.${nk?` ${nk} αγώνες χωρίς αρκετά στατιστικά (λιγότεροι από 8 αγώνες) δεν μετράνε.`:''}</p>`)}
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
