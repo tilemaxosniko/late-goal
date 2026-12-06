@@ -388,6 +388,8 @@ function renderSettings(){
   const L=S.leagues?.list||[];
   $('view').innerHTML=`<div class="card"><label for="k">API key (API-Football)</label><input id="k" type="password" autocomplete="off" value="${esc(key)}" placeholder="το key από το dashboard">
 <p class="note">Το key μένει μόνο σε αυτή τη συσκευή. Γράψε <b>demo</b> για δοκιμή με ψεύτικα δεδομένα.</p>
+<label for="ak">Anthropic API key (για το «Ρώτα τον Claude»)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…">
+<p class="note">Από το console.anthropic.com → API Keys. Μένει μόνο σε αυτή τη συσκευή και πηγαίνει μόνο στο api.anthropic.com. Βάλε όριο εξόδων στο console.</p>
 <label for="s2">Καθυστερήσεις 2ου ημιχρόνου (λεπτά)</label><input id="s2" type="number" min="0" max="15" value="${st2}">
 <label for="me">Ειδοποίηση value όταν το πλεονέκτημα είναι τουλάχιστον (%)</label><input id="me" type="number" min="0" max="50" value="${minEdge}">
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="snd" type="checkbox" ${sound?'checked':''} style="width:auto"> Ήχος και δόνηση στις ειδοποιήσεις</label>
@@ -398,7 +400,7 @@ function renderSettings(){
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
-  $('save').onclick=async()=>{key=$('k').value.trim();st2=Math.max(0,Math.min(15,parseInt($('s2').value)||6));LS.set('key',key);LS.set('st2',st2);minEdge=Math.max(0,Math.min(50,parseFloat($('me').value)||0));sound=$('snd').checked;LS.set('minEdge',minEdge);LS.set('sound',sound);if(sound)beep();S.leagues=null;tab='live';await cycle(true)};
+  $('save').onclick=async()=>{key=$('k').value.trim();st2=Math.max(0,Math.min(15,parseInt($('s2').value)||6));LS.set('key',key);LS.set('st2',st2);LS.set('akey',$('ak').value.trim());minEdge=Math.max(0,Math.min(50,parseFloat($('me').value)||0));sound=$('snd').checked;LS.set('minEdge',minEdge);LS.set('sound',sound);if(sound)beep();S.leagues=null;tab='live';await cycle(true)};
   $('ntf').onclick=async()=>{if(!window.Notification){setErr('Ο browser δεν υποστηρίζει ειδοποιήσεις. Σε iPhone: πρόσθεσε την εφαρμογή στην αρχική οθόνη πρώτα.');return}await Notification.requestPermission();renderSettings()};
   $('relg').onclick=async()=>{await safe(()=>loadLeagues(true));render()};
   $('view').querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>{if(c.checked)delete S.off[c.dataset.l];else S.off[c.dataset.l]=1;LS.set('off',S.off)});
@@ -615,6 +617,50 @@ function riBt(){const L=S.ril.filter(x=>x.r&&x.r!==-1);const n=L.length;
 <tr><td>Real Index</td><td class="n" style="color:${br('ri')<br('b')?'#1db954':'var(--acc)'}">${br('ri').toFixed(4)}</td><td class="n">${Math.round(100*L.reduce((a,x)=>a+x.ri,0)/n)}%</td></tr></table>
 <table style="margin-top:8px"><tr><th>Real Index</th><th class="n">Στιγμές</th><th class="n">Πρόβλ.</th><th class="n">Πραγματικό</th></tr>${B.map(([lo,hi])=>{const r=L.filter(x=>x.ri>=lo&&x.ri<hi);return r.length?`<tr><td>${Math.round(lo*100)}-${Math.min(100,Math.round(hi*100))}%</td><td class="n">${r.length}</td><td class="n">${Math.round(100*r.reduce((a,x)=>a+x.ri,0)/r.length)}%</td><td class="n">${Math.round(100*r.reduce((a,x)=>a+x.r.end,0)/r.length)}%</td></tr>`:''}).join('')}</table>
 <p class="note">${n} στιγμές. Brier μικρότερο = καλύτερο: πράσινο σημαίνει ότι το Real Index πέφτει πιο κοντά από το βασικό. Χρειάζονται μερικές εκατοντάδες στιγμές για ασφαλές συμπέρασμα.${pend?` Σε αναμονή: ${pend}.`:''}</p>`:`<p class="note" style="margin:0">Δεν υπάρχουν ακόμα αποτελέσματα. Κάθε 5 λεπτά σημειώνονται οι live αγώνες όσο η εφαρμογή είναι ανοιχτή.${pend?` Σε αναμονή: ${pend}.`:''}</p>`)}
+// ---- Ask Claude: sends the match data to the Anthropic API with the user's own key (stored only on this device)
+const AI_MODEL='claude-opus-5-5';
+function askCtx(fx){const st=fx.fixture.status,r=predict(fx,true),q=realIdx(fx),g=goalIdx(fx),v=valueOf(fx),c=closed(fx),st2s=statsOf(fx);
+  const nm=id=>id===fx.teams.home.id?fx.teams.home.name:fx.teams.away.name,pct=x=>x==null?null:Math.round(x*1000)/10;
+  const o={αγώνας:`${fx.teams.home.name} - ${fx.teams.away.name}`,λίγκα:`${fx.league.country} ${fx.league.name}`,λεπτό:(st.elapsed||0)+(st.extra?'+'+st.extra:''),κατάσταση:st.short,σκορ:`${fx.goals.home??0}-${fx.goals.away??0}`,
+    θέσεις:{γηπεδούχος:rankOf(fx,fx.teams.home.id)?.r??null,φιλοξενούμενος:rankOf(fx,fx.teams.away.id)?.r??null},κόκκινες:{γηπεδούχος:r.o.rh||0,φιλοξενούμενος:r.o.ra||0},
+    βασική_πιθανότητα:{παράθυρο:`γκολ μετά το ${thr}'`,ποσοστό:pct(r.any)},
+    real_index:q?{ποσοστό_ως_τη_λήξη:pct(q.P),βασικό_ως_τη_λήξη:pct(q.P0),παράγοντες:q.F.map(([l,f])=>`${l}: ${(f>=1?'+':'')+Math.round((f-1)*100)}%`)}:null,
+    δείκτης_γκολ_20λ:g&&!g.wait?{τιμή:g.idx,λεπτά:`${g.from}-${g.m}`,πόντοι_επίθεσης:{[fx.teams.home.name]:g.lh,[fx.teams.away.name]:g.la},xG:g.xg}:'όχι αρκετά δεδομένα',
+    momentum_10λ:r.o.mo&&!r.o.mo.wait?{γηπεδούχος:+r.o.mo.mh.toFixed(2),φιλοξενούμενος:+r.o.mo.ma.toFixed(2)}:null,
+    κλειστό_ματς:c?(c.open?'ανοίγει (η αμυντική ομάδα είναι πίσω)':c.lvl===2?'πολύ κλειστό':c.lvl?'κλειστό':'όχι'):'άγνωστο',
+    κίνητρο:{[fx.teams.home.name]:r.o.MH?.tags||[],[fx.teams.away.name]:r.o.MA?.tags||[]},
+    καθυστερήσεις_εκτίμηση:r.o.st2,
+    live_απόδοση:v?{αγορά:`Over ${v.line}`,απόδοση:v.odd,πιθανότητα_μοντέλου:pct(v.p),δίκαιη_απόδοση:+v.fair.toFixed(2),πλεονέκτημα_pct:pct(v.edge)}:'δεν υπάρχει live απόδοση Over γκολ+0.5',
+    στατιστικά:st2s?{[fx.teams.home.name]:st2s.h.all,[fx.teams.away.name]:st2s.a.all}:null,
+    αλλαγές:subsOf(fx).map(x=>`${x.m}' ${nm(x.team)}: ${x.i} (${x.pi}) αντί ${x.o} (${x.po})${x.d>0?' επιθετική':x.d<0?' αμυντική':''}`),
+    απουσίες:(D.inj||[]).map(x=>`${nm(x.team?.id)}: ${x.player?.name} (${x.player?.type}, ${x.player?.reason})`),
+    διαιτητής:D.ref&&D.ref.n?{όνομα:D.ref.name,αγώνες:D.ref.n,πέναλτι_ανά_αγώνα:+D.ref.pen.toFixed(2),late_γκολ_pct:Math.round(D.ref.late*100)}:null};
+  if(v){const sg=suggest(fx,v);o.ταμείο={υπόλοιπο:+bank().toFixed(2),φάση:BK.mode==='kelly'?'¼ Kelly':'δοκιμαστική, σταθερό ποσό',προτεινόμενο_ποσό:sg.stake,κανόνες_που_μπλοκάρουν:sg.why}}else o.ταμείο={υπόλοιπο:+bank().toFixed(2)};
+  return o}
+const ASK_SYS=`Είσαι προσεκτικός αναλυτής ποδοσφαιρικών στοιχημάτων για ένα ιδιωτικό εργαλείο. Ο χρήστης ρωτάει αν αξίζει τώρα στοίχημα σε τουλάχιστον ένα ακόμα γκολ ως τη λήξη (live Over σημερινά γκολ+0.5).
+Σου δίνονται τα δεδομένα του αγώνα από την εφαρμογή (πιθανότητες μοντέλου, Real Index, δείκτης πίεσης, απόδοση, στατιστικά, αλλαγές, απουσίες, διαιτητής, ταμείο). Κρίνε με βάση αυτά: αν η απόδοση δίνει πραγματική αξία απέναντι στην πιθανότητα, αν τα στοιχεία συμφωνούν μεταξύ τους, και τι λείπει.
+Κανόνες: Γράψε στα ελληνικά, απλά και σύντομα (2-4 λόγοι, μία πρόταση ο καθένας). Μην επινοείς στοιχεία που δεν υπάρχουν στα δεδομένα. Αν δεν υπάρχει live απόδοση ή τα στοιχεία είναι λίγα, προτίμησε «Περίμενε» ή «Μην παίξεις». Αν κάποιος κανόνας του ταμείου μπλοκάρει το στοίχημα, η απόφαση είναι «Μην παίξεις». Το ποσό δεν ξεπερνά ποτέ το προτεινόμενο ποσό του ταμείου και είναι 0 όταν δεν προτείνεις να παίξει. Κανένα μοντέλο δεν εγγυάται αποτέλεσμα.`;
+const ASK_SCHEMA={type:'object',properties:{decision:{type:'string',enum:['Παίξε','Μην παίξεις','Περίμενε']},reasons:{type:'array',items:{type:'string'}},stake:{type:'number'},watch:{type:'string'},risk:{type:'string'}},required:['decision','reasons','stake','watch','risk'],additionalProperties:false};
+async function askClaude(fx){const ak=LS.get('akey','');if(!ak)throw new Error('Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.');
+  const ctx=askCtx(fx);
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:AI_MODEL,max_tokens:16000,fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:ASK_SCHEMA}},system:ASK_SYS,messages:[{role:'user',content:'Δεδομένα αγώνα (JSON):\n'+JSON.stringify(ctx)+'\n\nΤι προτείνεις τώρα;'}]})});
+  const j=await res.json().catch(()=>null);
+  if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':res.status===429?'Πολλές ερωτήσεις, δοκίμασε σε λίγο.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
+  if(j.stop_reason==='refusal')throw new Error('Το μοντέλο δεν απάντησε σε αυτή την ερώτηση.');
+  const t=(j.content||[]).find(b=>b.type==='text');if(!t)throw new Error('Κενή απάντηση'+(j.stop_reason==='max_tokens'?' (όριο μήκους)':''));
+  const a=JSON.parse(t.text),u=j.usage||{};const cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;
+  const out={...a,t:Date.now(),min:ctx.λεπτό,score:ctx.σκορ,cost,model:j.model||AI_MODEL};
+  S.ask=S.ask||LS.get('ask',{});S.ask[fx.fixture.id]=out;
+  const ks=Object.keys(S.ask).sort((x,y)=>S.ask[y].t-S.ask[x].t);const keep={};for(const k of ks.slice(0,60))keep[k]=S.ask[k];S.ask=keep;LS.set('ask',S.ask);return out}
+function askSec(fx){S.ask=S.ask||LS.get('ask',{});const a=S.ask[fx.fixture.id],has=!!LS.get('akey','');
+  const col={'Παίξε':'#1db954','Μην παίξεις':'var(--acc)','Περίμενε':'#ffc94d'};
+  return`${a?`<div style="border:1px solid ${col[a.decision]||'var(--line)'};border-radius:14px;padding:10px 12px;margin-bottom:10px"><div style="font:400 26px var(--num);color:${col[a.decision]||'var(--ink)'}">${esc(a.decision)}${a.stake>0?` · €${(+a.stake).toFixed(2)}`:''}</div>
+<ul style="margin:6px 0;padding-left:18px">${(a.reasons||[]).map(x=>`<li style="margin:3px 0">${esc(x)}</li>`).join('')}</ul>${a.watch?`<p style="margin:4px 0"><b>Τι να προσέξεις:</b> ${esc(a.watch)}</p>`:''}${a.risk?`<p class="note" style="margin:4px 0">Ρίσκο: ${esc(a.risk)}</p>`:''}
+<p class="note" style="margin:6px 0 0">Στο ${esc(String(a.min))}' με σκορ ${esc(a.score)} · ${new Date(a.t).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'})} · κόστος ~$${a.cost.toFixed(3)}</p></div>`:''}
+<button class="btn" id="askC" ${has?'':'disabled'}>🤖 ${a?'Ρώτα ξανά':'Ρώτα τον Claude'}</button><p class="note" id="askM" style="margin:6px 0 0">${has?'Στέλνει τα στοιχεία αυτής της σελίδας στο Claude Opus 5.5 με το δικό σου key. Περίπου 2-4 λεπτά του ευρώ ανά ερώτηση. Είναι γνώμη, όχι εγγύηση.':'Βάλε το Anthropic API key στις Ρυθμίσεις για να ενεργοποιηθεί.'}</p>`}
+function bindAsk(fx){const b=$('askC');if(!b)return;b.onclick=async()=>{b.disabled=true;b.textContent='🤖 Σκέφτεται…';$('askM').textContent='Συνήθως 5-30 δευτερόλεπτα.';
+  try{await askClaude(fx);render()}catch(e){b.disabled=false;b.textContent='🤖 Ρώτα τον Claude';$('askM').innerHTML=`<span style="color:var(--acc)">${esc(e.message)}</span>`}}}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
 function standSec(fx){const s=liveRows(fx.league.id,fx.league.season);if(!s||!s.rows.length)return'';
   const ids=[fx.teams.home.id,fx.teams.away.id];let rows=s.rows;
@@ -648,6 +694,7 @@ ${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:ce
 ${valSec(fx,live)}${motSec(r.o)}
 ${sec('Κλειστό ματς;',closedSec(fx))}
 ${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
+${live&&!['FT','AET','PEN'].includes(st.short)?sec('🤖 Ρώτα τον Claude',askSec(fx)):''}
 ${live?sec('Real Index',riSec(fx)):''}
 ${live?sec('Δείκτης γκολ',giSec(fx)):''}
 ${sec('Πίεση (momentum) · τελευταία 10\'',momSec(r.o,fx))}
@@ -664,7 +711,7 @@ ${sec('Αποδόσεις',oddsSec())}
 ${sec('Τελευταίες αναμετρήσεις (H2H)',h2hSec())}
 ${sec('Συνθέσεις',lineups(fx))}
 ${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
-  $('bk').onclick=()=>history.back();bindBet(fx);
+  $('bk').onclick=()=>history.back();bindBet(fx);bindAsk(fx);
 }
 $('view').addEventListener('click',e=>{const m=e.target.closest('.m[data-id],.vbar [data-id]');if(m)openMatch(m.dataset.id)});
 
