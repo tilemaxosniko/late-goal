@@ -602,7 +602,7 @@ $('tPre').onclick=()=>{tab='pre';render();if(!S.pre.length)cycle(true)};
 $('tSet').onclick=()=>{tab='set';render()};
 $('tBt').onclick=()=>{tab='bt';render()};
 // ---- Ταμείο (bankroll): staking plan, bet log, auto-settle
-const BK=Object.assign({start:100,mode:'test',flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:85},LS.get('bk',{}));
+const BK=Object.assign({start:100,mode:'test',flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:90},LS.get('bk',{}));if(BK.maxMin===85&&!LS.get('bkM90',0)){BK.maxMin=90;LS.set('bk',BK);LS.set('bkM90',1)}
 let BETS=LS.get('bets',[]),bkReset=false;
 const eur=x=>(x<-0.004?'−':'')+'€'+Math.abs(x).toFixed(2);
 function bkSave(){LS.set('bk',BK);LS.set('bets',BETS)}
@@ -612,10 +612,10 @@ function openStake(){return BETS.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0)}
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE');
 function todayBets(){const k=dayKey(Date.now());return BETS.filter(b=>dayKey(b.t)===k)}
 function suggest(fx,v){const why=[],B=bank(),T=todayBets(),dl=T.reduce((a,b)=>a+pnl(b),0)-T.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
-  const st=fx.fixture.status,mn=(st.elapsed||0);
+  const st=fx.fixture.status,mn=(st.elapsed||0)+(st.extra||0);
   if(v.edge*100<minEdge)why.push(`πλεονέκτημα κάτω από +${minEdge}%`);
   if(v.odd<BK.minOdd||v.odd>BK.maxOdd)why.push(`απόδοση εκτός ${BK.minOdd}–${BK.maxOdd}`);
-  if(st.short==='2H'&&mn>=BK.maxMin)why.push(`μετά το ${BK.maxMin}' (οι αποδόσεις αλλάζουν πολύ γρήγορα)`);
+  if(st.short==='2H'&&mn>BK.maxMin)why.push(`μετά το ${BK.maxMin}'`);
   if(BETS.some(b=>b.fid===fx.fixture.id))why.push('έχεις ήδη στοίχημα σε αυτόν τον αγώνα');
   if(T.length>=BK.maxDay)why.push(`έπιασες το όριο των ${BK.maxDay} στοιχημάτων σήμερα`);
   if(-dl>=BK.stopDay)why.push(`stop-loss ημέρας (${eur(dl)} μαζί με τα ανοιχτά)`);
@@ -685,7 +685,7 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
   $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
   $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
   $('bSave').onclick=()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
-    BK.mode=$('bm').value;BK.start=n('b1',100,1,1e6);BK.flat=n('b2',1,0.1,1e5);BK.kf=n('b3',0.25,0.05,1);BK.cap=n('b4',3,0.5,25);BK.maxDay=n('b5',5,1,50);BK.stopDay=n('b6',10,1,1e6);BK.floor=n('b7',70,0,1e6);BK.minOdd=n('b8',1.4,1.01,50);BK.maxOdd=n('b9',4,1.05,100);BK.maxMin=n('b10',85,1,120);bkSave();render()};
+    BK.mode=$('bm').value;BK.start=n('b1',100,1,1e6);BK.flat=n('b2',1,0.1,1e5);BK.kf=n('b3',0.25,0.05,1);BK.cap=n('b4',3,0.5,25);BK.maxDay=n('b5',5,1,50);BK.stopDay=n('b6',10,1,1e6);BK.floor=n('b7',70,0,1e6);BK.minOdd=n('b8',1.4,1.01,50);BK.maxOdd=n('b9',4,1.05,100);BK.maxMin=n('b10',90,1,120);bkSave();render()};
   $('bCsv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['date','home','away','league','minute','score_at_bet','line','odd','stake','model_p','edge','result','final','pnl']].concat(BETS.map(b=>[new Date(b.t).toISOString(),b.h,b.a,b.lg,b.min,b.sc,b.line,b.odd,b.stake,b.p.toFixed(3),b.edge.toFixed(3),b.res||'open',b.fs||'',pnl(b).toFixed(2)]));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='lategoal-bets.csv';a.click()};
   $('bClr').onclick=()=>{if(!bkReset){bkReset=true;render();return}bkReset=false;BETS=[];bkSave();render()};
