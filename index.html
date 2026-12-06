@@ -911,7 +911,7 @@ $('tPre').onclick=()=>{tab='pre';render();if(!S.pre.length)cycle(true)};
 $('tSet').onclick=()=>{tab='set';render()};
 $('tBt').onclick=()=>{tab='bt';render()};
 // ---- Ταμείο (bankroll): staking plan, bet log, auto-settle
-const BK=Object.assign({start:100,mode:'test',flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:90},LS.get('bk',{}));if(BK.maxMin===85&&!LS.get('bkM90',0)){BK.maxMin=90;LS.set('bk',BK);LS.set('bkM90',1)}
+const BK=Object.assign({start:100,mode:'test',flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:90,recT:1},LS.get('bk',{}));if(!LS.get('bkRec',0)){BK.mode='rec';LS.set('bk',BK);LS.set('bkRec',1)}if(BK.maxMin===85&&!LS.get('bkM90',0)){BK.maxMin=90;LS.set('bk',BK);LS.set('bkM90',1)}
 let BETS=LS.get('bets',[]),bkReset=false;
 const eur=x=>(x<-0.004?'−':'')+'€'+Math.abs(x).toFixed(2);
 function bkSave(){LS.set('bk',BK);LS.set('bets',BETS)}
@@ -930,17 +930,22 @@ function suggest(fx,v){const why=[],B=bank(),T=todayBets(),dl=T.reduce((a,b)=>a+
   if(-dl>=BK.stopDay)why.push(`stop-loss ημέρας (${eur(dl)} μαζί με τα ανοιχτά)`);
   if(B<=BK.floor)why.push(`ταμείο ${eur(B)}, κάτω από ${eur(BK.floor)}: παύση και έλεγχος μοντέλου`);
   const k=Math.max(0,(v.p*v.odd-1)/(v.odd-1));
-  let s=BK.mode==='kelly'?Math.min(B*BK.kf*k,B*BK.cap/100):BK.flat;
-  s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.max(0,Math.floor((B-openStake())*2)/2));
-  return{stake:s,why,k,ok:!why.length&&s>0}}
+  const need=BK.start+BK.recT-B;
+  let s=BK.mode==='kelly'?Math.min(B*BK.kf*k,B*BK.cap/100):BK.mode==='rec'&&need>0?need/(v.odd-1):BK.flat;
+  s=BK.mode==='rec'?Math.max(0.5,Math.ceil(s*2)/2):Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.max(0,Math.floor((B-openStake())*2)/2));
+  return{stake:s,why,k,need,ok:!why.length&&s>0}}
 function betBox(fx,v){const s=suggest(fx,v);
   return`<div style="margin-top:12px;padding:12px;border-radius:14px;border:1px solid ${s.ok?'#1db954':'#ff4d4d'};background:${s.ok?'rgba(29,185,84,.10)':'rgba(255,77,77,.08)'}">
 <b style="font-size:17px;color:${s.ok?'#1db954':'#ff4d4d'}">${s.ok?'Πρόταση: '+eur(s.stake):'Μην παίξεις'}</b>
-<div class="note">${s.ok?(BK.mode==='kelly'?`¼ Kelly = ${(s.k*BK.kf*100).toFixed(1)}% του ταμείου, ταβάνι ${BK.cap}%`:`Δοκιμαστική φάση: σταθερό ${eur(BK.flat)} ανά στοίχημα`):esc(s.why.join(' · '))}</div>
+<div class="note">${s.ok?(BK.mode==='rec'?(s.need>0?`Κάλυψη ζημιάς: αν κερδίσει, το ταμείο γίνεται ${eur(bank()+s.stake*(v.odd-1))} (στόχος ${eur(BK.start+BK.recT)})`:`Είσαι σε κέρδος: σταθερό ${eur(BK.flat)}`):BK.mode==='kelly'?`¼ Kelly = ${(s.k*BK.kf*100).toFixed(1)}% του ταμείου, ταβάνι ${BK.cap}%`:`Δοκιμαστική φάση: σταθερό ${eur(BK.flat)} ανά στοίχημα`):esc(s.why.join(' · '))}</div>
 <div class="cols2" style="margin-top:4px"><label style="margin:6px 0 0">Ποσό €<input id="bS" type="number" inputmode="decimal" step="0.5" min="0.1" value="${s.stake}"></label><label style="margin:6px 0 0">Απόδοση που πήρες<input id="bO" type="number" inputmode="decimal" step="0.01" min="1.01" value="${v.odd.toFixed(2)}"></label></div>
 <button class="btn" id="bGo" data-line="${v.line}" data-p="${v.p}" ${s.ok?'':'style="background:var(--card);color:var(--ink);box-shadow:none"'}>Το έπαιξα: Over ${v.line}</button>
+<div id="bT" style="margin-top:10px;font-size:14px;font-weight:600"></div>
 <p class="note" style="margin:6px 0 0">Καταγράφεται στο Ταμείο και κλείνει αυτόματα με το τελικό σκορ (κανονικός χρόνος).</p></div>`}
-function bindBet(fx){const b=$('bGo');if(!b)return;b.onclick=()=>{const stake=parseFloat($('bS').value),odd=parseFloat($('bO').value);
+function bindBet(fx){const b=$('bGo');if(!b)return;
+  const upd=()=>{const t=$('bT');if(!t)return;const st=parseFloat($('bS').value),od=parseFloat($('bO').value),B=bank();if(!(st>0)||!(od>1)){t.innerHTML='';return}
+    t.innerHTML=`Ταμείο τώρα ${eur(B)}<br><span style="color:#1db954">Αν κερδίσει: ${eur(B+st*(od-1))} (+${eur(st*(od-1))})</span><br><span style="color:#ff4d4d">Αν χάσει: ${eur(B-st)} (−${eur(st)})</span>`};
+  $('bS').oninput=upd;$('bO').oninput=upd;upd();b.onclick=()=>{const stake=parseFloat($('bS').value),odd=parseFloat($('bO').value);
   if(!(stake>0)||!(odd>1)){setErr('Βάλε ποσό και απόδοση.');return}
   const st=fx.fixture.status,p=+b.dataset.p;
   BETS.push({id:Date.now(),t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.name,line:+b.dataset.line,odd,stake,p,edge:p*odd-1,min:st.short==='HT'?45:(st.elapsed||0),sc:`${fx.goals.home??0}-${fx.goals.away??0}`,res:null});
@@ -967,7 +972,7 @@ function renderBk(){$('thrBox').style.display='none';
   let h='';
   if(B<=BK.floor)h+=`<div class="err"><b>Παύση.</b> Το ταμείο έπεσε στα ${eur(B)} (όριο ${eur(BK.floor)}). Μην ξαναβάλεις χρήματα: τρέξε πρώτα τον Έλεγχο και δες αν το μοντέλο στέκει.</div>`;
   h+=`<div class="card"><div class="cols2">${big('Ταμείο',eur(B),col(pl))}${big('Κέρδος/Ζημιά',(pl>0?'+':'')+eur(pl),col(pl))}${big('Στοιχήματα',`${W}/${done.length}${openStake()?` <span style="font-size:15px;color:var(--mut)">+${BETS.filter(b=>!b.res).length} ανοιχτά</span>`:''}`)}${big('ROI',staked?((pl/staked)*100).toFixed(1)+'%':'–',col(pl))}</div>${spark()}
-<p class="note" style="margin:8px 0 0">Σήμερα: ${T.length}/${BK.maxDay} στοιχήματα · ${(tpl>0?'+':'')+eur(tpl)} (stop-loss ${eur(-BK.stopDay)}) · Ανοιχτά: ${eur(openStake())} · Φάση: <b>${BK.mode==='kelly'?'¼ Kelly':'Δοκιμή (σταθερό '+eur(BK.flat)+')'}</b></p></div>`;
+<p class="note" style="margin:8px 0 0">Σήμερα: ${T.length}/${BK.maxDay} στοιχήματα · ${(tpl>0?'+':'')+eur(tpl)} (stop-loss ${eur(-BK.stopDay)}) · Ανοιχτά: ${eur(openStake())} · Φάση: <b>${BK.mode==='rec'?'Κάλυψη ζημιάς':BK.mode==='kelly'?'¼ Kelly':'Δοκιμή (σταθερό '+eur(BK.flat)+')'}</b></p></div>`;
   if(done.length)h+=sec('Μοντέλο vs πραγματικότητα',`<table><tr><td>Κερδισμένα που περίμενε το μοντέλο</td><td class="n">${exp.toFixed(1)}</td></tr><tr><td>Κερδισμένα στην πράξη</td><td class="n" style="color:${W>=exp?'var(--ok)':'var(--acc)'}">${W}</td></tr><tr><td>Αναμενόμενο κέρδος (από το edge)</td><td class="n">${(ev>0?'+':'')+eur(ev)}</td></tr><tr><td>Πραγματικό κέρδος</td><td class="n" style="color:${col(pl)}">${(pl>0?'+':'')+eur(pl)}</td></tr><tr><td>Μέση απόδοση</td><td class="n">${(done.reduce((a,b)=>a+b.odd,0)/done.length).toFixed(2)}</td></tr></table><p class="note">${done.length<50?`Με ${done.length} στοιχήματα η διαφορά είναι κυρίως τύχη. Μετά τα 50 αρχίζει να λέει κάτι, μετά τα 150 αρκετά.`:W<exp*0.85?'Κερδίζεις αισθητά λιγότερα από όσα περιμένει το μοντέλο: μάλλον υπερεκτιμά. Μείνε σε σταθερό ποντάρισμα ή ανέβασε το ελάχιστο πλεονέκτημα.':'Τα κερδισμένα είναι κοντά ή πάνω από την πρόβλεψη: καλό σημάδι.'}</p>`);
   const ST={W:['Κέρδος','#1db954'],L:['Χάσιμο','var(--acc)'],V:['Άκυρο','var(--mut)']};
   const L=BETS.slice().sort((a,b)=>b.t-a.t);
@@ -977,13 +982,13 @@ function renderBk(){$('thrBox').style.display='none';
   h+=sec('Η στρατηγική',`<ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.55">
 <li><b>Ταμείο ${eur(BK.start)}, μία φορά.</b> Δεν ξαναγεμίζει. Αν πέσει στα ${eur(BK.floor)}, σταματάς και ελέγχεις το μοντέλο.</li>
 <li><b>Μόνο value:</b> πλεονέκτημα τουλάχιστον +${minEdge}%, απόδοση ${BK.minOdd}–${BK.maxOdd}, μέχρι το ${BK.maxMin}'.</li>
-<li><b>Ποσό:</b> ${BK.mode==='kelly'?`¼ Kelly του τρέχοντος ταμείου, ποτέ πάνω από ${BK.cap}% (${eur(bank()*BK.cap/100)} τώρα).`:`σταθερό ${eur(BK.flat)} μέχρι να μαζευτούν 50 στοιχήματα και να τρέξει ο Έλεγχος. Μετά, ¼ Kelly με ταβάνι ${BK.cap}%.`}</li>
+<li><b>Ποσό:</b> ${BK.mode==='rec'?`όταν το ταμείο είναι κάτω από ${eur(BK.start+BK.recT)}, όσο χρειάζεται ώστε με ένα κερδισμένο να γυρίσει εκεί. Όταν είναι πάνω, σταθερό ${eur(BK.flat)}. Προσοχή: μετά από σερί χαμένων τα ποσά ανεβαίνουν γρήγορα.`:BK.mode==='kelly'?`¼ Kelly του τρέχοντος ταμείου, ποτέ πάνω από ${BK.cap}% (${eur(bank()*BK.cap/100)} τώρα).`:`σταθερό ${eur(BK.flat)} μέχρι να μαζευτούν 50 στοιχήματα και να τρέξει ο Έλεγχος. Μετά, ¼ Kelly με ταβάνι ${BK.cap}%.`}</li>
 <li><b>Ένα στοίχημα ανά αγώνα</b>, όχι κυνήγι μετά από χαμένο.</li>
 <li><b>Ανά ημέρα:</b> μέχρι ${BK.maxDay} στοιχήματα, stop-loss ${eur(BK.stopDay)}.</li>
 <li><b>Καταγραφή όλων</b> με την απόδοση που πήρες πραγματικά, ώστε το «Μοντέλο vs πραγματικότητα» να λέει την αλήθεια.</li></ol>`);
   const fld=(id,l,v,st)=>`<label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" step="${st||1}" value="${v}">`;
   h+=`<div class="card"><details><summary>Ρυθμίσεις ταμείου</summary>
-<label for="bm">Φάση</label><select id="bm"><option value="test" ${BK.mode==='test'?'selected':''}>Δοκιμή: σταθερό ποσό</option><option value="kelly" ${BK.mode==='kelly'?'selected':''}>Κλασματικό Kelly</option></select>
+<label for="bm">Φάση</label><select id="bm"><option value="test" ${BK.mode==='test'?'selected':''}>Δοκιμή: σταθερό ποσό</option><option value="kelly" ${BK.mode==='kelly'?'selected':''}>Κλασματικό Kelly</option><option value="rec" ${BK.mode==='rec'?'selected':''}>Κάλυψη ζημιάς</option></select><label for="b11">Στόχος κέρδους στην Κάλυψη (€ πάνω από το αρχικό)</label><input id="b11" type="number" inputmode="decimal" step="0.5" value="${BK.recT}">
 ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο (€)',BK.start)}${fld('b2','Σταθερό ποσό στη Δοκιμή (€)',BK.flat,0.5)}${fld('b3','Κλάσμα Kelly (0.25 = ¼)',BK.kf,0.05)}${fld('b4','Ταβάνι ανά στοίχημα (% ταμείου)',BK.cap,0.5)}${fld('b5','Μέγιστα στοιχήματα την ημέρα',BK.maxDay)}${fld('b6','Stop-loss ημέρας (€)',BK.stopDay)}${fld('b7','Παύση αν το ταμείο πέσει στα (€)',BK.floor)}${fld('b8','Ελάχιστη απόδοση',BK.minOdd,0.05)}${fld('b9','Μέγιστη απόδοση',BK.maxOdd,0.1)}${fld('b10','Τελευταίο λεπτό για στοίχημα',BK.maxMin)}
 <p class="note">Το ελάχιστο πλεονέκτημα (+${minEdge}%) αλλάζει στις Ρυθμίσεις, μαζί με τις ειδοποιήσεις.</p>
 <button class="btn" id="bSave">Αποθήκευση</button>
@@ -994,7 +999,7 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
   $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
   $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
   $('bSave').onclick=()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
-    BK.mode=$('bm').value;BK.start=n('b1',100,1,1e6);BK.flat=n('b2',1,0.1,1e5);BK.kf=n('b3',0.25,0.05,1);BK.cap=n('b4',3,0.5,25);BK.maxDay=n('b5',5,1,50);BK.stopDay=n('b6',10,1,1e6);BK.floor=n('b7',70,0,1e6);BK.minOdd=n('b8',1.4,1.01,50);BK.maxOdd=n('b9',4,1.05,100);BK.maxMin=n('b10',90,1,120);bkSave();render()};
+    BK.mode=$('bm').value;BK.start=n('b1',100,1,1e6);BK.flat=n('b2',1,0.1,1e5);BK.kf=n('b3',0.25,0.05,1);BK.cap=n('b4',3,0.5,25);BK.maxDay=n('b5',5,1,50);BK.stopDay=n('b6',10,1,1e6);BK.floor=n('b7',70,0,1e6);BK.minOdd=n('b8',1.4,1.01,50);BK.maxOdd=n('b9',4,1.05,100);BK.maxMin=n('b10',90,1,120);BK.recT=n('b11',1,0,1e5);bkSave();render()};
   $('bCsv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['date','home','away','league','minute','score_at_bet','line','odd','stake','model_p','edge','result','final','pnl']].concat(BETS.map(b=>[new Date(b.t).toISOString(),b.h,b.a,b.lg,b.min,b.sc,b.line,b.odd,b.stake,b.p.toFixed(3),b.edge.toFixed(3),b.res||'open',b.fs||'',pnl(b).toFixed(2)]));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='lategoal-bets.csv';a.click()};
   $('bClr').onclick=()=>{if(!bkReset){bkReset=true;render();return}bkReset=false;BETS=[];bkSave();render()};
