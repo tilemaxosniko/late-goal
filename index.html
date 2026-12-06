@@ -43,11 +43,25 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .min{font:700 15px var(--num);padding:2px 9px;border-radius:20px;background:var(--line);color:var(--ink);display:flex;align-items:center;gap:5px;white-space:nowrap}
 .min.lv{background:none;color:#1db954;font-size:21px;font-weight:400;padding:2px 0}
 .min.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:#1db954;animation:pulse 1.4s infinite}
-@keyframes gfxs{0%{transform:scale(1);color:inherit;text-shadow:none}15%{transform:scale(1.45);color:#1db954;text-shadow:0 0 24px #1db954}70%{transform:scale(1.2);color:#1db954;text-shadow:0 0 14px #1db954}100%{transform:scale(1);color:inherit;text-shadow:none}}
-.sc2.gfx{animation:gfxs 3s ease-out;display:inline-block}
-@keyframes gfxo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-.gfxo{position:fixed;left:50%;top:38%;z-index:999;pointer-events:none;text-align:center;padding:18px 30px;border-radius:22px;background:rgba(10,30,18,.92);border:2px solid #1db954;box-shadow:0 0 40px rgba(29,185,84,.6);animation:gfxo 3.2s ease-out forwards}
-.gfxo b{display:block;font:800 44px var(--num);color:#1db954;letter-spacing:2px}.gfxo span{display:block;font-size:17px;color:#fff;margin-top:4px}
+@keyframes gfxs{0%{transform:scale(1);color:inherit;text-shadow:none}8%{transform:scale(1.5) rotate(-4deg);color:#1db954;text-shadow:0 0 28px #1db954}16%{transform:scale(1.3) rotate(4deg)}24%{transform:scale(1.45) rotate(-2deg);color:#ffd23f;text-shadow:0 0 26px #ffd23f}36%{transform:scale(1.3) rotate(0);color:#1db954}50%{transform:scale(1.4);text-shadow:0 0 34px #1db954}64%{transform:scale(1.25);color:#fff;text-shadow:0 0 18px #1db954}80%{transform:scale(1.3);color:#1db954;text-shadow:0 0 26px #1db954}100%{transform:scale(1);color:inherit;text-shadow:none}}
+.sc2.gfx{animation:gfxs 5s ease-out;display:inline-block}
+.gfxw{position:fixed;inset:0;z-index:999;pointer-events:none;overflow:hidden}
+.gfxf{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(29,185,84,.55),rgba(29,185,84,0) 65%);animation:gfxf 5s ease-out forwards}
+@keyframes gfxf{0%{opacity:0}6%{opacity:1}14%{opacity:.25}22%{opacity:.8}32%{opacity:.2}45%{opacity:.6}85%{opacity:.3}100%{opacity:0}}
+.gfxr{position:absolute;left:50%;top:40%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #1db954;animation:gfxr 1.6s ease-out 3 forwards;opacity:0}
+.gfxr.r2{border-color:#ffd23f;animation-delay:.5s}
+@keyframes gfxr{0%{transform:scale(.3);opacity:.9}100%{transform:scale(9);opacity:0}}
+.gfxw em{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation-name:gfxc;animation-timing-function:cubic-bezier(.3,.6,.6,1);animation-fill-mode:forwards;opacity:0}
+@keyframes gfxc{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:.9;transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.gfxo{position:absolute;left:50%;top:40%;text-align:center;white-space:nowrap;padding:18px 34px 16px;border-radius:24px;background:rgba(10,30,18,.93);border:2px solid #1db954;box-shadow:0 0 50px rgba(29,185,84,.7);animation:gfxo 5s ease-out forwards}
+@keyframes gfxo{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}13%{transform:translate(-50%,-50%) scale(.95) rotate(-1deg)}18%{transform:translate(-50%,-50%) scale(1) rotate(0)}40%{transform:translate(-50%,-50%) scale(1.06)}55%{transform:translate(-50%,-50%) scale(1)}70%{transform:translate(-50%,-50%) scale(1.06)}86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.gfxb{font-size:46px;line-height:1;animation:gfxb 1.25s linear 4}
+@keyframes gfxb{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(90deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-8px) rotate(270deg)}100%{transform:translateY(0) rotate(360deg)}}
+.gfxo b{display:block;font:800 50px var(--num);color:#1db954;letter-spacing:3px;margin-top:4px}
+.gfxo b i{display:inline-block;font-style:normal;opacity:0;animation:gfxl .5s ease-out forwards,gfxg 1.2s ease-in-out 1s infinite alternate}
+@keyframes gfxl{0%{opacity:0;transform:translateY(30px) scale(.3)}70%{opacity:1;transform:translateY(-8px) scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes gfxg{0%{color:#1db954;text-shadow:0 0 6px #1db954}100%{color:#ffd23f;text-shadow:0 0 20px #ffd23f}}
+.gfxo span{display:block;font-size:18px;color:#fff;margin-top:4px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,185,84,.7)}70%{box-shadow:0 0 0 7px rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:10px;align-items:center}
 .tms{display:grid;gap:6px}
@@ -726,11 +740,15 @@ ${sec('Συνθέσεις',lineups(fx))}
 ${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
   $('bk').onclick=()=>history.back();bindBet(fx);bindAsk(fx);goalFx(fx,live);
 }
-function goalFx(fx,live){if(!live)return;const id=fx.fixture.id,h=fx.goals.home??0,a=fx.goals.away??0,p=D.gsc;D.gsc={id,h,a};
-  if(p&&p.id===id&&(h>p.h||a>p.a)){const tm=h>p.h?fx.teams.home.name:fx.teams.away.name;D.gfx={id,until:Date.now()+3000};
-    try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
-    const o=document.getElementById('gfxo');if(o)o.remove();const d=document.createElement('div');d.id='gfxo';d.className='gfxo';d.innerHTML=`<b>ΓΚΟΛ!</b><span>${esc(tm)}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-  if(D.gfx&&D.gfx.id===id&&Date.now()<D.gfx.until){const e=document.querySelector('.sc2');if(e){e.style.animationDelay=-(3000-(D.gfx.until-Date.now()))+'ms';e.classList.add('gfx')}}}
+function goalFx(fx,live){if(!live)return;const id=fx.fixture.id,h=fx.goals.home??0,a=fx.goals.away??0,p=D.gsc;D.gsc={id,h,a};const T=5000;
+  if(p&&p.id===id&&(h>p.h||a>p.a)){const tm=h>p.h?fx.teams.home.name:fx.teams.away.name;D.gfx={id,until:Date.now()+T};
+    const o=document.getElementById('gfxw');if(o)o.remove();const w=document.createElement('div');w.id='gfxw';w.className='gfxw';
+    const L=[...'ΓΚΟΛ!'].map((c,k)=>`<i style="animation-delay:${0.25+k*0.12}s">${c}</i>`).join('');
+    const C=['#1db954','#fff','#ffd23f','#7CFFB2'];let cf='';for(let k=0;k<46;k++){const x=(Math.random()*100).toFixed(1),dx=((Math.random()-.5)*160).toFixed(0),dl=(Math.random()*1.6).toFixed(2),du=(2.4+Math.random()*1.8).toFixed(2),r=(Math.random()*720-360).toFixed(0);
+      cf+=`<em style="left:${x}%;background:${C[k%4]};--dx:${dx}px;--r:${r}deg;animation-delay:${dl}s;animation-duration:${du}s"></em>`}
+    w.innerHTML=`<div class="gfxf"></div><div class="gfxr"></div><div class="gfxr r2"></div>${cf}<div class="gfxo"><div class="gfxb">⚽</div><b>${L}</b><span>${esc(tm)}</span></div>`;
+    document.body.appendChild(w);setTimeout(()=>w.remove(),T+200)}
+  if(D.gfx&&D.gfx.id===id&&Date.now()<D.gfx.until){const e=document.querySelector('.sc2');if(e){e.style.animationDelay=-(T-(D.gfx.until-Date.now()))+'ms';e.classList.add('gfx')}}}
 $('view').addEventListener('click',e=>{const m=e.target.closest('.m[data-id],.vbar [data-id]');if(m)openMatch(m.dataset.id)});
 
 const BT={data:[],running:false,msg:'',days:LS.get('btDays',7)};
