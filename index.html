@@ -939,8 +939,12 @@ function betBox(fx,v){const s=suggest(fx,v);
 <div class="note">${s.ok?(BK.mode==='kelly'?`¼ Kelly = ${(s.k*BK.kf*100).toFixed(1)}% του ταμείου, ταβάνι ${BK.cap}%`:`Δοκιμαστική φάση: σταθερό ${eur(BK.flat)} ανά στοίχημα`):esc(s.why.join(' · '))}</div>
 <div class="cols2" style="margin-top:4px"><label style="margin:6px 0 0">Ποσό €<input id="bS" type="number" inputmode="decimal" step="0.5" min="0.1" value="${s.stake}"></label><label style="margin:6px 0 0">Απόδοση που πήρες<input id="bO" type="number" inputmode="decimal" step="0.01" min="1.01" value="${v.odd.toFixed(2)}"></label></div>
 <button class="btn" id="bGo" data-line="${v.line}" data-p="${v.p}" ${s.ok?'':'style="background:var(--card);color:var(--ink);box-shadow:none"'}>Το έπαιξα: Over ${v.line}</button>
+<div id="bT" style="margin-top:10px;font-size:14px;font-weight:600"></div>
 <p class="note" style="margin:6px 0 0">Καταγράφεται στο Ταμείο και κλείνει αυτόματα με το τελικό σκορ (κανονικός χρόνος).</p></div>`}
-function bindBet(fx){const b=$('bGo');if(!b)return;b.onclick=()=>{const stake=parseFloat($('bS').value),odd=parseFloat($('bO').value);
+function bindBet(fx){const b=$('bGo');if(!b)return;
+  const upd=()=>{const t=$('bT');if(!t)return;const st=parseFloat($('bS').value),od=parseFloat($('bO').value),B=bank();if(!(st>0)||!(od>1)){t.innerHTML='';return}
+    t.innerHTML=`Ταμείο τώρα ${eur(B)}<br><span style="color:#1db954">Αν κερδίσει: ${eur(B+st*(od-1))} (+${eur(st*(od-1))})</span><br><span style="color:#ff4d4d">Αν χάσει: ${eur(B-st)} (−${eur(st)})</span>`};
+  $('bS').oninput=upd;$('bO').oninput=upd;upd();b.onclick=()=>{const stake=parseFloat($('bS').value),odd=parseFloat($('bO').value);
   if(!(stake>0)||!(odd>1)){setErr('Βάλε ποσό και απόδοση.');return}
   const st=fx.fixture.status,p=+b.dataset.p;
   BETS.push({id:Date.now(),t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.name,line:+b.dataset.line,odd,stake,p,edge:p*odd-1,min:st.short==='HT'?45:(st.elapsed||0),sc:`${fx.goals.home??0}-${fx.goals.away??0}`,res:null});
