@@ -97,6 +97,7 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .empty{color:var(--mut);text-align:center;padding:50px 16px}
 .back{background:none;border:0;color:var(--lime);font:600 16px Inter;min-height:44px;padding:0 4px;margin-bottom:4px}
 .hd{background:radial-gradient(90% 120% at 50% 0%,rgba(200,245,59,.12),transparent 60%),linear-gradient(160deg,#164a32,#0d2a1d);border:1px solid var(--line);border-radius:22px;padding:16px 12px;margin-bottom:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.gat{margin-top:6px;font:400 17px var(--num);display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.gat .gs{color:#1db954}.gat .gc{color:#ff8178}.gat small{font:500 11px Inter,system-ui;color:var(--mut);margin-right:2px}.gat{gap:4px 10px}.gat .note{flex-basis:100%;font:400 11px Inter,system-ui;margin-top:-2px}
 .hd .sc2{font:800 54px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:1px}
 .hd .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:700}
 .hd img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
@@ -723,6 +724,9 @@ function askSec(fx){S.ask=S.ask||LS.get('ask',{});const a=S.ask[fx.fixture.id],h
 <button class="btn" id="askC" ${has?'':'disabled'}>🤖 ${a?'Ρώτα ξανά':'Ρώτα τον Claude'}</button><p class="note" id="askM" style="margin:6px 0 0">${has?'Στέλνει τα στοιχεία αυτής της σελίδας στο Claude Opus 5.5 με το δικό σου key. Περίπου 2-4 λεπτά του ευρώ ανά ερώτηση. Είναι γνώμη, όχι εγγύηση.':'Βάλε το Anthropic API key στις Ρυθμίσεις για να ενεργοποιηθεί.'}</p>`}
 function bindAsk(fx){const b=$('askC');if(!b)return;b.onclick=async()=>{b.disabled=true;b.textContent='🤖 Σκέφτεται…';$('askM').textContent='Συνήθως 5-30 δευτερόλεπτα.';
   try{await askClaude(fx);render()}catch(e){b.disabled=false;b.textContent='🤖 Ρώτα τον Claude';$('askM').innerHTML=`<span style="color:var(--acc)">${esc(e.message)}</span>`}}}
+function gaTxt(fx,side){const tm=side==='h'?fx.teams.home:fx.teams.away;const T=S.teams[tm.id+'_'+fx.league.id+'_'+fx.league.season];if(!T)return'';
+  const sc=side==='h'?T.fh:T.fa,cc=side==='h'?T.ah:T.aa;if(sc==null&&cc==null)return'';const n=x=>x==null?'–':(+x).toFixed(1);
+  return`<div class="gat"><span class="gs"><small>Σκοράρει</small> ${n(sc)}</span><span class="gc"><small>Δέχεται</small> ${n(cc)}</span><div class="note">μ.ό. ${side==='h'?'εντός':'εκτός'} έδρας</div></div>`}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
 function standSec(fx){const s=liveRows(fx.league.id,fx.league.season);if(!s||!s.rows.length)return'';
   const ids=[fx.teams.home.id,fx.teams.away.id];let rows=s.rows;
@@ -751,7 +755,7 @@ function renderDetail0(){
   const img=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
   v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button>
 <div class="hd">${favBtn(fx,'hdfav')}<div class="note">${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>
-<div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${posTxt(fx,fx.teams.home.id)}</div><div class="sc2">${live?`${fx.goals.home??0}-${fx.goals.away??0}`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${posTxt(fx,fx.teams.away.id)}</div></div>
+<div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="sc2">${live?`${fx.goals.home??0}-${fx.goals.away??0}`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
 ${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;justify-content:center;margin-top:8px"><span class="min lv" style="font-size:32px">${st.short==='HT'?'ΗΜ':esc((st.elapsed||0)+(st.extra?'+'+st.extra:''))+"'"}</span></div>`:''}${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
 ${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}
