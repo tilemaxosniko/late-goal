@@ -61,7 +61,7 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .tl .wn{position:absolute;top:-2px;bottom:-2px;background:repeating-linear-gradient(135deg,rgba(255,90,78,.55) 0 4px,rgba(255,90,78,.25) 4px 8px);border-radius:3px}
 .tl .nw{position:absolute;top:-4px;width:3px;height:14px;background:var(--lime);border-radius:2px;box-shadow:0 0 8px var(--lime);transform:translateX(-1px)}
 .det{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mut)}
-.det span.val{background:rgba(29,185,84,.18);border-color:#1db954;color:#7dffa8;font-weight:700}.det span.mo{border-color:#ffc94d;color:#ffd97a}
+.det span.cl{border-color:#5aa9ff;color:#8fc7ff}.det span.val{background:rgba(29,185,84,.18);border-color:#1db954;color:#7dffa8;font-weight:700}.det span.mo{border-color:#ffc94d;color:#ffd97a}
 .m.vm{border-color:#1db954;box-shadow:0 0 0 1px #1db954,0 10px 30px rgba(0,0,0,.25)}
 .vbar{background:rgba(29,185,84,.12);border:1px solid #1db954;border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:13px}.vbar b{color:#7dffa8}.vbar div{padding:5px 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}.vbar div:first-of-type{border-top:0}
 .det span{background:rgba(255,255,255,.05);border:1px solid var(--line);padding:3px 8px;border-radius:20px;white-space:nowrap}
@@ -310,6 +310,7 @@ function card(fx,live){
   if(o.sp&&live)tags.push(`<span>⏱ +${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`);
   if(r.mkt)tags.push(`<span class="g">αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`);
   if(!r.known)tags.push('<span>χωρίς στατιστικά</span>');
+  {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="cl">${c.lvl===2?'🔒🔒 Πολύ κλειστό':'🔒 Κλειστό ματς'}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
   if(val)tags.unshift(`<span class="${isV?'val':''}">${isV?'💰 ':''}Over ${val.line} @${val.odd.toFixed(2)} · ${val.edge>=0?'+':''}${Math.round(val.edge*100)}%</span>`);
   for(const [M,l] of [[o.MH,'Γηπ'],[o.MA,'Φιλ']])if(M)tags.push(`<span class="${M.hi?'mo':''}">${l}: ${M.tags.join(', ')}</span>`);
@@ -472,6 +473,20 @@ ${chart}
 <h3 style="font:700 16px var(--num);margin:12px 0 2px">Στατιστικά ${m.from}'–${m.to}'</h3>${m.partial?`<p class="note">Η εφαρμογή είναι ανοιχτή μόνο ${m.span}', οπότε δείχνει αυτά τα λεπτά. Σε λίγο θα είναι ακριβώς 10'.</p>`:''}${rows||'<p class="note">Το API δεν δίνει στατιστικά για αυτόν τον αγώνα.</p>'}
 <h3 style="font:700 16px var(--num);margin:12px 0 2px">Γεγονότα ${m.from}'–${m.to}'</h3>${evh}
 <p class="note">Δημιουργία (xG) ${m.ph.toFixed(2)} – ${m.pa.toFixed(2)}, αναμενόμενο ${m.eh.toFixed(2)} – ${m.ea.toFixed(2)}. Ο συντελεστής (0,65 έως 1,6) πολλαπλασιάζει τον ρυθμό γκολ κάθε ομάδας για το υπόλοιπο του αγώνα.</p>`}
+// ---- Closed match: tight defence vs weak attack (season stats vs league average). Label only, no model change.
+function lgAvg(fx){const st=S.stand[fx.league.id+'_'+fx.league.season];if(!st||!st.rows.length)return 1.35;let g=0,n=0;for(const r of st.rows){if(r.pl>0&&r.gf!=null){g+=r.gf;n+=r.pl}}return n>=20?g/n:1.35}
+function teamProf(fx,id){const t=S.teams[id+'_'+fx.league.id+'_'+fx.league.season];if(!t)return null;const pl=t.pl?.total||0;if(pl<8)return null;
+  const avg=lgAvg(fx),gf=(t.tf?.total??0)/pl,ga=(t.ta?.total??0)/pl,cs=(t.cs?.total??0)/pl,fts=(t.fts?.total??0)/pl;
+  return{pl,gf,ga,cs,fts,avg,def:ga<=0.75*avg&&cs>=0.35,att:gf<=0.8*avg||fts>=0.30}}
+function closed(fx){const H=teamProf(fx,fx.teams.home.id),A=teamProf(fx,fx.teams.away.id);if(!H||!A)return null;
+  const a=H.def&&A.att,b=A.def&&H.att;const lvl=a&&b?2:a||b?1:0;return{H,A,lvl}}
+function closedSec(fx){const c=closed(fx);if(!c)return'<p class="note" style="margin:0">Χρειάζονται τουλάχιστον 8 αγώνες σεζόν για κάθε ομάδα.</p>';
+  const p=x=>Math.round(x*100)+'%',row=(n,t)=>`<tr><td>${esc(n)}</td><td class="n">${t.gf.toFixed(2)}</td><td class="n">${t.ga.toFixed(2)}</td><td class="n">${p(t.cs)}</td><td class="n">${p(t.fts)}</td></tr>`,
+  tg=(n,t)=>[t.def?`🔒 ${esc(n)}: σφιχτή άμυνα`:'',t.att?`${esc(n)}: αδύναμη επίθεση`:''].filter(Boolean).join(' · ');
+  const tags=[tg(D.fx.teams.home.name,c.H),tg(D.fx.teams.away.name,c.A)].filter(Boolean).join('<br>');
+  return`<p style="margin:0 0 8px;font-weight:700;color:${c.lvl?'#8fc7ff':'var(--mut)'}">${c.lvl===2?'🔒🔒 Πολύ κλειστό ματς':c.lvl?'🔒 Κλειστό ματς':'Όχι κλειστό ματς'}</p>${tags?`<p class="note" style="margin:0 0 8px">${tags}</p>`:''}
+<table><tr><th>Ομάδα</th><th class="n">Γκολ υπέρ/αγ.</th><th class="n">Κατά/αγ.</th><th class="n">Χωρίς γκολ κατά</th><th class="n">Χωρίς γκολ υπέρ</th></tr>${row(D.fx.teams.home.name,c.H)}${row(D.fx.teams.away.name,c.A)}</table>
+<p class="note" style="margin:6px 0 0">Μ.Ο. λίγκας ${c.H.avg.toFixed(2)} γκολ ανά ομάδα ανά αγώνα. Σφιχτή άμυνα: δέχεται ≤75% του Μ.Ο. και κρατάει μηδέν ≥35%. Αδύναμη επίθεση: βάζει ≤80% του Μ.Ο. ή μένει χωρίς γκολ ≥30%. Η σήμανση δεν αλλάζει την πιθανότητα.</p>`}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
 function standSec(fx){const s=liveRows(fx.league.id,fx.league.season);if(!s||!s.rows.length)return'';
   const ids=[fx.teams.home.id,fx.teams.away.id];let rows=s.rows;
@@ -503,6 +518,7 @@ ${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;justify
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
 ${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
 ${valSec(fx,live)}${motSec(r.o)}
+${sec('Κλειστό ματς;',closedSec(fx))}
 ${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
 ${sec('Πίεση (momentum) · τελευταία 10\'',momSec(r.o,fx))}
 ${sec('Στατιστικά αγώνα',statRows(fx))}
