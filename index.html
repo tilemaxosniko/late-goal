@@ -43,6 +43,11 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .min{font:700 15px var(--num);padding:2px 9px;border-radius:20px;background:var(--line);color:var(--ink);display:flex;align-items:center;gap:5px;white-space:nowrap}
 .min.lv{background:none;color:#1db954;font-size:21px;font-weight:400;padding:2px 0}
 .min.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:#1db954;animation:pulse 1.4s infinite}
+@keyframes gfxs{0%{transform:scale(1);color:inherit;text-shadow:none}15%{transform:scale(1.45);color:#1db954;text-shadow:0 0 24px #1db954}70%{transform:scale(1.2);color:#1db954;text-shadow:0 0 14px #1db954}100%{transform:scale(1);color:inherit;text-shadow:none}}
+.sc2.gfx{animation:gfxs 3s ease-out;display:inline-block}
+@keyframes gfxo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.gfxo{position:fixed;left:50%;top:38%;z-index:999;pointer-events:none;text-align:center;padding:18px 30px;border-radius:22px;background:rgba(10,30,18,.92);border:2px solid #1db954;box-shadow:0 0 40px rgba(29,185,84,.6);animation:gfxo 3.2s ease-out forwards}
+.gfxo b{display:block;font:800 44px var(--num);color:#1db954;letter-spacing:2px}.gfxo span{display:block;font-size:17px;color:#fff;margin-top:4px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,185,84,.7)}70%{box-shadow:0 0 0 7px rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:10px;align-items:center}
 .tms{display:grid;gap:6px}
@@ -422,7 +427,7 @@ async function cycle(full){
 
 const D={inj:null,ref:null,ts:null,id:null,fx:null,pred:null,odds:null,lodds:null,h2h:null,from:'live',loading:false};
 function findFx(id){return S.live.find(f=>f.fixture.id==id)||S.pre.find(f=>f.fixture.id==id)}
-async function openMatch(id){D.id=+id;D.from=tab;D.fx=findFx(id)||null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
+async function openMatch(id){D.id=+id;D.from=tab;D.fx=findFx(id)||null;D.gsc=null;D.gfx=null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
   await safe(async()=>{
@@ -719,8 +724,13 @@ ${sec('Αποδόσεις',oddsSec())}
 ${sec('Τελευταίες αναμετρήσεις (H2H)',h2hSec())}
 ${sec('Συνθέσεις',lineups(fx))}
 ${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
-  $('bk').onclick=()=>history.back();bindBet(fx);bindAsk(fx);
+  $('bk').onclick=()=>history.back();bindBet(fx);bindAsk(fx);goalFx(fx,live);
 }
+function goalFx(fx,live){if(!live)return;const id=fx.fixture.id,h=fx.goals.home??0,a=fx.goals.away??0,p=D.gsc;D.gsc={id,h,a};
+  if(p&&p.id===id&&(h>p.h||a>p.a)){const tm=h>p.h?fx.teams.home.name:fx.teams.away.name;D.gfx={id,until:Date.now()+3000};
+    try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
+    const o=document.getElementById('gfxo');if(o)o.remove();const d=document.createElement('div');d.id='gfxo';d.className='gfxo';d.innerHTML=`<b>ΓΚΟΛ!</b><span>${esc(tm)}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+  if(D.gfx&&D.gfx.id===id&&Date.now()<D.gfx.until){const e=document.querySelector('.sc2');if(e){e.style.animationDelay=-(3000-(D.gfx.until-Date.now()))+'ms';e.classList.add('gfx')}}}
 $('view').addEventListener('click',e=>{const m=e.target.closest('.m[data-id],.vbar [data-id]');if(m)openMatch(m.dataset.id)});
 
 const BT={data:[],running:false,msg:'',days:LS.get('btDays',7)};
