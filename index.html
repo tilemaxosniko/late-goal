@@ -41,6 +41,7 @@ main{padding:12px 12px 24px;max-width:760px;margin:0 auto}
 .m .lg img{width:16px;height:12px;object-fit:cover;border-radius:2px}
 .m .lg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m .lg .min{flex:none}
 .min{font:700 15px var(--num);padding:2px 9px;border-radius:20px;background:var(--line);color:var(--ink);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.stp{color:#ffd23f;margin-left:3px}
 .min.lv{background:none;color:#1db954;font-size:21px;font-weight:400;padding:2px 0}
 .min.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:#1db954;animation:pulse 1.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,185,84,.7)}70%{box-shadow:0 0 0 7px rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
@@ -326,6 +327,14 @@ function estStop(fx,events){const st=fx.fixture.status;const E=(events||[]).filt
   const now=(st.elapsed||0)>=90&&st.extra?st.extra:null;
   if(now!=null)est=Math.max(est,now+1);
   est=Math.max(3,Math.min(13,Math.round(est)));return{est,now,goals,subs,vars,reds}}
+function estStop1(fx){const E=((S.xg[fx.fixture.id]||{}).events||fx.events||[]).filter(e=>(e.time?.elapsed||0)<=45);const n=f=>E.filter(f).length;
+  const e=1+0.5*n(e=>e.type==='Goal'&&!/missed/i.test(e.detail||''))+1.0*n(e=>e.type==='Var')+0.8*n(e=>e.type==='Card'&&/red|second/i.test(e.detail||''))+0.1*n(e=>e.type==='Card')+0.5*n(e=>/subst/i.test(e.type));
+  return Math.max(1,Math.min(7,Math.round(e)))}
+function liveMin(fx){const st=fx.fixture.status;if(st.short==='HT')return'ΗΜ';const el=st.elapsed||0;let y='';
+  if(st.extra)y='+'+st.extra;
+  else if(st.short==='1H'&&el>=40)y='≈+'+estStop1(fx);
+  else if(st.short==='2H'&&el>=80){const ex=S.xg[fx.fixture.id]||{};y='≈+'+estStop(fx,(ex.events&&ex.events.length)?ex.events:fx.events).est}
+  return el+"'"+(y?`<span class="stp">${y}</span>`:'')}
 function predict(fx,live){
   const s=f=>S.teams[f+'_'+fx.league.id+'_'+fx.league.season];
   const H=s(fx.teams.home.id),Aw=s(fx.teams.away.id),L=lambdas(fx,H,Aw);
@@ -343,7 +352,7 @@ const pc=x=>(x*100).toFixed(x<0.1?1:0)+'%';
 function pcol(p){return p>=0.6?'#ff4d4d':p>=0.45?'#ff8a3d':p>=0.3?'#ffc94d':'#8ea597'}
 function card(fx,live){
   const r=predict(fx,live),o=r.o,st=fx.fixture.status;
-  const t=live?`${st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'"}`:new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});
+  const t=live?liveMin(fx):new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});
   const done=live&&o.minute>=90+(o.st2??st2)&&r.any<0.02;
   const logo=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
   const rkN=id=>{const x=rankOf(fx,id);return x?`<span class="rk">${x.r}.</span>`:''};
@@ -362,7 +371,7 @@ function card(fx,live){
   if(val)tags.unshift(`<span class="${isV?'val':''}">${isV?'💰 ':''}Over ${val.line} @${val.odd.toFixed(2)} · ${val.edge>=0?'+':''}${Math.round(val.edge*100)}%</span>`);
   for(const [M,l] of [[o.MH,'Γηπ'],[o.MA,'Φιλ']])if(M)tags.push(`<span class="${M.hi?'mo':''}">${l}: ${M.tags.join(', ')}</span>`);
   return`<div class="m${r.any>=0.5&&!done?' hot':''}${isV?' vm':''}" data-id="${fx.fixture.id}">
-<div class="lg">${fx.league.flag?`<img src="${esc(fx.league.flag)}" alt="">`:''}<span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span class="min${live?' lv':''}">${esc(t)}</span></div>
+<div class="lg">${fx.league.flag?`<img src="${esc(fx.league.flag)}" alt="">`:''}<span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span class="min${live?' lv':''}">${live?t:esc(t)}</span></div>
 <div class="mrow"><div class="tms"><div class="tm">${logo(fx.teams.home.logo)}<span class="nm">${esc(fx.teams.home.name)}</span>${rkN(fx.teams.home.id)}</div><div class="tm">${logo(fx.teams.away.logo)}<span class="nm">${esc(fx.teams.away.name)}</span>${rkN(fx.teams.away.id)}</div></div>
 <div class="scs">${live?`<span>${fx.goals.home??0}</span><span>${fx.goals.away??0}</span>`:''}</div>
 <div class="ring" style="--p:${done?0:r.any.toFixed(3)};--c:${pcol(r.any)}"><div><b>${done?'–':pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div></div>
@@ -696,7 +705,7 @@ function renderDetail(){
   v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button>
 <div class="hd"><div class="note">${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>
 <div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${posTxt(fx,fx.teams.home.id)}</div><div class="sc2">${live?`${fx.goals.home??0}-${fx.goals.away??0}`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${posTxt(fx,fx.teams.away.id)}</div></div>
-${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;justify-content:center;margin-top:8px"><span class="min lv" style="font-size:32px">${st.short==='HT'?'ΗΜ':esc((st.elapsed||0)+(st.extra?'+'+st.extra:''))+"'"}</span></div>`:''}${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
+${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;justify-content:center;margin-top:8px"><span class="min lv" style="font-size:32px">${liveMin(fx)}</span></div>`:''}${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
 ${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}
 ${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
@@ -826,12 +835,12 @@ function renderOv(){$('thrBox').style.display='none';const v=$('view');
   if(!rows.length){v.innerHTML=head+'<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const best=x=>{let m=-9;for(const l of x.L){const fr=overFair(x.f,l.line,x.q.P);if(fr&&fr.p!=null&&!l.sus)m=Math.max(m,(fr.eff??fr.p)*l.odd-1)}return m};
   rows.sort((a,b)=>(b.L.length?1:0)-(a.L.length?1:0)||best(b)-best(a));
-  v.innerHTML=head+rows.map(x=>{const f=x.f,st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'",g=(f.goals.home||0)+(f.goals.away||0);
+  v.innerHTML=head+rows.map(x=>{const f=x.f,st=f.fixture.status,t=liveMin(f),g=(f.goals.home||0)+(f.goals.away||0);
     const tr=x.L.map(l=>{const fr=overFair(f,l.line,x.q.P);if(!fr)return'';
       if(fr.quarter)return`<tr><td>Over ${l.line}</td><td class="n">${l.odd.toFixed(2)}${l.sus?' ⛔':''}</td><td class="n note" colspan="2">ασιατική γραμμή</td></tr>`;
       const pe=fr.eff??fr.p,fair=pe>0?1/pe:null,e=pe*l.odd-1,ok=!l.sus&&e*100>=minEdge;
       return`<tr${l.line===g+0.5?' style="font-weight:700"':''}><td>Over ${l.line}${fr.push!=null?` <span class="note">(επιστροφή αν τελειώσει με ${l.line} γκολ)</span>`:''}</td><td class="n">${l.odd.toFixed(2)}${l.sus?' ⛔':''}</td><td class="n">${fair&&fair<100?fair.toFixed(2):'–'}</td><td class="n" style="color:${ok?'#1db954':e>0?'#ffc94d':'var(--mut)'}">${e>=0?'+':''}${Math.round(e*100)}%</td></tr>`}).join('');
-    return`<div class="m" data-id="${f.fixture.id}"><div class="lg">${f.league.flag?`<img src="${esc(f.league.flag)}" alt="">`:''}<span>${esc(f.league.country)} · ${esc(f.league.name)}</span><span class="min lv">${esc(t)}</span></div>
+    return`<div class="m" data-id="${f.fixture.id}"><div class="lg">${f.league.flag?`<img src="${esc(f.league.flag)}" alt="">`:''}<span>${esc(f.league.country)} · ${esc(f.league.name)}</span><span class="min lv">${t}</span></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>${esc(f.teams.home.name)} ${f.goals.home??0}-${f.goals.away??0} ${esc(f.teams.away.name)}</b><span class="note" style="white-space:nowrap">Real Index <b style="color:${pcol(x.q.P)}">${pc(x.q.P)}</b></span></div>
 ${tr?`<table><tr><th>Γραμμή</th><th class="n">Απόδοση</th><th class="n">Δίκαιη</th><th class="n">Value</th></tr>${tr}</table>`:'<p class="note" style="margin:0">Δεν υπάρχουν τώρα live αποδόσεις Over για αυτόν τον αγώνα.</p>'}</div>`}).join('')+
   `<p class="note">Οι αποδόσεις έρχονται από το API-Football μαζί με την ενημέρωση κάθε λεπτού, χωρίς επιπλέον κλήσεις. ⛔ = κλειστή αγορά. Για Over πάνω από ένα γκολ ακόμα (π.χ. +1.5) η δίκαιη απόδοση είναι πιο χοντρική εκτίμηση.</p>`}
@@ -840,9 +849,9 @@ function renderRi(){$('thrBox').style.display='none';const v=$('view');
   const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">Real Index</b> · πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη, με όλους τους παράγοντες. Ταξινόμηση από το πιο πιθανό.</div>`;
   if(!arr.length){v.innerHTML=head+'<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const sg=f=>(f>=1?'+':'')+Math.round((f-1)*100)+'%';
-  v.innerHTML=head+arr.map(({f,q})=>{const st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'";
+  v.innerHTML=head+arr.map(({f,q})=>{const st=f.fixture.status,t=liveMin(f);
     const ch=q.F.slice().sort((a,b)=>Math.abs(b[1]-1)-Math.abs(a[1]-1)).map(([l,x])=>`<span class="${x>1?'gi1':'cl'}">${esc(l)} ${sg(x)}</span>`).join('');
-    return`<div class="m" data-id="${f.fixture.id}"><div class="lg">${f.league.flag?`<img src="${esc(f.league.flag)}" alt="">`:''}<span>${esc(f.league.country)} · ${esc(f.league.name)}</span><span class="min lv">${esc(t)}</span></div>
+    return`<div class="m" data-id="${f.fixture.id}"><div class="lg">${f.league.flag?`<img src="${esc(f.league.flag)}" alt="">`:''}<span>${esc(f.league.country)} · ${esc(f.league.name)}</span><span class="min lv">${t}</span></div>
 <div class="mrow"><div class="tms"><div class="tm">${f.teams.home.logo?`<img src="${esc(f.teams.home.logo)}" alt="" loading="lazy">`:''}<span class="nm">${esc(f.teams.home.name)}</span></div><div class="tm">${f.teams.away.logo?`<img src="${esc(f.teams.away.logo)}" alt="" loading="lazy">`:''}<span class="nm">${esc(f.teams.away.name)}</span></div></div>
 <div class="scs"><span>${f.goals.home??0}</span><span>${f.goals.away??0}</span></div>
 <div class="ring" style="--p:${q.P.toFixed(3)};--c:${pcol(q.P)}"><div><b>${pc(q.P)}</b><small>@${q.P>0.01?(1/q.P).toFixed(2):'–'}</small></div></div></div>
