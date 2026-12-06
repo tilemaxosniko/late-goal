@@ -265,7 +265,7 @@ async function refreshLive(){
   const ids=live.map(f=>f.fixture.id);
   for(let i=0;i<ids.length;i+=20){try{const det=await api('/fixtures?ids='+ids.slice(i,i+20).join('-'));
     for(const d of det){const x={};for(const t of d.statistics||[]){const v=(t.statistics||[]).find(s=>/expected_goals/i.test(s.type));if(v&&v.value!=null)x[t.team.id]=parseFloat(v.value)}
-      S.xg[d.fixture.id]={x,events:d.events};recordSnap(d)}}catch(_){}}
+      S.xg[d.fixture.id]={x,events:d.events,lineups:d.lineups};recordSnap(d)}}catch(_){}}
   await withLimit(live.flatMap(f=>[[f.teams.home.id,f],[f.teams.away.id,f]]),4,([t,f])=>teamStats(t,f.league.id,f.league.season));
   await withLimit(live,4,f=>oddsFor(f));
   S.live=live;
@@ -349,6 +349,7 @@ function card(fx,live){
   if(o.sp&&live)tags.push(`<span>⏱ +${o.st2}'${o.sp.now!=null?` (παίζεται +${o.sp.now})`:''}</span>`);
   if(r.mkt)tags.push(`<span class="g">αγορά ${S.odds[fx.fixture.id].tot} γκολ</span>`);
   if(!r.known)tags.push('<span>χωρίς στατιστικά</span>');
+  if(live){const sb=subsTag(fx);if(sb)tags.unshift(sb)}
   if(live){const g=goalIdx(fx);if(g&&!g.wait&&g.lvl)tags.unshift(`<span class="${g.lvl===2?'gi2':'gi1'}">${g.lvl===2?'🔥 Έρχεται γκολ':'🌡 Ζεσταίνεται'} · ${g.idx}</span>`)}
   {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="${c.open?'op':'cl'}">${closedLbl(c)}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
@@ -408,9 +409,9 @@ async function cycle(full){
   inflight=false;$('st').textContent=new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});render();
 }
 
-const D={id:null,fx:null,pred:null,odds:null,lodds:null,h2h:null,from:'live',loading:false};
+const D={inj:null,ref:null,ts:null,id:null,fx:null,pred:null,odds:null,lodds:null,h2h:null,from:'live',loading:false};
 function findFx(id){return S.live.find(f=>f.fixture.id==id)||S.pre.find(f=>f.fixture.id==id)}
-async function openMatch(id){D.id=+id;D.from=tab;D.fx=findFx(id)||null;D.pred=D.odds=D.lodds=D.h2h=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
+async function openMatch(id){D.id=+id;D.from=tab;D.fx=findFx(id)||null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
   await safe(async()=>{
@@ -423,6 +424,9 @@ async function loadDetail(full){
       tasks.push(api('/predictions?fixture='+D.id).then(x=>D.pred=x[0]||null).catch(()=>{}));
       tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>D.h2h=x).catch(()=>{}));
       tasks.push(api('/odds?fixture='+D.id).then(x=>D.odds=x[0]||null).catch(()=>{}));
+      tasks.push(injuriesFor(D.id).then(x=>D.inj=x).catch(()=>{}));
+      tasks.push(topPlayers(lg.id,lg.season).then(x=>D.ts=x).catch(()=>{}));
+      if(fx.fixture.referee)tasks.push(refStats(fx.fixture.referee,lg.id,lg.season).then(x=>D.ref=x).catch(()=>{}));
     }
     if(isLive)tasks.push(api('/odds/live?fixture='+D.id).then(x=>D.lodds=x[0]||null).catch(()=>{}));
     await Promise.all(tasks.map(p=>p.catch?p.catch(()=>{}):p));
@@ -531,6 +535,59 @@ function closedSec(fx){const c=closed(fx);if(!c)return'<p class="note" style="ma
   return`<p style="margin:0 0 8px;font-weight:700;color:${c.lvl?'#8fc7ff':'var(--mut)'}">${c.open?'🔓 Ανοίγει: η ομάδα με τη σφιχτή άμυνα είναι πίσω στο σκορ και πρέπει να βγει μπροστά':c.lvl===2?'🔒🔒 Πολύ κλειστό ματς':c.lvl?'🔒 Κλειστό ματς':'Όχι κλειστό ματς'}</p>${tags?`<p class="note" style="margin:0 0 8px">${tags}</p>`:''}
 <table><tr><th>Ομάδα</th><th class="n">Γκολ υπέρ/αγ.</th><th class="n">Κατά/αγ.</th><th class="n">Χωρίς γκολ κατά</th><th class="n">Χωρίς γκολ υπέρ</th></tr>${row(D.fx.teams.home.name,c.H)}${row(D.fx.teams.away.name,c.A)}</table>
 <p class="note" style="margin:6px 0 0">Μ.Ο. λίγκας ${c.H.avg.toFixed(2)} γκολ ανά ομάδα ανά αγώνα. Σφιχτή άμυνα: δέχεται ≤75% του Μ.Ο. και κρατάει μηδέν ≥35%. Αδύναμη επίθεση: βάζει ≤80% του Μ.Ο. ή μένει χωρίς γκολ ≥30%. Η σήμανση δεν αλλάζει την πιθανότητα.</p>`}
+// ---- Substitutions: attacking/defensive by lineup position (G<D<M<F)
+const PR={G:0,D:1,M:2,F:3},PN={G:'ΤΦ',D:'Αμ',M:'Μεσ',F:'Επ'};
+function subsOf(fx,lineups,events){const L=lineups||fx.lineups||[];if(!L.length)return[];
+  const pos=new Map(),on=new Set();for(const t of L){for(const x of t.startXI||[]){pos.set(x.player.id,x.player.pos);on.add(x.player.id)}for(const x of t.substitutes||[])pos.set(x.player.id,x.player.pos)}
+  const tv=e=>(e.time?.elapsed||0)+(e.time?.extra||0)/100,out=[];
+  for(const e of (events||fx.events||[]).filter(e=>/subst/i.test(e.type)).sort((a,b)=>tv(a)-tv(b))){const p1=e.player?.id,p2=e.assist?.id;if(!p1||!p2)continue;
+    let o,i;if(on.has(p1)){o=e.player;i=e.assist}else if(on.has(p2)){o=e.assist;i=e.player}else continue;on.delete(o.id);on.add(i.id);
+    const po=pos.get(o.id),pi=pos.get(i.id),d=(PR[pi]??-1)>=0&&(PR[po]??-1)>=0?PR[pi]-PR[po]:0;
+    out.push({m:e.time?.elapsed||0,x:e.time?.extra||0,team:e.team?.id,o:o.name,i:i.name,po,pi,d})}
+  return out}
+function subsTag(fx){const ex=S.xg[fx.fixture.id]||{};const L=subsOf(fx,ex.lineups,ex.events);const m=(fx.fixture.status.elapsed||0);
+  const r=L.filter(s=>s.d>0&&m-s.m<=15&&s.m>=55);if(!r.length)return'';const t=r[r.length-1];return`<span class="op">⚔️ ${t.team===fx.teams.home.id?'Γηπ':'Φιλ'} επιθετική αλλαγή ${t.m}'</span>`}
+function subsSec(fx){const L=subsOf(fx);if(!(fx.lineups||[]).length)return'<p class="note" style="margin:0">Οι ενδεκάδες δεν έχουν βγει ακόμα (συνήθως 20-40 λεπτά πριν τη σέντρα).</p>';
+  if(!L.length)return'<p class="note" style="margin:0">Καμία αλλαγή ακόμα.</p>';
+  const nm=id=>id===fx.teams.home.id?fx.teams.home.name:fx.teams.away.name;
+  const cnt=id=>{const a=L.filter(s=>s.team===id);return`${esc(nm(id))}: ${a.filter(s=>s.d>0).length} επιθετικές, ${a.filter(s=>s.d<0).length} αμυντικές`};
+  return L.map(s=>`<div class="ev" style="grid-template-columns:3.2em 1fr"><span class="t">${s.m}'${s.x?'+'+s.x:''}</span><span>${s.d>0?'⚔️ ':s.d<0?'🛡 ':'🔁 '}<b>${esc(s.i)}</b> <span class="note">(${PN[s.pi]||'?'})</span> ↔ ${esc(s.o)} <span class="note">(${PN[s.po]||'?'})</span><div class="note">${esc(nm(s.team))}${s.d>0?' · πιο επιθετική':s.d<0?' · πιο αμυντική':''}</div></span></div>`).join('')+`<p class="note" style="margin:8px 0 0">${cnt(fx.teams.home.id)} · ${cnt(fx.teams.away.id)}. Επιθετική = μπαίνει παίκτης πιο μπροστινής θέσης από αυτόν που βγαίνει (π.χ. επιθετικός για αμυντικό).</p>`}
+// ---- Referee: last 20 finished matches of this referee in this league/season
+const refKey=n=>{const a=String(n||'').split(',')[0].trim().split(/\s+/);const last=a[a.length-1]||'';return((a[0]||'')[0]||'').toLowerCase()+'.'+last.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+async function seasonFx(league,season){S.sfx=S.sfx||LS.get('sfx',{});const k=league+'_'+season,c=S.sfx[k];if(c&&Date.now()-c.t<12*36e5)return c.l;
+  const r=await api(`/fixtures?league=${league}&season=${season}`);const l=r.filter(f=>['FT','AET','PEN'].includes(f.fixture.status.short)).map(f=>({id:f.fixture.id,d:f.fixture.date,ref:f.fixture.referee,g:(f.goals.home||0)+(f.goals.away||0)}));
+  S.sfx[k]={t:Date.now(),l};LS.set('sfx',S.sfx);return l}
+async function refStats(name,league,season){S.refc=S.refc||LS.get('refc',{});const rk=refKey(name),k=rk+'_'+league+'_'+season,c=S.refc[k];if(c&&Date.now()-c.t<24*36e5)return c;
+  const l=await seasonFx(league,season);const lgG=l.length?l.reduce((a,f)=>a+f.g,0)/l.length:null;
+  const mine=l.filter(f=>f.ref&&refKey(f.ref)===rk).sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,20);
+  const o={t:Date.now(),name,n:mine.length,lgG,lgN:l.length};if(!mine.length){S.refc[k]=o;LS.set('refc',S.refc);return o}
+  const full=await api('/fixtures?ids='+mine.map(f=>f.id).join('-'));let pen=0,yc=0,rc=0,st=[],late=0,g=0;
+  for(const f of full){const E=f.events||[];g+=(f.goals.home||0)+(f.goals.away||0);
+    pen+=E.filter(e=>(e.type==='Goal'&&/penalty/i.test(e.detail||''))||/missed penalty/i.test(e.detail||'')).length;
+    yc+=E.filter(e=>e.type==='Card'&&/yellow/i.test(e.detail||'')).length;rc+=E.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')).length;
+    const x=Math.max(0,...E.filter(e=>(e.time?.elapsed||0)>=90).map(e=>e.time?.extra||0));if(x>0)st.push(x);
+    late+=E.some(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&(e.time?.elapsed||0)>75)?1:0}
+  const n=full.length||1;Object.assign(o,{n:full.length,pen:pen/n,yc:yc/n,rc:rc/n,g:g/n,late:late/n,st:st.length?st.reduce((a,b)=>a+b,0)/st.length:null,stN:st.length});
+  S.refc[k]=o;LS.set('refc',S.refc);return o}
+function refSec(fx){const r=D.ref;if(!fx.fixture.referee)return'<p class="note" style="margin:0">Το API δεν έχει ακόμα διαιτητή για αυτόν τον αγώνα.</p>';
+  if(!r)return'<p class="note" style="margin:0">Φόρτωση…</p>';if(!r.n)return`<p class="note" style="margin:0">${esc(fx.fixture.referee)}: δεν βρέθηκαν αγώνες του φέτος σε αυτή τη λίγκα.</p>`;
+  const row=(l,v,ref)=>`<tr><td>${l}</td><td class="n">${v}</td><td class="n note">${ref||''}</td></tr>`;
+  return`<p style="margin:0 0 6px"><b>${esc(fx.fixture.referee)}</b> <span class="note">· τελευταίοι ${r.n} αγώνες φέτος στη λίγκα</span></p><table><tr><th></th><th class="n">Ανά αγώνα</th><th class="n">Συνήθως</th></tr>
+${row('Πέναλτι',r.pen.toFixed(2),'~0.30')}${row('Κίτρινες',r.yc.toFixed(1),'~4.2')}${row('Κόκκινες',r.rc.toFixed(2),'~0.15')}${row('Γκολ',r.g.toFixed(2),r.lgG!=null?r.lgG.toFixed(2)+' (λίγκα)':'')}${row('Αγώνες με γκολ μετά το 75\'',Math.round(r.late*100)+'%','~45%')}${row('Καθυστερήσεις 2ου',r.st!=null?'+'+r.st.toFixed(1)+"'":'–','~+5')}</table>
+<p class="note" style="margin:6px 0 0">Οι καθυστερήσεις υπολογίζονται από το τελευταίο γεγονός μετά το 90' (${r.stN}/${r.n} αγώνες), οπότε είναι κατώτατη εκτίμηση: το API δεν δίνει πόσες ανακοινώθηκαν. «Συνήθως» = τυπικός μέσος όρος ευρωπαϊκών λιγκών.</p>`}
+// ---- Absences
+async function injuriesFor(id){S.injc=S.injc||{};const c=S.injc[id];if(c&&Date.now()-c.t<3*36e5)return c.l;const l=await api('/injuries?fixture='+id);S.injc[id]={t:Date.now(),l};return l}
+async function topPlayers(league,season){S.tpc=S.tpc||LS.get('tpc',{});const k=league+'_'+season,c=S.tpc[k];if(c&&Date.now()-c.t<24*36e5)return c;
+  const [g,a]=await Promise.all([api(`/players/topscorers?league=${league}&season=${season}`).catch(()=>[]),api(`/players/topassists?league=${league}&season=${season}`).catch(()=>[])]);
+  const m={};for(const x of g){const st=x.statistics?.[0];m[x.player.id]={g:st?.goals?.total||0,a:st?.goals?.assists||0}}for(const x of a){const st=x.statistics?.[0];m[x.player.id]=m[x.player.id]||{g:st?.goals?.total||0};m[x.player.id].a=st?.goals?.assists||0}
+  const o={t:Date.now(),m};S.tpc[k]=o;LS.set('tpc',S.tpc);return o}
+function injSec(fx){const l=D.inj;if(!l)return'<p class="note" style="margin:0">Φόρτωση…</p>';if(!l.length)return'<p class="note" style="margin:0">Το API δεν αναφέρει απουσίες για αυτόν τον αγώνα.</p>';
+  const T=D.ts?.m||{};const col=id=>{const a=l.filter(x=>x.team?.id===id);if(!a.length)return'<div class="note">Καμία</div>';
+    return a.map(x=>{const t=T[x.player?.id];const key=t&&(t.g>=3||t.a>=3);return`<div style="font-size:13px;line-height:1.5">${/missing/i.test(x.player?.type||'')?'❌':'❓'} ${key?'<b>':''}${esc(x.player?.name||'')}${key?'</b>':''}${t?` <span style="color:#ffc94d">${t.g?t.g+'⚽':''}${t.a?' '+t.a+'🅰':''}</span>`:''} <span class="note">${esc(x.player?.reason||'')}</span></div>`}).join('')};
+  const keyN=id=>l.filter(x=>x.team?.id===id&&/missing/i.test(x.player?.type||'')&&T[x.player?.id]&&(T[x.player.id].g>=3||T[x.player.id].a>=3)).length;
+  const warn=[fx.teams.home,fx.teams.away].filter(t=>keyN(t.id)).map(t=>`⚠️ ${esc(t.name)}: λείπει${keyN(t.id)>1?'ουν':''} ${keyN(t.id)} από τους κορυφαίους σκόρερ/πασέρ της λίγκας`).join('<br>');
+  return`${warn?`<p style="margin:0 0 8px;color:#ffc94d">${warn}</p>`:''}<div class="cols2"><div><b>${esc(fx.teams.home.name)}</b>${col(fx.teams.home.id)}</div><div><b>${esc(fx.teams.away.name)}</b>${col(fx.teams.away.id)}</div></div>
+<p class="note" style="margin:6px 0 0">❌ σίγουρα εκτός · ❓ αμφίβολος. Με κίτρινο τα γκολ/ασίστ όσων είναι στους 20 κορυφαίους σκόρερ ή πασέρ της λίγκας. Το API δεν δίνει ποιος είναι ο βασικός αμυντικός, οπότε μετράνε μόνο σκόρερ και πασέρ.</p>`}
 function posTxt(fx,id){const x=rankOf(fx,id);return x?`<div class="note">${x.r}η θέση · ${x.p} β.</div>`:''}
 function standSec(fx){const s=liveRows(fx.league.id,fx.league.season);if(!s||!s.rows.length)return'';
   const ids=[fx.teams.home.id,fx.teams.away.id];let rows=s.rows;
@@ -566,6 +623,9 @@ ${sec('Κλειστό ματς;',closedSec(fx))}
 ${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
 ${live?sec('Δείκτης γκολ',giSec(fx)):''}
 ${sec('Πίεση (momentum) · τελευταία 10\'',momSec(r.o,fx))}
+${live?sec('Αλλαγές παικτών',subsSec(fx)):''}
+${sec('Απουσίες',injSec(fx))}
+${sec('Διαιτητής',refSec(fx))}
 ${sec('Στατιστικά αγώνα',statRows(fx))}
 ${sec('Γεγονότα',evRows(fx))}
 ${sec('Γκολ ανά 15λεπτο (σεζόν)',minuteTable(fx))}
@@ -778,13 +838,19 @@ const Demo={api(p){const now=Date.now();
     f.fixture.venue={name:'Stadium',city:'City'};f.fixture.referee='M. Oliver';f.league.round='Regular Season - 15';f.fixture.status.long='Second Half';
     f.statistics=[{team:{id:f.teams.home.id},statistics:[{type:'Ball Possession',value:'58%'},{type:'Total Shots',value:14},{type:'Shots on Goal',value:5},{type:'Corner Kicks',value:7},{type:'Yellow Cards',value:2},{type:'expected_goals',value:'1.62'}]},{team:{id:f.teams.away.id},statistics:[{type:'Ball Possession',value:'42%'},{type:'Total Shots',value:8},{type:'Shots on Goal',value:3},{type:'Corner Kicks',value:2},{type:'Yellow Cards',value:3},{type:'expected_goals',value:'0.88'}]}];
     f.events=[{time:{elapsed:23},team:{id:f.teams.home.id},player:{name:'B. Saka'},assist:{name:'M. Ødegaard'},type:'Goal',detail:'Normal Goal'},{time:{elapsed:51},team:{id:f.teams.away.id},player:{name:'C. Palmer'},assist:{},type:'Card',detail:'Yellow Card'},{time:{elapsed:67,extra:null},team:{id:f.teams.away.id},player:{name:'N. Jackson'},assist:{name:'C. Palmer'},type:'Goal',detail:'Normal Goal'}];
-    f.lineups=[{team:{name:f.teams.home.name},formation:'4-3-3',coach:{name:'Coach A'},startXI:[{player:{number:1,name:'Raya'}},{player:{number:7,name:'Saka'}}],substitutes:[{player:{name:'Trossard'}}]},{team:{name:f.teams.away.name},formation:'4-2-3-1',coach:{name:'Coach B'},startXI:[{player:{number:1,name:'Sánchez'}}],substitutes:[]}];
+    const H=f.teams.home.id,A=f.teams.away.id;
+    f.lineups=[{team:{id:H,name:f.teams.home.name},formation:'4-3-3',coach:{name:'Coach A'},startXI:[{player:{id:101,number:1,name:'Raya',pos:'G'}},{player:{id:102,number:4,name:'White',pos:'D'}},{player:{id:103,number:8,name:'Rice',pos:'M'}},{player:{id:104,number:7,name:'Saka',pos:'F'}}],substitutes:[{player:{id:105,name:'Trossard',pos:'F'}},{player:{id:106,name:'Kiwior',pos:'D'}}]},{team:{id:A,name:f.teams.away.name},formation:'4-2-3-1',coach:{name:'Coach B'},startXI:[{player:{id:201,number:1,name:'Sánchez',pos:'G'}},{player:{id:202,name:'Caicedo',pos:'M'}}],substitutes:[{player:{id:203,name:'Lavia',pos:'M'}}]}];
+    f.events.push({time:{elapsed:70},team:{id:H},player:{id:102,name:'White'},assist:{id:105,name:'Trossard'},type:'subst',detail:'Substitution 1'},{time:{elapsed:74},team:{id:A},player:{id:203,name:'Lavia'},assist:{id:202,name:'Caicedo'},type:'subst',detail:'Substitution 1'});
     return[f]}
   if(p.startsWith('/standings')){const lg=+p.match(/league=(\d+)/)[1];const ids=[...L,mk(5,39,'England','Premier League','Liverpool','Spurs',-120,null,null),mk(6,197,'Greece','Super League 1','AEK','Panathinaikos',-240,null,null)].filter(f=>f.league.id===lg).flatMap(f=>[[f.teams.home.id,f.teams.home.name],[f.teams.away.id,f.teams.away.name]]);return[{league:{standings:[ids.map(([id,n],i)=>({rank:i+1,team:{id,name:n},points:40-i*3,goalsDiff:15-i*3,description:i===0?'Promotion - Champions League (League phase: )':i===ids.length-1?'Relegation - Championship':null,all:{played:30,goals:{for:30-i,against:15+i}}}))]}}]}
   if(p.startsWith('/predictions'))return[{predictions:{winner:{name:'Arsenal',comment:'Win or draw'},advice:'Double chance : Arsenal or draw',under_over:'-2.5',goals:{home:'-2.5',away:'-1.5'},percent:{home:'50%',draw:'30%',away:'20%'}},comparison:{form:{home:'60%',away:'40%'},att:{home:'55%',away:'45%'},def:{home:'52%',away:'48%'},total:{home:'56%',away:'44%'}}}];
   if(p.startsWith('/fixtures/headtohead'))return[{fixture:{date:'2025-04-20T15:00:00Z'},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}},goals:{home:2,away:1}},{fixture:{date:'2024-10-02T15:00:00Z'},teams:{home:{name:'Chelsea'},away:{name:'Arsenal'}},goals:{home:1,away:1}}];
   if(p.startsWith('/odds/live')){const mkO=f=>{const g=(f.goals.home||0)+(f.goals.away||0),pr=[2.6,1.35,3.4,1.9][f.fixture.id%4];return{fixture:{id:f.fixture.id},odds:[{name:'Over/Under Line',values:[{value:'Over',handicap:String(g+0.5),odd:pr.toFixed(2)},{value:'Under',handicap:String(g+0.5),odd:(1/(1.06-1/pr)).toFixed(2)}]}]}};
     const fid=p.match(/fixture=(\d+)/);return fid?L.filter(f=>f.fixture.id==fid[1]).map(mkO):L.map(mkO)}
+  if(p.startsWith('/injuries'))return[{player:{id:104,name:'B. Saka',type:'Missing Fixture',reason:'Hamstring'},team:{id:L[0].teams.home.id}},{player:{id:301,name:'R. James',type:'Questionable',reason:'Knock'},team:{id:L[0].teams.away.id}}];
+  if(p.startsWith('/players/topscorers'))return[{player:{id:104,name:'B. Saka'},statistics:[{goals:{total:9,assists:4}}]}];
+  if(p.startsWith('/players/topassists'))return[{player:{id:301,name:'R. James'},statistics:[{goals:{total:1,assists:5}}]}];
+  if(p.startsWith('/fixtures?league='))return Array.from({length:30},(_,i)=>({fixture:{id:2000+i,date:new Date(Date.now()-i*864e5*3).toISOString(),referee:i%3?'Other Ref':'Michael Oliver, England',status:{short:'FT'}},goals:{home:i%3,away:i%2}}));
   if(p.startsWith('/odds?'))return[{bookmakers:[{name:'Bet365',bets:[{name:'Match Winner',values:[{value:'Home',odd:'1.80'},{value:'Draw',odd:'3.60'},{value:'Away',odd:'4.20'}]},{name:'Goals Over/Under',values:[{value:'Over 2.5',odd:'1.70'},{value:'Under 2.5',odd:'2.10'}]},{name:'Exact Score',values:[{value:'1:0',odd:'7.00'}]}]}]}];
   if(p.startsWith('/teams/statistics')){const t=+p.match(/team=(\d+)/)[1],r=(t%7)/10;return{form:'WWDLW',fixtures:{played:{total:14}},clean_sheet:{total:5},failed_to_score:{total:2},goals:{for:{total:{total:24},average:{home:String(1.3+r),away:String(1.0+r)},minute:{'0-15':{total:3,percentage:'12%'},'76-90':{percentage:(22+t%9)+'%'},'91-105':{percentage:'4%'}}},against:{average:{home:String(1.0+r/2),away:String(1.4-r/2)},minute:{'76-90':{percentage:(20+t%7)+'%'},'91-105':{percentage:'3%'}}}}}}
   return[]}};
