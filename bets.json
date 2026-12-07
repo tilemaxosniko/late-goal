@@ -1,5 +1,5 @@
 {
- "updated": 1796667304434,
+ "updated": 1796667486529,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -280,7 +280,7 @@
   "bank": 100,
   "wins": 0,
   "losses": 0,
-  "pending": 1,
+  "pending": 2,
   "staked": 0,
   "bets": [
    {
@@ -298,6 +298,22 @@
     "dog": "Sassuolo (απόδοση 2.3 / 3.13)",
     "res": null,
     "fs": null
+   },
+   {
+    "t": 1796667486238,
+    "h": "Wisla Plock",
+    "a": "Slask Wroclaw",
+    "lg": "Poland · Ekstraklasa",
+    "line": 0.5,
+    "odd": 1.625,
+    "stake": 5,
+    "p": 0.689,
+    "edge": 0.12,
+    "min": 19,
+    "sc": "0-0",
+    "dog": null,
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -306,10 +322,10 @@
     "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
     "bank": 100,
     "pl": 0,
-    "n": 1,
+    "n": 2,
     "w": 0,
     "l": 0,
-    "pend": 1,
+    "pend": 2,
     "staked": 0,
     "roi": 0
    },
@@ -318,10 +334,10 @@
     "desc": "ίδια στοιχήματα, €1 το καθένα",
     "bank": 100,
     "pl": 0,
-    "n": 1,
+    "n": 2,
     "w": 0,
     "l": 0,
-    "pend": 1,
+    "pend": 2,
     "staked": 0,
     "roi": 0
    },
