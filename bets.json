@@ -1,5 +1,5 @@
 {
- "updated": 1796650331588,
+ "updated": 1796650511372,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -7,11 +7,11 @@
  "cap": 10,
  "maxDay": 100,
  "stopDay": 1000000000,
- "bank": 100,
- "staked": 0,
- "wins": 0,
+ "bank": 104.39,
+ "staked": 6.5,
+ "wins": 1,
  "losses": 0,
- "pending": 1,
+ "pending": 0,
  "bets": [
   {
    "t": 1796649970930,
@@ -26,63 +26,90 @@
    "min": 65,
    "sc": "2-1",
    "ri": 0.757,
-   "res": null
+   "res": "W"
   }
  ],
  "strats": [
   {
    "name": "Κύρια",
    "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
-   "bank": 100,
-   "pl": 0,
+   "bank": 104.39,
+   "pl": 4.39,
    "n": 1,
-   "w": 0,
+   "w": 1,
    "l": 0,
-   "pend": 1,
-   "staked": 0,
-   "roi": 0
+   "pend": 0,
+   "staked": 6.5,
+   "roi": 67.5
   },
   {
    "name": "Σταθερό €1",
    "desc": "ίδια στοιχήματα, €1 το καθένα",
-   "bank": 100,
-   "pl": 0,
+   "bank": 100.67,
+   "pl": 0.67,
    "n": 1,
-   "w": 0,
+   "w": 1,
    "l": 0,
-   "pend": 1,
-   "staked": 0,
-   "roi": 0
+   "pend": 0,
+   "staked": 1,
+   "roi": 67.5
   },
   {
    "name": "Απόδοση Sporttip −7%",
    "desc": "μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση",
-   "bank": 100,
-   "pl": 0,
+   "bank": 102.51,
+   "pl": 2.51,
    "n": 1,
-   "w": 0,
+   "w": 1,
    "l": 0,
-   "pend": 1,
-   "staked": 0,
-   "roi": 0
+   "pend": 0,
+   "staked": 4.5,
+   "roi": 55.8
   },
   {
    "name": "Μόνο με Real Index",
    "desc": "μόνο όπου συμφωνεί και το Real Index",
-   "bank": 100,
-   "pl": 0,
+   "bank": 106.75,
+   "pl": 6.75,
    "n": 1,
-   "w": 0,
+   "w": 1,
    "l": 0,
-   "pend": 1,
-   "staked": 0,
-   "roi": 0
+   "pend": 0,
+   "staked": 10,
+   "roi": 67.5
   }
  ],
  "an": {
-  "lg": [],
-  "min": [],
-  "odd": []
+  "lg": [
+   {
+    "k": "Serbia · Super Liga",
+    "n": 1,
+    "w": 1,
+    "st": 6.5,
+    "pl": 4.39,
+    "roi": 67.5
+   }
+  ],
+  "min": [
+   {
+    "k": "65'-70'",
+    "n": 1,
+    "w": 1,
+    "st": 6.5,
+    "pl": 4.39,
+    "roi": 67.5
+   }
+  ],
+  "odd": [
+   {
+    "k": "1.40-1.99",
+    "n": 1,
+    "w": 1,
+    "st": 6.5,
+    "pl": 4.39,
+    "roi": 67.5
+   }
+  ]
  },
  "report": null,
  "z2": {
@@ -225,6 +252,8 @@
   "3rd Goal in Interval",
   "4th Goal in Interval",
   "Away 2nd Goal in Interval",
-  "Which team will score the 7th goal?"
+  "Which team will score the 7th goal?",
+  "Away 3rd Goal in Interval",
+  "5th Goal in Interval"
  ]
 }
