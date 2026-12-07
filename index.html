@@ -750,10 +750,10 @@ function h1Sec(fx,r){const st=fx.fixture.status,sh=st.short,M=st.elapsed||0;
   const one=(a,b,t)=>{let body,lbl;const G=pre?[]:ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&(e.time?.elapsed||0)>a&&(e.time?.elapsed||0)<=b);
     if(!G.length&&(pre||(inH1&&M<b))){let q;try{q=LateModel.compute(Object.assign({},r.o,{h1:true,h1from:a,h1to:b,all:false,wh:1,wa:1}))}catch(_){return''}
       lbl=inH1&&M>a?'από τώρα':'';
-      body=`<div class="ring" style="--p:${q.any.toFixed(3)};--c:${pcol(q.any)};width:78px;height:78px;margin:0 auto"><div><b style="font-size:22px">${pc(q.any)}</b><small>@${q.any>0.01?(1/q.any).toFixed(2):'–'}</small></div></div>`}
+      body=`<div class="ring" style="--p:${q.any.toFixed(3)};--c:${pcol(q.any)};width:92px;height:92px;margin:0 auto"><div><b style="font-size:26px">${pc(q.any)}</b><small>@${q.any>0.01?(1/q.any).toFixed(2):'–'}</small></div></div>`}
     else{body=!fx.events?'<div class="note">τελείωσε</div>':G.length?`<div style="font-size:30px">✅</div><div class="note">${G.map(e=>esc(e.time.elapsed+(e.time.extra?'+'+e.time.extra:'')+"'")).join(', ')}</div>`:`<div style="font-size:30px">❌</div><div class="note">χωρίς γκολ</div>`}
     return`<div style="text-align:center;flex:1"><div style="font-weight:600;margin-bottom:6px">${t}</div>${body}${lbl?`<div class="note">${lbl}</div>`:''}</div>`};
-  return`<div style="display:flex;gap:8px;align-items:flex-start">${one(15,30,"15'–30'")}${one(30,45,"30'–45'")}${one(15,45,"15'–45'")}</div><p class="note" style="margin:8px 0 0">Πιθανότητα για τουλάχιστον ένα γκολ στο διάστημα. Το 30'–45' περιλαμβάνει τις καθυστερήσεις του 1ου ημιχρόνου.</p>`}
+  return`<div style="display:flex;gap:8px;align-items:flex-start">${one(15,30,"15'–30'")}${one(30,45,"30'–45'")}</div><p class="note" style="margin:8px 0 0">Πιθανότητα για τουλάχιστον ένα γκολ στο διάστημα. Το 30'–45' περιλαμβάνει τις καθυστερήσεις του 1ου ημιχρόνου.</p>`}
 function renderDetail(){SECC=true;try{renderDetail0()}finally{SECC=false}
   document.querySelectorAll('details.cs').forEach(d=>d.addEventListener('toggle',()=>{SECS[d.dataset.sec]=d.open;LS.set('secs',SECS)}))}
 function renderDetail0(){
