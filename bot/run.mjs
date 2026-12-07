@@ -33,7 +33,14 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{
   return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used}};`);
 vm.runInContext(src,ctx);
 const open=Date.now()-meta.start<DAYS*864e5;
+const before=new Map((store.bets?JSON.parse(store.bets):[]).map(b=>[b.id,b.res||null]));
 const r=await ctx.__bot(open);
+// ntfy push notifications (topic only from the NTFY_TOPIC secret; never written to disk)
+const TOPIC=process.env.NTFY_TOPIC||'';const eu=x=>'€'+Math.abs(x).toFixed(2);
+async function push(title,message,tags){if(!TOPIC)return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
+for(const b of r.placed)await push(`🤖 Νέο στοίχημα: Over ${b.line} @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο ${eu(r.bank)}`,['soccer']);
+for(const b of r.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
+  await push(`${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · τελικό '+b.fs:''}\nOver ${b.line} @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${eu(r.bank)}`,[won?'white_check_mark':'x'])}
 delete store.key;store.__meta=JSON.stringify(meta);
 for(const k of ['teams2','snap','gi','ril'])if(store[k]&&store[k].length>2e6)delete store[k];
 fs.writeFileSync(stF,JSON.stringify(store));
