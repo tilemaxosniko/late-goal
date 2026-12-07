@@ -1,5 +1,5 @@
 {
- "updated": 1796669302667,
+ "updated": 1796669482754,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -535,6 +535,7 @@
   "Player Shots",
   "Player Shots on Targets",
   "7th Goal in Interval",
-  "Method of 4th Goal"
+  "Method of 4th Goal",
+  "Method of 5th Goal"
  ]
 }
