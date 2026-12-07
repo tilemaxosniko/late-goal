@@ -1,5 +1,5 @@
 {
- "updated": 1796652699653,
+ "updated": 1796652879594,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -263,6 +263,7 @@
   "Player Assists",
   "Method of 1st Goal",
   "Anytime Goal Scorer",
-  "Which team will score the 8th goal?"
+  "Which team will score the 8th goal?",
+  "Home 4th Goal in Interval"
  ]
 }
