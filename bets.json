@@ -1,5 +1,5 @@
 {
- "updated": 1796643249590,
+ "updated": 1796643429152,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -182,6 +182,7 @@
   "Which team will score the 4th corner? (2 Way)",
   "Which team will score the 5th corner? (2 Way)",
   "Which team will score the 6th corner? (2 Way)",
-  "Which team will score the 7th corner? (2 Way)"
+  "Which team will score the 7th corner? (2 Way)",
+  "Which team will score the 8th corner? (2 Way)"
  ]
 }
