@@ -1,5 +1,5 @@
 {
- "updated": 1796662208113,
+ "updated": 1796662388847,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -7,11 +7,11 @@
  "cap": 10,
  "maxDay": 100,
  "stopDay": 1000000000,
- "bank": 109.36,
- "staked": 15,
- "wins": 2,
+ "bank": 111.05,
+ "staked": 17.5,
+ "wins": 3,
  "losses": 1,
- "pending": 2,
+ "pending": 1,
  "bets": [
   {
    "t": 1796649970930,
@@ -86,33 +86,33 @@
    "min": 68,
    "sc": "3-2",
    "ri": 0.653,
-   "res": null
+   "res": "W"
   }
  ],
  "strats": [
   {
    "name": "Κύρια",
    "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
-   "bank": 109.36,
-   "pl": 9.36,
+   "bank": 111.05,
+   "pl": 11.05,
    "n": 5,
-   "w": 2,
+   "w": 3,
    "l": 1,
-   "pend": 2,
-   "staked": 15,
-   "roi": 62.4
+   "pend": 1,
+   "staked": 17.5,
+   "roi": 63.1
   },
   {
    "name": "Σταθερό €1",
    "desc": "ίδια στοιχήματα, €1 το καθένα",
-   "bank": 100.6,
-   "pl": 0.6,
+   "bank": 101.27,
+   "pl": 1.27,
    "n": 5,
-   "w": 2,
+   "w": 3,
    "l": 1,
-   "pend": 2,
-   "staked": 3,
-   "roi": 20
+   "pend": 1,
+   "staked": 4,
+   "roi": 31.9
   },
   {
    "name": "Απόδοση Sporttip −7%",
@@ -129,14 +129,14 @@
   {
    "name": "Μόνο με Real Index",
    "desc": "μόνο όπου συμφωνεί και το Real Index",
-   "bank": 110.76,
-   "pl": 10.76,
+   "bank": 113.46,
+   "pl": 13.46,
    "n": 5,
-   "w": 2,
+   "w": 3,
    "l": 1,
-   "pend": 2,
-   "staked": 18.5,
-   "roi": 58.2
+   "pend": 1,
+   "staked": 22.5,
+   "roi": 59.8
   }
  ],
  "an": {
@@ -164,16 +164,24 @@
     "st": 1.5,
     "pl": -1.5,
     "roi": -100
+   },
+   {
+    "k": "Spain · Segunda División",
+    "n": 1,
+    "w": 1,
+    "st": 2.5,
+    "pl": 1.69,
+    "roi": 67.5
    }
   ],
   "min": [
    {
     "k": "65'-70'",
-    "n": 2,
-    "w": 2,
-    "st": 13.5,
-    "pl": 10.86,
-    "roi": 80.5
+    "n": 3,
+    "w": 3,
+    "st": 16,
+    "pl": 12.55,
+    "roi": 78.4
    },
    {
     "k": "76'-80'",
@@ -187,11 +195,11 @@
   "odd": [
    {
     "k": "1.40-1.99",
-    "n": 2,
-    "w": 2,
-    "st": 13.5,
-    "pl": 10.86,
-    "roi": 80.5
+    "n": 3,
+    "w": 3,
+    "st": 16,
+    "pl": 12.55,
+    "roi": 78.4
    },
    {
     "k": "2.00-2.99",
@@ -361,6 +369,8 @@
   "Total Cards",
   "Method of 3rd Goal",
   "6th Goal in Interval",
-  "Home 5th Goal in Interval"
+  "Home 5th Goal in Interval",
+  "Player to be Booked",
+  "Player to be Sent Off"
  ]
 }
