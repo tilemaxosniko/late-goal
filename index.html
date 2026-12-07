@@ -755,6 +755,9 @@ function valH1Sec(fx){if(fx.fixture.status.short!=='1H')return'';const v=valueH1
   if(!v)return sec('Value 1ου ημιχρόνου','<p class="note" style="margin:0">Δεν υπάρχει τώρα live απόδοση Over 1ου ημιχρόνου (γκολ+0.5).</p>');
   const ok=v.edge*100>=minEdge;return sec('Value 1ου ημιχρόνου',`<div class="cols2"><div>Over ${v.line} 1ου ημ. @<b>${v.odd.toFixed(2)}</b><div class="note">αγορά ${Math.round(100/v.odd)}%</div></div><div>Μοντέλο <b>${Math.round(v.p*100)}%</b><div class="note">δίκαιη απόδοση ${v.fair.toFixed(2)}</div></div></div>
 <p style="margin:8px 0 0;font-weight:700;color:${ok?'#1db954':v.edge>0?'#ffc94d':'var(--mut)'}">${ok?'💰 ':''}Πλεονέκτημα ${v.edge>=0?'+':''}${(v.edge*100).toFixed(1)}%</p><p class="note" style="margin:4px 0 0">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ μέχρι το ημίχρονο.</p>${betBox(fx,v,'h1')}`)}
+function realIdxH1(fx){if(fx.fixture.status.short!=='1H')return null;let P0;try{P0=LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){return null}
+  const r=realIdx(fx),F=(r?r.F:[]).filter(x=>!/^Διαιτητής/.test(x[0]));let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
+  return{P:1-Math.pow(1-Math.min(0.9999,P0),mult),P0,F,mult}}
 function h1Sec(fx,r){const st=fx.fixture.status,sh=st.short,M=st.elapsed||0;
   if(['PST','CANC','ABD','AWD','WO'].includes(sh))return'';
   const pre=['NS','TBD'].includes(sh),inH1=sh==='1H',ev=fx.events||[];
@@ -764,7 +767,9 @@ function h1Sec(fx,r){const st=fx.fixture.status,sh=st.short,M=st.elapsed||0;
       body=`<div class="ring" style="--p:${q.any.toFixed(3)};--c:${pcol(q.any)};width:92px;height:92px;margin:0 auto"><div><b style="font-size:26px">${pc(q.any)}</b><small>@${q.any>0.01?(1/q.any).toFixed(2):'–'}</small></div></div>`}
     else{body=!fx.events?'<div class="note">τελείωσε</div>':G.length?`<div style="font-size:30px">✅</div><div class="note">${G.map(e=>esc(e.time.elapsed+(e.time.extra?'+'+e.time.extra:'')+"'")).join(', ')}</div>`:`<div style="font-size:30px">❌</div><div class="note">χωρίς γκολ</div>`}
     return`<div style="text-align:center;flex:1"><div style="font-weight:600;margin-bottom:6px">${t}</div>${body}${lbl?`<div class="note">${lbl}</div>`:''}</div>`};
-  return`<div style="display:flex;gap:8px;align-items:flex-start">${one(15,30,"15'–30'")}${one(30,45,"30'–45'")}</div><p class="note" style="margin:8px 0 0">Πιθανότητα για τουλάχιστον ένα γκολ στο διάστημα. Το 30'–45' περιλαμβάνει τις καθυστερήσεις του 1ου ημιχρόνου.</p>`}
+  const ri=inH1?realIdxH1(fx):null,sg=f=>(f>=1?'+':'')+Math.round((f-1)*100)+'%';
+  const riH=ri?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:14px"><div style="flex:none;font:400 44px var(--num);color:${pcol(ri.P)}">${Math.round(ri.P*100)}%</div><div><b>Real Index ως το ημίχρονο</b><div class="note">Γκολ από τώρα μέχρι τη λήξη του 1ου ημιχρόνου · δίκαιη απόδοση ${ri.P>0.01?(1/ri.P).toFixed(2):'–'} · βάση ${Math.round(ri.P0*100)}%</div>${ri.F.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${ri.F.map(x=>`<span class="pill">${esc(x[0])} ${sg(x[1])}</span>`).join('')}</div>`:'<div class="note">Κανένας παράγοντας δεν αλλάζει τη βάση τώρα.</div>'}</div></div>`:'';
+  return`<div style="display:flex;gap:8px;align-items:flex-start">${one(15,30,"15'–30'")}${one(30,45,"30'–45'")}</div>${riH}<p class="note" style="margin:8px 0 0">Πιθανότητα για τουλάχιστον ένα γκολ στο διάστημα. Το 30'–45' περιλαμβάνει τις καθυστερήσεις του 1ου ημιχρόνου.</p>`}
 function renderDetail(){SECC=true;try{renderDetail0()}finally{SECC=false}
   document.querySelectorAll('details.cs').forEach(d=>d.addEventListener('toggle',()=>{SECS[d.dataset.sec]=d.open;LS.set('secs',SECS)}))}
 function renderDetail0(){
