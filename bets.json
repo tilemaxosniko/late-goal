@@ -1,5 +1,5 @@
 {
- "updated": 1796647439016,
+ "updated": 1796647619282,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -203,6 +203,7 @@
   "Which team will score the 16th corner? (2 Way)",
   "2nd Goal in Interval",
   "Home 2nd Goal in Interval",
-  "Which team will score the 5th goal?"
+  "Which team will score the 5th goal?",
+  "Which team will score the 6th goal?"
  ]
 }
