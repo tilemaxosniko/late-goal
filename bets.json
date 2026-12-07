@@ -1,5 +1,5 @@
 {
- "updated": 1796674010957,
+ "updated": 1796674189669,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -380,7 +380,7 @@
   "bank": 85,
   "wins": 0,
   "losses": 2,
-  "pending": 1,
+  "pending": 2,
   "staked": 15,
   "bets": [
    {
@@ -430,6 +430,22 @@
     "dog": null,
     "res": null,
     "fs": null
+   },
+   {
+    "t": 1796674189407,
+    "h": "Fiorentina",
+    "a": "Cagliari",
+    "lg": "Italy · Serie A",
+    "line": 1.5,
+    "odd": 1.6,
+    "stake": 2,
+    "p": 0.657,
+    "edge": 0.052,
+    "min": 22,
+    "sc": "0-1",
+    "dog": "Cagliari (απόδοση 1.7 / 4.85)",
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -438,10 +454,10 @@
     "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
     "bank": 85,
     "pl": -15,
-    "n": 3,
+    "n": 4,
     "w": 0,
     "l": 2,
-    "pend": 1,
+    "pend": 2,
     "staked": 15,
     "roi": -100
    },
@@ -450,10 +466,10 @@
     "desc": "ίδια στοιχήματα, €1 το καθένα",
     "bank": 98,
     "pl": -2,
-    "n": 3,
+    "n": 4,
     "w": 0,
     "l": 2,
-    "pend": 1,
+    "pend": 2,
     "staked": 2,
     "roi": -100
    },
