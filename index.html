@@ -990,7 +990,7 @@ function botExtra(){if(!BOT.strats)return'';const sg=x=>(x>0.004?'+':x<-0.004?'�
   const G=(t,a)=>a&&a.length?`<p class="note" style="margin:12px 0 4px;font-weight:700">${t}</p><table><tr><th></th><th class="n">Στοιχ.</th><th class="n">Κέρδη</th><th class="n">Αποτ.</th><th class="n">ROI</th></tr>${a.map(g=>`<tr><td>${esc(g.k)}</td><td class="n">${g.n}</td><td class="n">${g.w}</td><td class="n" style="color:${cl(g.pl)}">${sg(g.pl)}</td><td class="n" style="color:${cl(g.pl)}">${g.roi}%</td></tr>`).join('')}</table>`:'';
   if(BOT.an)o+=`<details style="margin-top:8px"><summary>Ανάλυση ανά λίγκα, λεπτό και απόδοση</summary>${G('Ανά λεπτό',BOT.an.min)}${G('Ανά απόδοση',BOT.an.odd)}${G('Ανά λίγκα',BOT.an.lg)}</details>`;
   return o}
-function botSec2(){if(!BOT||!BOT.z2||!BOT.z2.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z2,{updated:keep.updated,startBank:100,cap:keep.cap,z:1,ttl:"🤖 Εικονικό τεστ 17'-30'",zt:"μόνο 17'–30', γκολ ως το ημίχρονο"});return botSec()}finally{BOT=keep}}
+function botSec2(){if(!BOT||!BOT.z2||!BOT.z2.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z2,{updated:keep.updated,startBank:100,cap:keep.cap,z:1,ttl:"🤖 Εικονικό τεστ 17'-30'",zt:"μόνο 17'–30' με 0-0, Over 0.5 1ου ημιχρόνου"});return botSec()}finally{BOT=keep}}
 function botSec(){botLoad();const head=`<div class="sec"><h3>${BOT&&BOT.ttl||'🤖 Εικονικό τεστ 65\'-80\''}</h3>`;
   if(!BOT||!BOT.updated)return head+`<p class="note">Το ρομπότ δεν έχει τρέξει ακόμα. Ξεκινά μόλις μπει το API key στο GitHub (Settings → Secrets → Actions → API_FOOTBALL_KEY).</p></div>`;
   const pl=BOT.bank-BOT.startBank,col=pl>0.004?'#1db954':pl<-0.004?'var(--acc)':'var(--ink)',d=t=>new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'});
