@@ -37,7 +37,7 @@
     }
     const rh = o.rh || 0, ra = o.ra || 0;
     const redH = Math.pow(0.7, rh) * Math.pow(1.3, ra), redA = Math.pow(0.7, ra) * Math.pow(1.3, rh);
-    const inWin = o.all ? (() => true) : o.h1 ? (x => x.h === 1) : x => thr >= 90 ? (x.h === 2 && x.s > 45) : (x.h === 2 && x.m > thr);
+    const inWin = o.all ? (() => true) : o.h1 ? (x => x.h === 1 && x.m > (o.h1from || 0) && x.m <= (o.h1to || 45)) : x => thr >= 90 ? (x.h === 2 && x.s > 45) : (x.h === 2 && x.m > thr);
     let P = new Map([[(o.d0 || 0) + '|0|0', 1]]), xgWin = 0;
     for (let i = start; i < W.length; i++) {
       const b = base[i], win = inWin(W[i]), Q = new Map();

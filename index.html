@@ -500,7 +500,7 @@ async function loadDetail(full){
 }
 function closeDetail(){tab=D.from||'live';D.id=null;if(location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);render()}
 window.addEventListener('popstate',()=>{if(tab==='det')closeDetail()});
-let SECC=false;const SEC_OPEN=['Real Index','Πιθανότητα late goal','Value (live αποδόσεις)'];let SECS=LS.get('secs',{});
+let SECC=false;const SEC_OPEN=['Real Index','Πιθανότητα late goal',"Γκολ 1ου ημιχρόνου",'Value (live αποδόσεις)'];let SECS=LS.get('secs',{});
 const sec=(t,h)=>{if(!h)return'';if(!SECC)return`<div class="sec"><h3>${t}</h3>${h}</div>`;const op=SECS[t]!=null?SECS[t]:SEC_OPEN.includes(t);
   return`<details class="sec cs" data-sec="${esc(t)}"${op?' open':''}><summary><h3>${t}</h3><span class="chev"></span></summary><div class="csb">${h}</div></details>`};
 const sv=v=>v==null?'0':String(v);
@@ -744,6 +744,16 @@ function valSec(fx,live){if(!live)return'';if(D.lodds&&D.lodds.odds){S.lodds[fx.
 <p style="margin:8px 0 0;font-weight:700;color:${ok?'#1db954':v.edge>0?'#ffc94d':'var(--mut)'}">${ok?'💰 ':''}Πλεονέκτημα ${v.edge>=0?'+':''}${(v.edge*100).toFixed(1)}%</p><p class="note" style="margin:4px 0 0">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ μέχρι το τέλος. Όριο ειδοποίησης: +${minEdge}%.</p>${betBox(fx,v)}`)}
 function motSec(o){if(!o.MH&&!o.MA)return'';const f=(M,n)=>M?`<div><b>${esc(n)}</b><div class="note">${M.tags.join(', ')} · ρυθμός γκολ στο late ×${M.w.toFixed(2)}${M.hi?' (όταν δεν κερδίζει)':''}</div></div>`:`<div><b>${esc(n)}</b><div class="note">ουδέτερο</div></div>`;
   return sec('Κίνητρο αγώνα',`<div class="cols2">${f(o.MH,D.fx.teams.home.name)}${f(o.MA,D.fx.teams.away.name)}</div><p class="note" style="margin:6px 0 0">Από τη live βαθμολογία και τις ζώνες του API (Ευρώπη, υποβιβασμός). Μετράει περισσότερο όσο προχωράει η σεζόν.</p>`)}
+function h1Sec(fx,r){const st=fx.fixture.status,sh=st.short,M=st.elapsed||0;
+  if(['PST','CANC','ABD','AWD','WO'].includes(sh))return'';
+  const pre=['NS','TBD'].includes(sh),inH1=sh==='1H',ev=fx.events||[];
+  const one=(a,b,t)=>{let body,lbl;const G=pre?[]:ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&(e.time?.elapsed||0)>a&&(e.time?.elapsed||0)<=b);
+    if(!G.length&&(pre||(inH1&&M<b))){let q;try{q=LateModel.compute(Object.assign({},r.o,{h1:true,h1from:a,h1to:b,all:false,wh:1,wa:1}))}catch(_){return''}
+      lbl=inH1&&M>a?'από τώρα':'';
+      body=`<div class="ring" style="--p:${q.any.toFixed(3)};--c:${pcol(q.any)};width:78px;height:78px;margin:0 auto"><div><b style="font-size:22px">${pc(q.any)}</b><small>@${q.any>0.01?(1/q.any).toFixed(2):'–'}</small></div></div>`}
+    else{body=!fx.events?'<div class="note">τελείωσε</div>':G.length?`<div style="font-size:30px">✅</div><div class="note">${G.map(e=>esc(e.time.elapsed+(e.time.extra?'+'+e.time.extra:'')+"'")).join(', ')}</div>`:`<div style="font-size:30px">❌</div><div class="note">χωρίς γκολ</div>`}
+    return`<div style="text-align:center;flex:1"><div style="font-weight:600;margin-bottom:6px">${t}</div>${body}${lbl?`<div class="note">${lbl}</div>`:''}</div>`};
+  return`<div style="display:flex;gap:8px;align-items:flex-start">${one(15,30,"15'–30'")}${one(30,45,"30'–45'")}${one(15,45,"15'–45'")}</div><p class="note" style="margin:8px 0 0">Πιθανότητα για τουλάχιστον ένα γκολ στο διάστημα. Το 30'–45' περιλαμβάνει τις καθυστερήσεις του 1ου ημιχρόνου.</p>`}
 function renderDetail(){SECC=true;try{renderDetail0()}finally{SECC=false}
   document.querySelectorAll('details.cs').forEach(d=>d.addEventListener('toggle',()=>{SECS[d.dataset.sec]=d.open;LS.set('secs',SECS)}))}
 function renderDetail0(){
@@ -760,6 +770,7 @@ ${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
 ${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}
 ${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
+${sec("Γκολ 1ου ημιχρόνου",h1Sec(fx,r))}
 ${valSec(fx,live)}${motSec(r.o)}
 ${sec('Κλειστό ματς;',closedSec(fx))}
 ${sec('Καθυστερήσεις 2ου ημιχρόνου',stopSec(r.o,live))}
