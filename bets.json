@@ -1,5 +1,5 @@
 {
- "updated": 1796639441708,
+ "updated": 1796639621589,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -156,6 +156,24 @@
   "Double Chance",
   "Which team will score the 4th goal?",
   "Which team will score the 9th corner? (2 Way)",
-  "Which team will score the 3rd goal?"
+  "Which team will score the 3rd goal?",
+  "1x2 (1st Half)",
+  "Over/Under (1st Half)",
+  "Half Time/Full Time",
+  "Total Corners (3way) (2nd Half)",
+  "Race to the 5th corner?",
+  "Rest of 1st Half Asian Handicap",
+  "Away Team to Score in Both Halves",
+  "Over/Under Line (1st Half)",
+  "Both Teams To Score (1st Half)",
+  "Handicap 2-Way (1st Half)",
+  "Which team will score the 1st goal?",
+  "Race to the 3rd corner?",
+  "Correct Score (1st Half)",
+  "Corners Asian Handicap (1st Half)",
+  "European Handicap (1st Half)",
+  "Which team will score the 2nd corner? (2 Way)",
+  "Home Team  to Score in Both Halves",
+  "Total Corners (3 way) (1st Half)"
  ]
 }
