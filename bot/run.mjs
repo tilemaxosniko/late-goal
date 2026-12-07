@@ -26,7 +26,7 @@ const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i);let src=ht
 const tail='render();schedule();cycle(true);';if(!src.includes(tail))throw new Error('app trailer not found');
 src=src.replace(tail,`globalThis.__bot=async(open)=>{
   await loadLeagues(false);await refreshLive();const placed=[];
-  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const s=suggest(fx,v);if(!s.ok)continue;const st=fx.fixture.status;
+  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>80)continue;const s=suggest(fx,v);if(!s.ok)continue;
     const b={id:Date.now()+placed.length,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null};
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
