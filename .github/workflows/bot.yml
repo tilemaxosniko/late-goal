@@ -1,5 +1,5 @@
 name: Virtual betting robot
-# GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks every 3 minutes.
+# GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks every 5 minutes.
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run robot every 3 minutes for ~30 minutes
+      - name: Run robot every 5 minutes for ~30 minutes
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           TZ: Europe/Zurich
@@ -35,7 +35,7 @@ jobs:
             t0=$(date +%s)
             node bot/run.mjs || echo "run failed"
             ( cd bot-data && git add -A && { git commit -q -m "bot run $(date -u +%FT%TZ)" && git push -q origin HEAD:bot-data || true; } )
-            next=$(( t0 + 180 ))
+            next=$(( t0 + 300 ))
             [ $next -ge $end ] && break
             sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
           done
