@@ -24,27 +24,53 @@ vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i);let src=html.slice(i+8,j);
 const tail='render();schedule();cycle(true);';if(!src.includes(tail))throw new Error('app trailer not found');
-src=src.replace(tail,`globalThis.__bot=async(open)=>{
+src=src.replace(tail,`globalThis.__bot=async(open)=>{const open2=globalThis.open2;
   await loadLeagues(false);await refreshLive();const placed=[];
   if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>80)continue;const s=suggest(fx,v);if(!s.ok)continue;
     const b={id:Date.now()+placed.length,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null,ri:(()=>{try{const q=realIdx(fx);return q&&q.P!=null?+q.P:null}catch(_){return null}})()};
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
-  return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used}};`);
+  const z2=await zone2(open2);
+  return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2}};
+async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),placed=[];
+  const pl1=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bank1=()=>100+B1.reduce((a,b)=>a+pl1(b),0);
+  for(const id in S.lodds)for(const bt of S.lodds[id]||[]){const n=bt.name||'';if(Object.keys(mk).length<150||mk[n])mk[n]=(mk[n]||0)+1}
+  const need=[];
+  for(const b of B1){if(b.res)continue;const fx=S.live.find(f=>f.fixture.id===b.fid);if(!fx){need.push(b.fid);continue}
+    const sh=fx.fixture.status.short,g=(fx.goals.home||0)+(fx.goals.away||0),ht=fx.score&&fx.score.halftime;
+    if(sh==='1H'){if(g>b.line){b.res='W';b.fs=fx.goals.home+'-'+fx.goals.away+' στο '+(fx.fixture.status.elapsed||0)+"'"}continue}
+    if(ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}
+  if(need.length)try{const R=await api('/fixtures?ids='+[...new Set(need)].slice(0,20).join('-'));for(const f of R||[]){const ht=f.score&&f.score.halftime,sh=f.fixture.status.short;
+    for(const b of B1)if(!b.res&&b.fid===f.fixture.id){if(['PST','CANC','ABD','AWD','WO'].includes(sh)){b.res='V';continue}if(sh!=='1H'&&sh!=='NS'&&ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}}}catch(_){}
+  if(open2)for(const fx of S.live){const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<17||el>30)continue;if(B1.some(b=>b.fid===fx.fixture.id))continue;
+    const od=S.lodds[fx.fixture.id];if(!od)continue;const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);let best=null;
+    for(const bt of od){const n=bt.name||'';if(!/(1st|first) *half/i.test(n)||!/(over|under|total|goals)/i.test(n)||/team|home|away|corner|card|exact|odd|even|both|asian|handicap|result/i.test(n))continue;
+      for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=v.handicap!=null&&v.handicap!==''?parseFloat(v.handicap):parseFloat(String(v.value).replace(/[^0-9.]/g,''));if(!(hc>=0)||hc.toFixed(1)!==line)continue;
+        const odd=parseFloat(v.odd);if(odd>1.01&&(!best||odd>best.odd))best={odd,mk:n}}}
+    if(!best)continue;let p;try{const r=predict(fx,true);p=LateModel.compute(Object.assign({},r.o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){continue}
+    const edge=p*best.odd-1;if(edge<0.05||best.odd<1.4||best.odd>4)continue;
+    if(B1.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank1();if(Bk<=0)continue;
+    let s=Math.min(Bk*0.25*Math.max(0,edge/(best.odd-1)),Bk*0.10);s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
+    const b={id:Date.now()+placed.length+500,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,res:null};
+    B1.push(b);placed.push(b)}
+  LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
 vm.runInContext(src,ctx);
-const open=Date.now()-meta.start<DAYS*864e5;
-const before=new Map((store.bets?JSON.parse(store.bets):[]).map(b=>[b.id,b.res||null]));
-const r=await ctx.__bot(open);
+const open=Date.now()-meta.start<DAYS*864e5;if(!meta.start2)meta.start2=Date.now();const open2=Date.now()-meta.start2<DAYS*864e5;
+const before=new Map((store.bets?JSON.parse(store.bets):[]).concat(store.bets1?JSON.parse(store.bets1):[]).map(b=>[b.id,b.res||null]));
+ctx.open2=open2;const r=await ctx.__bot(open);const z=r.z2;
 // ntfy push notifications (topic only from the NTFY_TOPIC secret; never written to disk)
 const TOPIC=process.env.NTFY_TOPIC||'';const eu=x=>'€'+Math.abs(x).toFixed(2);
 async function push(title,message,tags){if(!TOPIC)return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
 for(const b of r.placed)await push(`🤖 Νέο στοίχημα: Over ${b.line} @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο ${eu(r.bank)}`,['soccer']);
 for(const b of r.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
   await push(`${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · τελικό '+b.fs:''}\nOver ${b.line} @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${eu(r.bank)}`,[won?'white_check_mark':'x'])}
+for(const b of z.placed)await push(`🤖 [17'-30'] Νέο στοίχημα: Over ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο 17'-30': ${eu(z.bank)}`,['soccer']);
+for(const b of z.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
+  await push(`[17'-30'] ${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · '+b.fs:''}\nOver ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο 17'-30': ${eu(z.bank)}`,[won?'white_check_mark':'x'])}
 // ---- shadow strategies, analysis, nightly summary, final report
 const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);
-function sim(name,desc,pick){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b of r.bets.slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
+function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min(KF*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),CAP)),B);if(!(stake>0))continue;n++;
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;if(b.res==='W'){w++;B+=stake*(q.odd-1)}else{l++;B-=stake}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0}}
@@ -52,14 +78,17 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null),
   sim('Μόνο με Real Index','μόνο όπου συμφωνεί και το Real Index',b=>b.ri!=null&&b.ri*b.odd-1>=EDGE?{p:b.ri,odd:b.odd}:null)];
-function groups(key){const m={};for(const b of r.bets){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
+function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
+const strats2=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd}),z.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z.bets),
+  sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z.bets)];
+const an2={lg:groups(b=>b.lg,z.bets),min:groups(b=>b.min<=21?"17'-21'":b.min<=26?"22'-26'":"27'-30'",z.bets),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00',z.bets)};
 const zh=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),hr=+new Date().toLocaleString('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',hour12:false});
 const today=zh(Date.now());
 if(hr>=23&&meta.lastSum!==today){meta.lastSum=today;const T=r.bets.filter(b=>zh(b.t)===today),W=T.filter(b=>b.res==='W'),L=T.filter(b=>b.res==='L'),P=T.filter(b=>!b.res);
   const pl=W.reduce((a,b)=>a+b.stake*(b.odd-1),0)-L.reduce((a,b)=>a+b.stake,0);
-  await push(`🌙 Σύνοψη ημέρας ${pl>=0?'+':'−'}${eu(pl)}`,`Σήμερα: ${T.length} στοιχήματα, ${W.length} κέρδη, ${L.length} χασίματα${P.length?', '+P.length+' ανοιχτά':''}\nΤαμείο ${eu(r.bank)} (${r.bank>=100?'+':'−'}${eu(r.bank-100)} από την αρχή)\nSporttip −7%: ${eu(strats[2].bank)} · €1: ${eu(strats[1].bank)} · Real Index: ${eu(strats[3].bank)}`,['crescent_moon'])}
+  await push(`🌙 Σύνοψη ημέρας ${pl>=0?'+':'−'}${eu(pl)}`,`Σήμερα: ${T.length} στοιχήματα, ${W.length} κέρδη, ${L.length} χασίματα${P.length?', '+P.length+' ανοιχτά':''}\nΤαμείο ${eu(r.bank)} (${r.bank>=100?'+':'−'}${eu(r.bank-100)} από την αρχή)\nSporttip −7%: ${eu(strats[2].bank)} · €1: ${eu(strats[1].bank)} · Real Index: ${eu(strats[3].bank)}`+(()=>{const T2=z.bets.filter(b=>zh(b.t)===today),W2=T2.filter(b=>b.res==='W').length,L2=T2.filter(b=>b.res==='L').length;return `\n17'-30' (ημίχρονο): ${T2.length} στοιχ., ${W2} κέρδη, ${L2} χασίματα · ταμείο ${eu(z.bank)}`})(),['crescent_moon'])}
 const endT=meta.start+DAYS*864e5;let report=meta.report||null;
 if(!report&&Date.now()>=endT&&(!r.bets.some(b=>!b.res)||Date.now()>endT+3*36e5)){
   const best=strats.slice().sort((a,b)=>b.pl-a.pl)[0],spt=strats[2],nDone=strats[0].w+strats[0].l;
@@ -67,10 +96,18 @@ if(!report&&Date.now()>=endT&&(!r.bets.some(b=>!b.res)||Date.now()>endT+3*36e5))
   const rec=nDone<30?`Λίγα στοιχήματα (${nDone}) για ασφαλές συμπέρασμα: συνέχισε το εικονικό τεστ πριν παίξεις πραγματικά.`:spt.roi>3?`Με αποδόσεις τύπου Sporttip βγήκε κέρδος (ROI ${spt.roi}%). Αξίζει δοκιμή με πολύ μικρά ποσά.`:spt.roi>0?`Οριακό κέρδος με αποδόσεις Sporttip (ROI ${spt.roi}%): μην παίξεις ακόμα πραγματικά, συνέχισε τη μέτρηση.`:`Με αποδόσεις Sporttip βγήκε ζημιά (ROI ${spt.roi}%): μην παίξεις πραγματικά με αυτούς τους κανόνες.`;
   report={t:Date.now(),best:best.name,rec,good,bad};meta.report=report;
   await push('📊 Αναφορά εβδομάδας',`Καλύτερη στρατηγική: ${best.name} (${best.pl>=0?'+':'−'}${eu(best.pl)})\nΚύρια: ${eu(strats[0].bank)} · Sporttip −7%: ${eu(spt.bank)}\n${rec}\nΛεπτομέρειες στο Ταμείο → Εικονικό τεστ.`,['bar_chart'])}
+let report2=meta.report2||null;const end2=meta.start2+DAYS*864e5;
+if(!report2&&Date.now()>=end2&&(!z.bets.some(b=>!b.res)||Date.now()>end2+3*36e5)){const spt=strats2[2],n=strats2[0].w+strats2[0].l,best=strats2.slice().sort((a,b)=>b.pl-a.pl)[0];
+  const rec=n<30?`Λίγα στοιχήματα (${n}) για ασφαλές συμπέρασμα.`:spt.roi>3?`Κέρδος με αποδόσεις τύπου Sporttip (ROI ${spt.roi}%). Αξίζει δοκιμή με πολύ μικρά ποσά.`:spt.roi>0?`Οριακό κέρδος (ROI ${spt.roi}%): συνέχισε τη μέτρηση.`:`Ζημιά με αποδόσεις Sporttip (ROI ${spt.roi}%): μην παίξεις πραγματικά.`;
+  report2={t:Date.now(),best:best.name,rec,good:an2.lg.filter(g=>g.n>=3&&g.roi>0).map(g=>g.k),bad:an2.lg.filter(g=>g.n>=3&&g.roi<0).map(g=>g.k)};meta.report2=report2;
+  await push("📊 Αναφορά εβδομάδας 17'-30'",`Κύρια: ${eu(strats2[0].bank)} · Sporttip −7%: ${eu(spt.bank)}\n${rec}`,['bar_chart'])}
 delete store.key;store.__meta=JSON.stringify(meta);
 for(const k of ['teams2','snap','gi','ril'])if(store[k]&&store[k].length>2e6)delete store[k];
 fs.writeFileSync(stF,JSON.stringify(store));
 const B=r.bets,done=B.filter(b=>b.res),w=B.filter(b=>b.res==='W').length,l=B.filter(b=>b.res==='L').length;
 fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),start:meta.start,end:meta.start+DAYS*864e5,open,startBank:r.bk.start,cap:r.bk.cap,maxDay:r.bk.maxDay,stopDay:r.bk.stopDay,bank:+r.bank.toFixed(2),
-  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),res:b.res||null})),strats,an,report},null,1));
-console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
+  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),res:b.res||null})),strats,an,report,
+  z2:{start:meta.start2,end:end2,open:open2,bank:+z.bank.toFixed(2),wins:z.bets.filter(b=>b.res==='W').length,losses:z.bets.filter(b=>b.res==='L').length,pending:z.bets.filter(b=>!b.res).length,staked:+z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
+    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
+  markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
+console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);

@@ -37,7 +37,7 @@
     }
     const rh = o.rh || 0, ra = o.ra || 0;
     const redH = Math.pow(0.7, rh) * Math.pow(1.3, ra), redA = Math.pow(0.7, ra) * Math.pow(1.3, rh);
-    const inWin = o.all ? (() => true) : x => thr >= 90 ? (x.h === 2 && x.s > 45) : (x.h === 2 && x.m > thr);
+    const inWin = o.all ? (() => true) : o.h1 ? (x => x.h === 1) : x => thr >= 90 ? (x.h === 2 && x.s > 45) : (x.h === 2 && x.m > thr);
     let P = new Map([[(o.d0 || 0) + '|0|0', 1]]), xgWin = 0;
     for (let i = start; i < W.length; i++) {
       const b = base[i], win = inWin(W[i]), Q = new Map();
@@ -45,7 +45,7 @@
       for (const [k, p] of P) {
         const [d, hf, af] = k.split('|').map(Number);
         const sm = scoreMult(Math.max(-2, Math.min(2, d)));
-        const cm = win && o.cal && !o.all ? (o.cal[Math.min(2, Math.abs(d))] || 1) : 1;
+        const cm = win && o.cal && !o.all && !o.h1 ? (o.cal[Math.min(2, Math.abs(d))] || 1) : 1;
         const wh = win ? (o.wh || 1) : 1, wa = win ? (o.wa || 1) : 1;
         const h = b.h * rH * redH * sm[0] * cm * wh * (o.mh || 1), a = b.a * rA * redA * sm[1] * cm * wa * (o.ma || 1);
         if (win) xgWin += p * (h + a);
