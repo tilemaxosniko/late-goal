@@ -985,7 +985,7 @@ function spark(){const S2=BETS.filter(b=>b.res).sort((a,b)=>(a.st||a.t)-(b.st||b
 const BOT_URL='https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/bets.json';let BOT=LS.get('botc',null),botT=0;
 async function botLoad(){if(Date.now()-botT<60000)return;botT=Date.now();try{const r=await fetch(BOT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;BOT=await r.json();LS.set('botc',BOT);if(tab==='bk')render()}catch(_){}}
 function botSec(){botLoad();const head=`<div class="sec"><h3>🤖 Εικονικό τεστ (ρομπότ)</h3>`;
-  if(!BOT)return head+`<p class="note">Το ρομπότ δεν έχει τρέξει ακόμα. Ξεκινά μόλις μπει το API key στο GitHub (Settings → Secrets → Actions → API_FOOTBALL_KEY).</p></div>`;
+  if(!BOT||!BOT.updated)return head+`<p class="note">Το ρομπότ δεν έχει τρέξει ακόμα. Ξεκινά μόλις μπει το API key στο GitHub (Settings → Secrets → Actions → API_FOOTBALL_KEY).</p></div>`;
   const pl=BOT.bank-BOT.startBank,col=pl>0.004?'#1db954':pl<-0.004?'var(--acc)':'var(--ink)',d=t=>new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'});
   const roi=BOT.staked>0?pl/BOT.staked*100:0,ago=Math.round((Date.now()-BOT.updated)/60000);
   const rows=BOT.bets.slice().reverse().map(b=>`<tr><td>${new Date(b.t).toLocaleString('el-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}<br><span class="note">${esc(b.lg)}</span></td><td>${esc(b.h)} – ${esc(b.a)}<br><span class="note">${b.min}' · ${esc(b.sc)} · Over ${b.line}</span></td><td class="n">@${(+b.odd).toFixed(2)}<br>${eur(b.stake)}</td><td class="n" style="color:${b.res==='W'?'#1db954':b.res==='L'?'var(--acc)':'var(--mut)'}">${b.res==='W'?'+'+eur(b.stake*(b.odd-1)):b.res==='L'?'−'+eur(b.stake):b.res==='V'?'άκυρο':'ανοιχτό'}</td></tr>`).join('');
