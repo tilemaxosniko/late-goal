@@ -1,5 +1,5 @@
 {
- "updated": 1796645062440,
+ "updated": 1796645242608,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -183,6 +183,20 @@
   "Which team will score the 5th corner? (2 Way)",
   "Which team will score the 6th corner? (2 Way)",
   "Which team will score the 7th corner? (2 Way)",
-  "Which team will score the 8th corner? (2 Way)"
+  "Which team will score the 8th corner? (2 Way)",
+  "1x2 - 50 minutes",
+  "1st Goal in Interval",
+  "1x2 - 10 minutes",
+  "1x2 - 60 minutes",
+  "1x2 - 80 minutes",
+  "Next 10 Minutes Total",
+  "1x2 - 70 minutes",
+  "Away 1st Goal in Interval",
+  "1x2 - 20 minutes",
+  "Home 1st Goal in Interval",
+  "1x2 - 30 minutes",
+  "1x2 - 40 minutes",
+  "To Qualify",
+  "Method of Victory"
  ]
 }
