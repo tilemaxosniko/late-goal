@@ -1,0 +1,35 @@
+name: Virtual betting robot
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get bot data
+        run: |
+          git fetch origin bot-data && git worktree add bot-data origin/bot-data || mkdir -p bot-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run robot
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          TZ: Europe/Zurich
+        run: node bot/run.mjs
+      - name: Save results
+        run: |
+          cd bot-data
+          git config user.name "late-goal-bot"
+          git config user.email "late-goal-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "bot run $(date -u +%FT%TZ)" || exit 0
+          git push origin HEAD:bot-data
