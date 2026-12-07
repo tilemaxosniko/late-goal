@@ -32,6 +32,14 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{const open2=globalThis.open
   bkSave();try{await settleBets()}catch(_){}bkSave();
   const z2=await zone2(open2);
   return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2}};
+async function underdog(fx){const id=fx.fixture.id,MW=LS.get('mw')||{};let c=MW[id];
+  if(!c){c={t:Date.now()};try{const r=await api('/odds?fixture='+id);let h=[],a=[];for(const bm of (r[0]?.bookmakers||[])){const b=(bm.bets||[]).find(x=>/^Match Winner$/i.test(x.name));if(!b)continue;const H=b.values.find(v=>v.value==='Home'),A=b.values.find(v=>v.value==='Away');if(H&&A){h.push(+H.odd);a.push(+A.odd)}}
+    if(h.length){c.h=h.reduce((x,y)=>x+y,0)/h.length;c.a=a.reduce((x,y)=>x+y,0)/a.length}}catch(_){}
+    const ks=Object.keys(MW);if(ks.length>300)for(const k of ks.slice(0,ks.length-300))delete MW[k];MW[id]=c;LS.set('mw',MW)}
+  if(c.h&&c.a&&Math.abs(c.h-c.a)>=0.05)return{s:c.h>c.a?'h':'a',by:'odds',h:+c.h.toFixed(2),a:+c.a.toFixed(2)};
+  try{const st=await standings(fx.league.id,fx.league.season);const H=st.rows.find(r=>r.id===fx.teams.home.id),A=st.rows.find(r=>r.id===fx.teams.away.id);
+    if(H&&A&&H.pl>0&&A.pl>0){const sg=H.g===A.g;const hw=sg?H.r:-(H.p/H.pl),aw=sg?A.r:-(A.p/A.pl);if(hw!==aw)return{s:hw>aw?'h':'a',by:'table',h:H.r,a:A.r}}}catch(_){}
+  return null}
 async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),placed=[];
   const pl1=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bank1=()=>100+B1.reduce((a,b)=>a+pl1(b),0);
   for(const id in S.lodds)for(const bt of S.lodds[id]||[]){const n=bt.name||'';if(Object.keys(mk).length<150||mk[n])mk[n]=(mk[n]||0)+1}
@@ -42,7 +50,8 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     if(ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}
   if(need.length)try{const R=await api('/fixtures?ids='+[...new Set(need)].slice(0,20).join('-'));for(const f of R||[]){const ht=f.score&&f.score.halftime,sh=f.fixture.status.short;
     for(const b of B1)if(!b.res&&b.fid===f.fixture.id){if(['PST','CANC','ABD','AWD','WO'].includes(sh)){b.res='V';continue}if(sh!=='1H'&&sh!=='NS'&&ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}}}catch(_){}
-  if(open2)for(const fx of S.live){const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<17||el>30)continue;if(((fx.goals&&fx.goals.home)||0)+((fx.goals&&fx.goals.away)||0)!==0)continue;if(B1.some(b=>b.fid===fx.fixture.id))continue;
+  if(open2)for(const fx of S.live){const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<17||el>30)continue;const gh0=(fx.goals&&fx.goals.home)||0,ga0=(fx.goals&&fx.goals.away)||0;if(B1.some(b=>b.fid===fx.fixture.id))continue;let dog=null;
+    if(gh0+ga0===1){const ud=await underdog(fx);if(!ud||ud.s!==(gh0===1?'h':'a'))continue;dog=ud}else if(gh0+ga0!==0)continue;
     const od=S.lodds[fx.fixture.id];if(!od)continue;const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);let best=null;
     for(const bt of od){const n=bt.name||'';if(!/(1st|first) *half/i.test(n)||!/(over|under|total|goals)/i.test(n)||/team|home|away|corner|card|exact|odd|even|both|asian|handicap|result/i.test(n))continue;
       for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=v.handicap!=null&&v.handicap!==''?parseFloat(v.handicap):parseFloat(String(v.value).replace(/[^0-9.]/g,''));if(!(hc>=0)||hc.toFixed(1)!==line)continue;
@@ -51,7 +60,7 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     const edge=p*best.odd-1;if(edge<0.05||best.odd<1.4||best.odd>4)continue;
     if(B1.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank1();if(Bk<=0)continue;
     let s=Math.min(Bk*0.25*Math.max(0,edge/(best.odd-1)),Bk*0.10);s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
-    const b={id:Date.now()+placed.length+500,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,res:null};
+    const b={id:Date.now()+placed.length+500,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null};
     B1.push(b);placed.push(b)}
   LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
 vm.runInContext(src,ctx);
@@ -64,7 +73,7 @@ async function push(title,message,tags){if(!TOPIC)return;try{await fetch('https:
 for(const b of r.placed)await push(`🤖 Νέο στοίχημα: Over ${b.line} @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο ${eu(r.bank)}`,['soccer']);
 for(const b of r.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
   await push(`${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · τελικό '+b.fs:''}\nOver ${b.line} @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${eu(r.bank)}`,[won?'white_check_mark':'x'])}
-for(const b of z.placed)await push(`🤖 [17'-30'] Νέο στοίχημα: Over ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο 17'-30': ${eu(z.bank)}`,['soccer']);
+for(const b of z.placed)await push(`🤖 [17'-30'] Νέο στοίχημα: Over ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}${b.dog?'\nΠροηγείται το αουτσάιντερ: '+b.dog:''}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο 17'-30': ${eu(z.bank)}`,['soccer']);
 for(const b of z.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
   await push(`[17'-30'] ${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · '+b.fs:''}\nOver ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο 17'-30': ${eu(z.bank)}`,[won?'white_check_mark':'x'])}
 // ---- shadow strategies, analysis, nightly summary, final report
@@ -108,6 +117,6 @@ const B=r.bets,done=B.filter(b=>b.res),w=B.filter(b=>b.res==='W').length,l=B.fil
 fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),start:meta.start,end:meta.start+DAYS*864e5,open,startBank:r.bk.start,cap:r.bk.cap,maxDay:r.bk.maxDay,stopDay:r.bk.stopDay,bank:+r.bank.toFixed(2),
   staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),res:b.res||null})),strats,an,report,
   z2:{start:meta.start2,end:end2,open:open2,bank:+z.bank.toFixed(2),wins:z.bets.filter(b=>b.res==='W').length,losses:z.bets.filter(b=>b.res==='L').length,pending:z.bets.filter(b=>!b.res).length,staked:+z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
-    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
+    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
