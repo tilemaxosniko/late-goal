@@ -6,6 +6,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: bot
   cancel-in-progress: false
@@ -40,3 +41,12 @@ jobs:
             [ $next -ge $end ] && break
             sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
           done
+      - name: Start the next run (GitHub's schedule is unreliable)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # keep the robot going until the end of the test week; the queued run waits for this one to finish
+          if [ $(date -u +%s) -lt $(date -u -d 2026-12-15T00:00:00Z +%s) ]; then
+            gh workflow run bot.yml --repo ${{ github.repository }} --ref main || echo "could not queue next run"
+          fi
