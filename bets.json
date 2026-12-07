@@ -1,5 +1,5 @@
 {
- "updated": 1796640341803,
+ "updated": 1796640521537,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -176,6 +176,8 @@
   "Home Team  to Score in Both Halves",
   "Total Corners (3 way) (1st Half)",
   "Which team will score the 11th corner? (2 Way)",
-  "Which team will score the 12th corner? (2 Way)"
+  "Which team will score the 12th corner? (2 Way)",
+  "Which team will score the 3rd corner? (2 Way)",
+  "Which team will score the 13th corner? (2 Way)"
  ]
 }
