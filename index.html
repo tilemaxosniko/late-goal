@@ -391,6 +391,8 @@ function card(fx,live){
   if(!r.known)tags.push('<span>χωρίς στατιστικά</span>');
   if(live){const sb=subsTag(fx);if(sb)tags.unshift(sb)}
   if(live){const fv=favNW(fx);if(fv)tags.unshift(`<span class="op">⭐ Φαβορί ${fv.losing?'χάνει':'δεν κερδίζει'}</span>`);const mv=oddMove(fx);if(mv&&mv.sig)tags.unshift(`<span class="${mv.sig<0?'gi2':'op'}">${mv.sig<0?'📉 Η αγορά ξέρει κάτι':'💎 Πίεση, απόδοση δεν πέφτει'}</span>`)}
+  if(live){const ac=accel(fx);if(ac&&ac.dir)tags.unshift(`<span class="${ac.dir>0?'op':'cl'}">${ac.dir>0?'🚀 Πίεση ανεβαίνει':'↘ Πίεση πέφτει'}</span>`);const ng=needGoal(fx);if(ng)tags.unshift(`<span class="${ng.f>1?'op':''}">🎯 ${esc(ng.t)}</span>`)}
+  if(live){const q=(()=>{try{return signals(fx)}catch(_){return null}})();if(q&&q.sc>=3)tags.unshift(`<span class="val">🧩 ${q.pos} σήματα υπέρ${q.neg?' · '+q.neg+' κατά':''}</span>`)}
   if(live){const g=goalIdx(fx);if(g&&!g.wait&&g.lvl)tags.unshift(`<span class="${g.lvl===2?'gi2':'gi1'}">${g.lvl===2?'🔥 Έρχεται γκολ':'🌡 Ζεσταίνεται'} · ${g.idx}</span>`)}
   {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="${c.open?'op':'cl'}">${closedLbl(c)}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
@@ -453,7 +455,7 @@ function renderSettings(){
 async function safe(fn){try{setErr('');await fn();return true}catch(e){setErr('Σφάλμα: '+e.message+(String(e.message).includes('401')||/key/i.test(e.message)?' (έλεγξε το API key)':''));return false}}
 async function cycle(full){
   if(!key||inflight)return;inflight=true;$('st').textContent='ενημέρωση…';
-  await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full)await refreshPre();await refreshLive();await giSettle()});
+  await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full)await refreshPre();await refreshLive();try{await legFetch(S.live)}catch(_){}await giSettle()});
   inflight=false;$('st').textContent=new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'});render();
 }
 
@@ -683,6 +685,44 @@ function timing(fx,o,h1){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.sea
   const W=rem.reduce((x,y)=>x+y.w,0),avg=rr=>rem.reduce((x,y)=>x+y.w*rr[y.b],0)/W,late=l=>rem.reduce((x,y)=>x+y.w*(y.m>75?l:1),0)/W;
   const fH=avg(rH)/late(o.lateH||1),fA=avg(rA)/late(o.lateA||1),lH=o.lH||1,lA=o.lA||1;
   const f=Math.max(0.85,Math.min(1.2,(lH*fH+lA*fA)/(lH+lA)));return{f,fH,fA,rH,rA}}
+// ---- Pressure acceleration: attacking points of the last 5' vs the 5' before (same half, real time < 14')
+function accel(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];if(!a||a.length<3)return null;
+  const cur=a[a.length-1],at=m=>{let b=null;for(const x of a)if(x.m<=m)b=x;return b};const b5=at(cur.m-5),b10=b5&&at(b5.m-5);if(!b5||!b10)return null;
+  const s1=cur.m-b5.m,s0=b5.m-b10.m;if(s1<4||s1>8||s0<4||s0>8||cur.t-b10.t>14*6e4)return null;
+  const P=(x,y,k)=>Math.max(0,giPts(x[k])-giPts(y[k])),nh=P(cur,b5,'h')/s1*5,na=P(cur,b5,'a')/s1*5,ph=P(b5,b10,'h')/s0*5,pa=P(b5,b10,'a')/s0*5,n=nh+na,p=ph+pa,N=GI_NORM*5;
+  let dir=0;if(n>=Math.max(N*1.2,p*1.6,p+3))dir=1;else if(p>=N*1.2&&n<=p*0.5)dir=-1;
+  return{dir,n,p,nh,na,ph,pa,N,m:cur.m,from:b10.m,mid:b5.m,who:nh>na*1.5?'h':na>nh*1.5?'a':null}}
+// ---- Need for a goal: 2nd leg of a two-legged cup tie (aggregate) or late season when only a win keeps a target alive
+S.leg=LS.get('leg',{});
+function isCup(fx){const l=(S.leagues?.list||[]).find(x=>x.id===fx.league.id);return !!(l&&l.cup)||/cup|copa|coupe|pokal|coppa|taça|beker|kupa|champions|europa|conference|libertadores|sudamericana/i.test(fx.league.name||'')}
+const legRound=r=>(r||'').replace(/[-–]?\s*(1st|2nd|first|second)\s*leg/i,'').trim().toLowerCase();
+async function legFetch(list){let n=0;const now=Date.now();
+  for(const fx of list){const id=fx.fixture.id;if(id in S.leg||!isCup(fx))continue;if(n++>=3)break;
+    let x={none:1,t:now};try{const r=await api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=3');const d0=new Date(fx.fixture.date).getTime();
+      const f=(r||[]).find(f=>f.fixture.id!==id&&f.league?.id===fx.league.id&&f.teams?.home?.id===fx.teams.away.id&&['FT','AET','PEN'].includes(f.fixture?.status?.short)&&d0-new Date(f.fixture.date).getTime()>0&&d0-new Date(f.fixture.date).getTime()<70*864e5&&legRound(f.league.round)===legRound(fx.league.round));
+      if(f)x={h:f.goals.away??0,a:f.goals.home??0,t:now}}catch(_){continue}
+    S.leg[id]=x}
+  for(const k in S.leg)if(now-S.leg[k].t>20*864e5)delete S.leg[k];LS.set('leg',S.leg)}
+function needGoal(fx){const st=fx.fixture.status;if(!['1H','HT','2H','ET'].includes(st.short))return null;const m=st.elapsed||0,gh=fx.goals.home??0,ga=fx.goals.away??0;
+  const L=S.leg[fx.fixture.id];
+  if(L&&!L.none){const ah=gh+L.h,aa=ga+L.a,d=ah-aa,k=Math.abs(d),sc=ah+'-'+aa;
+    if(d===0)return{kind:'leg',t:'Ισόπαλο στο σύνολο ('+sc+')',f:gh!==ga&&m>=55?1.05:1,ah,aa};
+    const tr=d<0?fx.teams.home.name:fx.teams.away.name;return{kind:'leg',t:tr+' χρειάζεται γκολ (σύνολο '+sc+')',f:m<55?1:k===1?1.08:k===2?1.04:0.97,ah,aa}}
+  const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s||m<55||isCup(fx))return null;const out=[];
+  for(const [T,gf,gc] of [[fx.teams.home,gh,ga],[fx.teams.away,ga,gh]]){if(gf>gc)continue;const me=s.rows.find(r=>r.id===T.id);if(!me)continue;const G=s.rows.filter(r=>r.g===me.g),n=G.length;if(n<6)continue;
+    const rem=2*(n-1)-(me.pl||0)-1;if(rem<0||rem>5)continue;const at=k=>G.find(r=>r.r===k),dmax=me.p+1+3*rem,wmax=me.p+3+3*rem;
+    const eu=G.filter(r=>/champions|europa|conference|uefa/i.test(r.d||'')).map(r=>r.r),rel=G.filter(r=>/relegation/i.test(r.d||'')&&!/promotion/i.test(r.d||'')).map(r=>r.r);
+    const T2=[];if(me.r>1&&at(1))T2.push(['τίτλος',at(1).p]);if(eu.length){const E=Math.max(...eu);if(me.r>E&&at(E))T2.push(['Ευρώπη',at(E).p])}if(rel.length){const R=Math.min(...rel);if(me.r>=R&&at(R-1))T2.push(['παραμονή',at(R-1).p])}
+    const hit=T2.find(([_,X])=>dmax<X&&X<=wmax);if(hit)out.push(T.name+': μόνο νίκη κρατάει ελπίδες ('+hit[0]+')')}
+  return out.length?{kind:'tbl',t:out.join(' · '),f:1.05}:null}
+// ---- Signal agreement: how many live signals point the same way right now (display + measuring only)
+function signals(fx,r){r=r||realIdx(fx);if(!r)return null;const L=[];
+  for(const [l,f] of r.F){if(/^Διαιτητής/.test(l))continue;if(/^Δείκτης γκολ/.test(l)){const g=goalIdx(fx);if(g&&!g.wait){if(g.idx>=50)L.push([g.idx>=70?'🔥 Δείκτης '+g.idx:'🌡 Δείκτης '+g.idx,1]);else if(g.idx<25)L.push(['Δείκτης χαμηλός '+g.idx,-1])}continue}
+    if(f>=1.03)L.push([l,1]);else if(f<=0.97)L.push([l,-1])}
+  const mv=oddMove(fx);if(mv&&mv.sig)L.push([mv.sig<0?'📉 Η αγορά ξέρει κάτι':'💎 Πίεση, απόδοση δεν πέφτει',1]);
+  const pos=L.filter(x=>x[1]>0).length,neg=L.filter(x=>x[1]<0).length;return{pos,neg,sc:pos-neg,L}}
+function sigSec(fx,r){const q=signals(fx,r);if(!q)return'';const col=q.sc>=3?'#1db954':q.sc>=1?'#ffc94d':'var(--mut)';
+  return`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)"><b style="color:${col}">🧩 Συμφωνία σημάτων: ${q.pos} υπέρ · ${q.neg} κατά</b>${q.L.length?`<div class="det" style="margin-top:6px">${q.L.map(([l,v])=>`<span class="${v>0?'op':'cl'}">${v>0?'＋':'－'} ${esc(l)}</span>`).join('')}</div>`:''}<div class="note" style="margin-top:4px">Μετράει πόσα σήματα δείχνουν γκολ (υπέρ) ή ησυχία (κατά) αυτή τη στιγμή. Δεν αλλάζει το Real Index, γιατί τα σήματα είναι ήδη μέσα του. Από 3 και πάνω (υπέρ μείον κατά) βγαίνει πράσινο. Το αν δουλεύει μετριέται στον Έλεγχο.</div></div>`}
 // ---- Favourite not winning (pre-match 1X2 odd ≤ 1.70, from 65', drawing or losing)
 function favNW(fx){const o=S.odds[fx.fixture.id],st=fx.fixture.status;if(!o||!o.mw||st.short!=='2H'||(st.elapsed||0)<65)return null;
   const side=o.mw.h<=1.70&&o.mw.h<o.mw.a?'h':o.mw.a<=1.70&&o.mw.a<o.mw.h?'a':null;if(!side)return null;
@@ -729,15 +769,22 @@ function realIdx(fx){const st=fx.fixture.status.short;if(!['1H','HT','2H','ET'].
   {const fv=favNW(fx);if(fv)F.push(['⭐ Φαβορί δεν κερδίζει ('+fv.name+')',fv.losing?1.10:1.08])}
   try{const tm=timing(fx,predict(fx,true).o);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (λεπτά που μένουν)',tm.f])}catch(_){}
   {const w=wxF(S.wx[fx.fixture.id]);if(w)F.push(w)}
+  {const ac=accel(fx);if(ac&&ac.dir)F.push([ac.dir>0?'🚀 Πίεση ανεβαίνει (5\' vs 5\')':'↘ Πίεση πέφτει (5\' vs 5\')',ac.dir>0?1.06:0.95])}
+  {const ng=needGoal(fx);if(ng&&ng.f!==1)F.push(['🎯 '+ng.t,ng.f])}
   let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
   const P=1-Math.pow(1-Math.min(0.9999,P0),mult);return{P,P0,F,mult}}
 function riLog(fx,r){if(!r)return;const m=(fx.fixture.status.elapsed||0);if(m>88)return;const k=fx.fixture.id+'_'+Math.floor(m/5);if(S.ril.some(x=>x.k===k))return;
-  S.ril.push({k,id:fx.fixture.id,m,b:+r.P0.toFixed(4),ri:+r.P.toFixed(4),t:Date.now()});if(S.ril.length>4000)S.ril.splice(0,S.ril.length-4000);LS.set('ril',S.ril)}
+  const sq=(()=>{try{return signals(fx,r)}catch(_){return null}})(),ac=(()=>{try{return accel(fx)}catch(_){return null}})(),ng=(()=>{try{return needGoal(fx)}catch(_){return null}})();
+  S.ril.push({k,id:fx.fixture.id,m,b:+r.P0.toFixed(4),ri:+r.P.toFixed(4),sg:sq?sq.sc:null,ac:ac?ac.dir:null,ng:ng&&ng.f!==1?ng.f:null,t:Date.now()});if(S.ril.length>4000)S.ril.splice(0,S.ril.length-4000);LS.set('ril',S.ril)}
 function riSec(fx){const r=realIdx(fx);if(!r)return'<p class="note" style="margin:0">Το Real Index υπολογίζεται μόνο όσο παίζεται ο αγώνας.</p>';
   const p=x=>Math.round(x*100)+'%',sg=f=>(f>=1?'+':'')+Math.round((f-1)*100)+'%';
   return`<div style="display:flex;align-items:center;gap:14px"><div style="flex:none;font:400 48px var(--num);color:${pcol(r.P)}">${p(r.P)}</div><div class="note">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη (με τις καθυστερήσεις)</div></div>
 <table style="margin-top:8px"><tr><td>Βασικό μοντέλο ως τη λήξη</td><td class="n">${p(r.P0)}</td></tr>${r.F.map(([l,f])=>`<tr><td>${esc(l)}</td><td class="n" style="color:${f>1?'#ff8a3d':'#8fc7ff'}">${sg(f)}</td></tr>`).join('')}${r.F.length?`<tr><td><b>Σύνολο παραγόντων</b>${r.mult===0.6||r.mult===1.6?' <span class="note">(στο όριο)</span>':''}</td><td class="n"><b>${sg(r.mult)}</b></td></tr>`:''}<tr><td><b>Real Index</b></td><td class="n"><b>${p(r.P)}</b></td></tr></table>
+${sigSec(fx,r)}
 <p class="note" style="margin:6px 0 0">Οι παράγοντες αλλάζουν τον ρυθμό γκολ, όχι το ποσοστό απευθείας. Όριο −40% / +60%. Απουσίες και διαιτητής μετράνε αφού ανοίξεις μία φορά τη σελίδα του αγώνα. Η βασική πιθανότητα (γκολ μετά το ${thr}') δεν αλλάζει.</p>`}
+function sgBt(){const L=S.ril.filter(x=>x.r&&x.r!==-1);const G=[['🧩 Σήματα 3+',x=>x.sg!=null&&x.sg>=3],['🧩 Σήματα 1-2',x=>x.sg!=null&&x.sg>=1&&x.sg<3],['🧩 Σήματα 0 ή κάτω',x=>x.sg!=null&&x.sg<=0],['🚀 Πίεση ανεβαίνει',x=>x.ac===1],['↘ Πίεση πέφτει',x=>x.ac===-1],['🎯 Ανάγκη για γκολ',x=>x.ng!=null&&x.ng>1]];
+  const rows=G.map(([l,f])=>{const r=L.filter(f),n=r.length;return`<tr><td>${l}</td><td class="n">${n}</td><td class="n">${n?Math.round(100*r.reduce((a,x)=>a+x.ri,0)/n)+'%':'–'}</td><td class="n">${n?Math.round(100*r.reduce((a,x)=>a+x.r.end,0)/n)+'%':'–'}</td></tr>`}).join('');
+  return sec('Σήματα · live καταγραφή',`<table><tr><th>Σήμα</th><th class="n">Στιγμές</th><th class="n">Real Index</th><th class="n">Γκολ ως το τέλος</th></tr>${rows}</table><p class="note">Κάθε 5 λεπτά σημειώνεται τι έδειχναν τα σήματα και μετά τον αγώνα αν ήρθε γκολ. Αν το «Γκολ ως το τέλος» είναι σταθερά πάνω από το Real Index σε μια γραμμή, εκείνο το σήμα αξίζει μεγαλύτερο βάρος (και το αντίθετο). Μετράει από σήμερα και μόνο όσο η εφαρμογή είναι ανοιχτή.</p>`)}
 function riBt(){const L=S.ril.filter(x=>x.r&&x.r!==-1);const n=L.length;
   const br=k=>n?L.reduce((a,x)=>a+(x[k]-x.r.end)**2,0)/n:null,B=[[0,.4],[.4,.6],[.6,.8],[.8,1.01]];
   const pend=S.ril.filter(x=>x.r==null).length;
@@ -987,7 +1034,7 @@ function renderBt(){
   let h=`<div class="card"><b>Έλεγχος μοντέλου σε τελειωμένους αγώνες</b><p class="note">Για κάθε αγώνα κάνει την πρόβλεψη πριν τη σέντρα και στο 60', 70', 75' (με το σκορ και τις κόκκινες εκείνης της στιγμής, χωρίς xG) και τη συγκρίνει με το αν μπήκε γκολ μετά το όριο. Αλλάζεις όριο πάνω χωρίς νέα λήψη.</p>
 <div class="row" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label for="btd">Μέρες πίσω (1-30)</label><input id="btd" type="number" min="1" max="30" value="${esc(BT.days)}"></div><button class="btn" id="btr" style="width:auto;padding:0 18px" ${BT.running?'disabled':''}>${BT.running?'Τρέχει…':'Τρέξε'}</button></div>
 ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
-  h+=riBt();h+=giBt();
+  h+=riBt();h+=sgBt();h+=giBt();
   if(BT.data.length){
     const CK=[0,60,70,75].filter(c=>c<thr);
     const all={};for(const c of CK)all[c]=BT.data.map(f=>btEval(f,c,thr));
