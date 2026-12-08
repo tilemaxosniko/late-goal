@@ -540,7 +540,8 @@ function minuteTable(fx){
 <div style="display:flex;gap:4px;padding:0 2px">${LB.map((l,i)=>`<div style="flex:1;text-align:center;font-size:10px;margin-top:4px;color:${i>=5?'var(--acc)':'var(--mut)'}">${l}</div>`).join('')}</div>
 <div class="note" style="margin-top:4px">${esc(fx.teams.home.name)}: ${x.s} γκολ · ${esc(fx.teams.away.name)}: ${y.s} γκολ</div></div>`};
   return`<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:13px"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${CH};vertical-align:-1px;margin-right:6px"></i>${esc(fx.teams.home.name)}</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${CA};vertical-align:-1px;margin-right:6px"></i>${esc(fx.teams.away.name)}</span></div>
-${chart('⚽ Πότε σκοράρουν',H.mf,A.mf)}${chart('🥅 Πότε δέχονται γκολ',H.ma,A.ma)}<p class="note" style="margin:0">Ποσοστό των γκολ της σεζόν σε κάθε 15λεπτο. Η πιο έντονη μπάρα είναι το 15λεπτο που σκοράρει (ή δέχεται) περισσότερο η κάθε ομάδα. Με κόκκινο φόντο τα late λεπτά.</p>`}
+${chart('⚽ Πότε σκοράρουν',H.mf,A.mf)}${chart('🥅 Πότε δέχονται γκολ',H.ma,A.ma)}${(()=>{let tm=null;try{tm=timing(fx,predict(fx,!['NS','TBD'].includes(fx.fixture.status.short)).o)}catch(_){}if(!tm)return'';const q=x=>(x>=1?'+':'')+Math.round((x-1)*100)+'%';
+  return`<div style="margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.2)"><b>⏱ Για τα λεπτά που μένουν</b><div class="note">${esc(fx.teams.home.name)} (σκοράρει × δέχεται ο αντίπαλος): ${q(tm.fH)} · ${esc(fx.teams.away.name)}: ${q(tm.fA)} → Real Index ${q(tm.f)}</div></div>`})()}<p class="note" style="margin:0">Ποσοστό των γκολ της σεζόν σε κάθε 15λεπτο. Η πιο έντονη μπάρα είναι το 15λεπτο που σκοράρει (ή δέχεται) περισσότερο η κάθε ομάδα. Με κόκκινο φόντο τα late λεπτά.</p>`}
 const formH=s=>'<span class="fm">'+String(s||'').slice(-5).split('').map(x=>`<span class="f ${x}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</span>`).join('')+'</span>';
 function teamSeason(fx){
   const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H||!A)return'';
@@ -670,6 +671,18 @@ function injSec(fx){const l=D.inj;if(!l)return'<p class="note" style="margin:0">
   return`${warn?`<p style="margin:0 0 8px;color:#ffc94d">${warn}</p>`:''}<div class="cols2"><div><b>${esc(fx.teams.home.name)}</b>${col(fx.teams.home.id)}</div><div><b>${esc(fx.teams.away.name)}</b>${col(fx.teams.away.id)}</div></div>
 <p class="note" style="margin:6px 0 0">❌ σίγουρα εκτός · ❓ αμφίβολος. Με κίτρινο τα γκολ/ασίστ όσων είναι στους 20 κορυφαίους σκόρερ ή πασέρ της λίγκας. Το API δεν δίνει ποιος είναι ο βασικός αμυντικός, οπότε μετράνε μόνο σκόρερ και πασέρ.</p>`}
 // ---- Real Index: P(goal from now to the end) = model rest-of-match × factors (goal index 20', closed, subs, absences, referee). Separate from the main probability.
+// ---- Team goal-timing profile (per 15') for the minutes that remain → Real Index factor
+const TB=['0-15','16-30','31-45','46-60','61-75','76-90','91-105'];
+function tmMinutes(st2){const a=[];for(let m=1;m<=47;m++)a.push({h:1,m,b:m<=15?0:m<=30?1:2,w:m<=45?0.78+0.30*m/45:1.1});for(let s=1;s<=45+st2;s++){const m=45+s;a.push({h:2,m,b:s>45?6:m<=60?3:m<=75?4:5,w:s<=45?0.95+0.45*s/45:1.4})}return a}
+function timing(fx,o,h1){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H||!A||!H.mf||!A.mf)return null;
+  const all=tmMinutes(6),tot=all.reduce((x,y)=>x+y.w,0),bs=TB.map((_,i)=>all.filter(x=>x.b===i).reduce((p,q)=>p+q.w,0)/tot);
+  const prof=(T,key)=>{const v=TB.map(b=>T[key]&&T[key][b]?+T[key][b][0]||0:0),n=v.reduce((x,y)=>x+y,0);if(n<6)return null;const sh=n/(n+25);const q=v.map((x,i)=>1+((x/n)/bs[i]-1)*sh);const ql=1+(((v[5]+v[6])/n)/(bs[5]+bs[6])-1)*sh;q[5]=q[6]=ql;return q};
+  const sH=prof(H,'mf'),cA=prof(A,'ma'),sA=prof(A,'mf'),cH=prof(H,'ma');
+  const r=(a,b)=>TB.map((_,i)=>Math.sqrt((a?a[i]:1)*(b?b[i]:1)));const rH=r(sH,cA),rA=r(sA,cH);
+  const M=o.minute||0,half=o.half||1,st2v=o.st2??6;const rem=tmMinutes(st2v).filter(x=>h1?(x.h===1&&x.m>M):half===1?(x.h===1?x.m>M:true):(x.h===2&&x.m>Math.max(45,M)));if(!rem.length)return null;
+  const W=rem.reduce((x,y)=>x+y.w,0),avg=rr=>rem.reduce((x,y)=>x+y.w*rr[y.b],0)/W,late=l=>rem.reduce((x,y)=>x+y.w*(y.m>75?l:1),0)/W;
+  const fH=avg(rH)/late(o.lateH||1),fA=avg(rA)/late(o.lateA||1),lH=o.lH||1,lA=o.lA||1;
+  const f=Math.max(0.85,Math.min(1.2,(lH*fH+lA*fA)/(lH+lA)));return{f,fH,fA,rH,rA}}
 // ---- Favourite not winning (pre-match 1X2 odd ≤ 1.70, from 65', drawing or losing)
 function favNW(fx){const o=S.odds[fx.fixture.id],st=fx.fixture.status;if(!o||!o.mw||st.short!=='2H'||(st.elapsed||0)<65)return null;
   const side=o.mw.h<=1.70&&o.mw.h<o.mw.a?'h':o.mw.a<=1.70&&o.mw.a<o.mw.h?'a':null;if(!side)return null;
@@ -714,6 +727,7 @@ function realIdx(fx){const st=fx.fixture.status.short;if(!['1H','HT','2H','ET'].
   {const inj=S.injc?.[fx.fixture.id]?.l,T=S.tpc?.[fx.league.id+'_'+fx.league.season]?.m;if(inj&&T)for(const t of [H,A]){const k=inj.filter(x=>x.team?.id===t.id&&/missing/i.test(x.player?.type||'')&&T[x.player?.id]&&(T[x.player.id].g>=3||T[x.player.id].a>=3)).length;if(k)F.push(['Λείπει κορυφαίος σκόρερ/πασέρ '+t.name,0.95])}}
   {const r=fx.fixture.referee&&S.refc?.[refKey(fx.fixture.referee)+'_'+fx.league.id+'_'+fx.league.season];if(r&&r.n>=5&&r.late!=null){const f=1+Math.max(-0.05,Math.min(0.05,(r.late-0.45)/0.45*0.1))*(r.n/(r.n+5));if(Math.abs(f-1)>=0.005)F.push(['Διαιτητής ('+Math.round(r.late*100)+'% late γκολ)',f])}}
   {const fv=favNW(fx);if(fv)F.push(['⭐ Φαβορί δεν κερδίζει ('+fv.name+')',fv.losing?1.10:1.08])}
+  try{const tm=timing(fx,predict(fx,true).o);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (λεπτά που μένουν)',tm.f])}catch(_){}
   {const w=wxF(S.wx[fx.fixture.id]);if(w)F.push(w)}
   let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
   const P=1-Math.pow(1-Math.min(0.9999,P0),mult);return{P,P0,F,mult}}
@@ -809,7 +823,7 @@ function valH1Sec(fx){if(fx.fixture.status.short!=='1H')return'';const v=valueH1
   const ok=v.edge*100>=minEdge;return sec('Value 1ου ημιχρόνου',`<div class="cols2"><div>Over ${v.line} 1ου ημ. @<b>${v.odd.toFixed(2)}</b><div class="note">αγορά ${Math.round(100/v.odd)}%</div></div><div>Μοντέλο <b>${Math.round(v.p*100)}%</b><div class="note">δίκαιη απόδοση ${v.fair.toFixed(2)}</div></div></div>
 <p style="margin:8px 0 0;font-weight:700;color:${ok?'#1db954':v.edge>0?'#ffc94d':'var(--mut)'}">${ok?'💰 ':''}Πλεονέκτημα ${v.edge>=0?'+':''}${(v.edge*100).toFixed(1)}%</p><p class="note" style="margin:4px 0 0">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ μέχρι το ημίχρονο.</p>${betBox(fx,v,'h1')}`)}
 function realIdxH1(fx){if(fx.fixture.status.short!=='1H')return null;let P0;try{P0=LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){return null}
-  const r=realIdx(fx),F=(r?r.F:[]).filter(x=>!/^Διαιτητής/.test(x[0]));let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
+  const r=realIdx(fx),F=(r?r.F:[]).filter(x=>!/^Διαιτητής|^⏱/.test(x[0]));try{const tm=timing(fx,predict(fx,true).o,true);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (ως το ημίχρονο)',tm.f])}catch(_){}let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
   return{P:1-Math.pow(1-Math.min(0.9999,P0),mult),P0,F,mult}}
 S.lastc=S.lastc||{};async function lastFx(team){const c=S.lastc[team];if(c&&Date.now()-c.t<6*36e5)return c.l;
   const r=await api('/fixtures?team='+team+'&last=10');const l=(r||[]).filter(f=>f.goals&&f.goals.home!=null).map(f=>({h:f.teams.home.id,g1:f.goals.home,g2:f.goals.away,t1:f.score?.halftime?.home,t2:f.score?.halftime?.away}));S.lastc[team]={t:Date.now(),l};return l}
