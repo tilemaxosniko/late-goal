@@ -1,5 +1,5 @@
 {
- "updated": 1796733776636,
+ "updated": 1796733957266,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -977,8 +977,8 @@
   "same": 0,
   "hist": {
    "ids": 627,
-   "done": 76,
-   "today": 93
+   "done": 78,
+   "today": 95
   }
  },
  "markets": [
@@ -1097,6 +1097,19 @@
   "Which team will score the 9th goal?",
   "Method of 6th Goal",
   "Method of 7th Goal",
-  "Method of 8th Goal"
+  "Method of 8th Goal",
+  "Extra Time Over/Under Line",
+  "Extra Time Asian Corners",
+  "Over/Under Extra Time",
+  "Asian Handicap Extra Time",
+  "Extra Time Double Result",
+  "Extra Time Total Corners (3 Ways)",
+  "Which team will score the 1st goal in extra time?",
+  "Extra Time Total Corners (3 Ways) (1st Half)",
+  "1x2 Extra Time",
+  "Both Teams To Score (ET)",
+  "Extra Time Asian Corners (1st Half)",
+  "1x2 Extra Time (1st Half)",
+  "Over/Under Extra Time (1st Half)"
  ]
 }
