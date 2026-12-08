@@ -27,7 +27,7 @@ const tail='render();schedule();cycle(true);';if(!src.includes(tail))throw new E
 src=src.replace(tail,`globalThis.__bot=async(open)=>{const open2=globalThis.open2;
   await loadLeagues(false);await refreshLive();try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}const placed=[];
   if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>80)continue;const s=suggest(fx,v);if(!s.ok)continue;
-    const b={id:Date.now()+placed.length,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null,ri:(()=>{try{const q=realIdx(fx);return q&&q.P!=null?+q.P:null}catch(_){return null}})(),sg:(()=>{try{const q=signals(fx);return q?q.sc:null}catch(_){return null}})()};
+    const b={id:Date.now()+placed.length,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null,ri:(()=>{try{const q=realIdx(fx);return q&&q.P!=null?+q.P:null}catch(_){return null}})(),sg:(()=>{try{const q=signals(fx);return q?q.sc:null}catch(_){return null}})(),ai:(()=>{try{const q=aiP(fx);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
   const z2=await zone2(open2);let rec=null;try{rec=await recorder()}catch(e){rec={err:String(e&&e.message||e),rows:[],results:[]}}
@@ -96,7 +96,7 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     const edge=p*best.odd-1;if(edge<0.05||best.odd<1.4||best.odd>4)continue;
     if(B1.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank1();if(Bk<=0)continue;
     let s=Math.min(Bk*0.25*Math.max(0,edge/(best.odd-1)),Bk*0.10);s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
-    const b={id:Date.now()+placed.length+500,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null};
+    const b={id:Date.now()+placed.length+500,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null,ai:(()=>{try{const q=aiP(fx,true);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     B1.push(b);placed.push(b)}
   LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
 vm.runInContext(src,ctx);
@@ -115,6 +115,7 @@ for(const b of z.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b
 // ---- shadow strategies, analysis, nightly summary, final report
 const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);
+const AI_EDGE=0.05;
 function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min(KF*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),CAP)),B);if(!(stake>0))continue;n++;
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;if(b.res==='W'){w++;B+=stake*(q.odd-1)}else{l++;B-=stake}}
@@ -123,12 +124,14 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null),
   sim('Μόνο με Real Index','μόνο όπου συμφωνεί και το Real Index',b=>b.ri!=null&&b.ri*b.odd-1>=EDGE?{p:b.ri,odd:b.odd}:null),
+  sim('Μόνο με AI','μόνο όπου και το 🤖 AI δείχνει value ≥'+Math.round(AI_EDGE*100)+'%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12',b=>b.ai!=null&&b.ai*b.odd-1>=AI_EDGE?{p:b.ai,odd:b.odd}:null),
   sim('Μόνο με 3+ σήματα','μόνο όταν 3+ σήματα (υπέρ μείον κατά) δείχνουν γκολ, μετράει από 8/12',b=>b.sg!=null&&b.sg>=3?{p:b.p,odd:b.odd}:null)];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
 const strats2=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd}),z.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z.bets),
-  sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z.bets)];
+  sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z.bets),
+  sim('Μόνο με AI','μόνο όπου και το 🤖 AI δείχνει value ≥'+Math.round(AI_EDGE*100)+'%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12',b=>b.ai!=null&&b.ai*b.odd-1>=AI_EDGE?{p:b.ai,odd:b.odd}:null,z.bets)];
 const an2={lg:groups(b=>b.lg,z.bets),min:groups(b=>b.min<=21?"17'-21'":b.min<=26?"22'-26'":"27'-30'",z.bets),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00',z.bets)};
 const zh=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),hr=+new Date().toLocaleString('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',hour12:false});
 const today=zh(Date.now());
@@ -158,9 +161,9 @@ for(const k of ['teams2','snap','gi','ril'])if(store[k]&&store[k].length>2e6)del
 fs.writeFileSync(stF,JSON.stringify(store));
 const B=r.bets,done=B.filter(b=>b.res),w=B.filter(b=>b.res==='W').length,l=B.filter(b=>b.res==='L').length;
 fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),start:meta.start,end:meta.start+DAYS*864e5,open,startBank:r.bk.start,cap:r.bk.cap,maxDay:r.bk.maxDay,stopDay:r.bk.stopDay,bank:+r.bank.toFixed(2),
-  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),sg:b.sg??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null})),strats,an,report,
+  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),sg:b.sg??null,ai:b.ai??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null})),strats,an,report,
   z2:{start:meta.start2,end:end2,open:open2,bank:+z.bank.toFixed(2),wins:z.bets.filter(b=>b.res==='W').length,losses:z.bets.filter(b=>b.res==='L').length,pending:z.bets.filter(b=>!b.res).length,staked:+z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
-    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
+    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,ai:b.ai??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
   adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
