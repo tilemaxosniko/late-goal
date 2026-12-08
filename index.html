@@ -306,7 +306,7 @@ function attDef(fx){const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s)ret
   for(const [T,O] of [[fx.teams.home,fx.teams.away],[fx.teams.away,fx.teams.home]]){const me=s.rows.find(r=>r.id===T.id),op=s.rows.find(r=>r.id===O.id);if(!me||!op||me.g!==op.g)continue;
     const G=s.rows.filter(r=>r.g===me.g&&(r.pl||0)>=5);if(G.length<8||!G.includes(me)||!G.includes(op))continue;
     const pg=(r,k)=>(r[k]||0)/r.pl,ra=G.slice().sort((a,b)=>pg(b,'gf')-pg(a,'gf')).indexOf(me)+1,rd=G.slice().sort((a,b)=>pg(b,'ga')-pg(a,'ga')).indexOf(op)+1;
-    if(ra<=5&&rd<=5)out.push({att:T.name,def:O.name,ra,rd,gf:pg(me,'gf'),ga:pg(op,'ga'),top:ra===1&&rd===1})}
+    if(ra<=5&&rd<=5)out.push({att:T.name,def:O.name,ra,rd,gf:pg(me,'gf'),ga:pg(op,'ga'),top:ra<=3&&rd<=3})}
   if(out.length)out.top=out.some(x=>x.top);return out.length?out:null}
 const adTxt=a=>a.map(x=>`${x.att} ${x.ra}η επίθεση (${x.gf.toFixed(1)}/αγ.) · ${x.def} ${x.rd}η χειρότερη άμυνα (${x.ga.toFixed(1)}/αγ.)`).join(' — ');
 const rk=(fx,id)=>{const x=rankOf(fx,id);return x?`<span class="note"> (${x.r}.)</span>`:''};
@@ -410,7 +410,7 @@ function card(fx,live){
   if(live){const ac=accel(fx);if(ac&&ac.dir)tags.unshift(`<span class="${ac.dir>0?'op':'cl'}">${ac.dir>0?'🚀 Πίεση ανεβαίνει':'↘ Πίεση πέφτει'}</span>`);const ng=needGoal(fx);if(ng)tags.unshift(`<span class="${ng.f>1?'op':''}">🎯 ${esc(ng.t)}</span>`)}
   if(live){const q=(()=>{try{return signals(fx)}catch(_){return null}})();if(q&&q.sc>=3)tags.unshift(`<span class="val">🧩 ${q.pos} σήματα υπέρ${q.neg?' · '+q.neg+' κατά':''}</span>`)}
   if(live){const g=goalIdx(fx);if(g&&!g.wait&&g.lvl)tags.unshift(`<span class="${g.lvl===2?'gi2':'gi1'}">${g.lvl===2?'🔥 Έρχεται γκολ':'🌡 Ζεσταίνεται'} · ${g.idx}</span>`)}
-  const ad=attDef(fx);if(ad)tags.unshift(ad.top?`<span class="adt">🔥⚡ Κορυφαία επίθεση vs χειρότερη άμυνα</span>`:`<span class="ad">⚡ Επίθεση vs άμυνα${ad.length>1?' ×2':''}</span>`);
+  const ad=attDef(fx);if(ad)tags.unshift(ad.top?`<span class="adt">🔥⚡ Top-3 επίθεση vs top-3 χειρότερη άμυνα</span>`:`<span class="ad">⚡ Επίθεση vs άμυνα${ad.length>1?' ×2':''}</span>`);
   {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="${c.open?'op':'cl'}">${closedLbl(c)}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
   if(val)tags.unshift(`<span class="${isV?'val':''}">${isV?'💰 ':''}Over ${val.line} @${val.odd.toFixed(2)} · ${val.edge>=0?'+':''}${Math.round(val.edge*100)}%</span>`);
@@ -898,7 +898,7 @@ S.lastc=S.lastc||{};async function lastFx(team){const c=S.lastc[team];if(c&&Date
 function lastAgg(l,id){if(!l||!l.length)return null;const n=l.length;let o15=0,o25=0,bt=0,h1=0,g=0,sc=0,cc=0,w=0,un=0,cur=null;
   for(const f of l){const T=f.g1+f.g2,me=f.h===id?f.g1:f.g2,op=f.h===id?f.g2:f.g1;g+=T;if(T>1)o15++;if(T>2)o25++;if(f.g1&&f.g2)bt++;if((f.t1||0)+(f.t2||0)>0)h1++;sc+=me;cc+=op;if(me>op)w++}
   return{n,o15:o15/n,o25:o25/n,bt:bt/n,h1:h1/n,g:g/n,sc:sc/n,cc:cc/n}}
-function preSec(fx){const ad=attDef(fx),adh=ad?`<div class="${ad.top?'adtopbox':''}" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid #b98cff;background:rgba(185,140,255,.1);color:#d4b8ff;font-size:13px">${ad.top?'<div class="adtt">🔥⚡ Η καλύτερη επίθεση της λίγκας<br>απέναντι στη χειρότερη άμυνα</div>':''}<b>⚡ Επίθεση vs άμυνα</b><br>${esc(adTxt(ad))}<div class="note" style="margin-top:3px">Σήμανση μόνο: δεν αλλάζει τις πιθανότητες (τα αναμενόμενα γκολ το περιέχουν ήδη).</div></div>`:'';return adh+preSec0(fx)}
+function preSec(fx){const ad=attDef(fx),adh=ad?`<div class="${ad.top?'adtopbox':''}" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid #b98cff;background:rgba(185,140,255,.1);color:#d4b8ff;font-size:13px">${ad.top?'<div class="adtt">🔥⚡ Top-3 επίθεση της λίγκας<br>απέναντι σε top-3 χειρότερη άμυνα</div>':''}<b>⚡ Επίθεση vs άμυνα</b><br>${esc(adTxt(ad))}<div class="note" style="margin-top:3px">Σήμανση μόνο: δεν αλλάζει τις πιθανότητες (τα αναμενόμενα γκολ το περιέχουν ήδη).</div></div>`:'';return adh+preSec0(fx)}
 function preSec0(fx){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H&&!A)return'';
   const rh=rankOf(fx,fx.teams.home.id),ra=rankOf(fx,fx.teams.away.id),pc0=(a,b)=>a!=null&&b?Math.round(a/b*100)+'%':'–',d1=x=>x==null?'–':(+x).toFixed(1);
   const fm=f=>{const L=String(f||'').slice(-5).split('');if(!L.length||!L[0])return'–';return'<span style="white-space:nowrap">'+L.map(c=>`<span style="display:inline-block;width:16px;height:18px;line-height:18px;border-radius:4px;margin:0 1px;font-size:11px;font-weight:700;text-align:center;color:#071;background:${c==='W'?'#1db954':c==='D'?'#c9c9c9':'#ff5a4e'}">${c==='W'?'Ν':c==='D'?'Ι':'Η'}</span>`).join('')+'</span>'};
