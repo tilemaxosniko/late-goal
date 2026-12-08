@@ -1,5 +1,5 @@
 {
- "updated": 1796727587069,
+ "updated": 1796727606091,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -787,7 +787,7 @@
    "ai": null,
    "act": null
   },
-  "since": 1796727587052,
+  "since": 1796727601512,
   "pend": 0
  },
  "stp": {
@@ -860,6 +860,23 @@
    }
   ],
   "wait": null
+ },
+ "pred": {
+  "t": 1796727606086,
+  "ou": [],
+  "late": [],
+  "hlate": [],
+  "nLive": 0,
+  "nHist": 0
+ },
+ "pchk": {
+  "n": 0,
+  "same": 0,
+  "hist": {
+   "ids": 627,
+   "done": 2,
+   "today": 16
+  }
  },
  "markets": [
   "Which team will score the 10th corner? (2 Way)",
