@@ -1,5 +1,5 @@
 {
- "updated": 1796737056449,
+ "updated": 1796737236798,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -901,65 +901,69 @@
   "w85": 0.4
  },
  "entry": {
-  "t": 1796733597404,
-  "nMatches": 0,
+  "t": 1796737236795,
+  "nMatches": 5,
   "rows": [
    {
     "k": "60'-64'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
+    "n": 1,
+    "odd": 1.43,
+    "hit": 1,
+    "roi": 42.5,
     "vn": 0,
     "vroi": null
    },
    {
     "k": "65'-67'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
-    "vn": 0,
-    "vroi": null
+    "n": 3,
+    "odd": 1.86,
+    "hit": 0.667,
+    "roi": 5,
+    "vn": 2,
+    "vroi": -23.8
    },
    {
     "k": "68'-70'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
+    "n": 3,
+    "odd": 1.47,
+    "hit": 0.667,
+    "roi": 1.7,
     "vn": 0,
     "vroi": null
    },
    {
     "k": "71'-73'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
+    "n": 4,
+    "odd": 1.51,
+    "hit": 0.25,
+    "roi": -63.7,
     "vn": 0,
     "vroi": null
    },
    {
     "k": "74'-76'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
+    "n": 4,
+    "odd": 1.62,
+    "hit": 0,
+    "roi": -100,
     "vn": 0,
     "vroi": null
    },
    {
     "k": "77'-80'",
-    "n": 0,
-    "odd": null,
-    "hit": null,
-    "roi": null,
-    "vn": 0,
-    "vroi": null
+    "n": 4,
+    "odd": 1.7,
+    "hit": 0,
+    "roi": -100,
+    "vn": 1,
+    "vroi": -100
    }
   ],
-  "wait": null
+  "wait": {
+   "n": 9,
+   "up": 0.074,
+   "down": 0.113
+  }
  },
  "pred": {
   "t": 1796734878709,
@@ -1011,8 +1015,8 @@
   "same": 5,
   "hist": {
    "ids": 627,
-   "done": 116,
-   "today": 135
+   "done": 118,
+   "today": 137
   }
  },
  "markets": [
