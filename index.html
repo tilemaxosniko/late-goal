@@ -906,6 +906,24 @@ async function runBt(){
 }
 function agg(rows){const n=rows.length;if(!n)return null;const mp=rows.reduce((a,r)=>a+r.p,0)/n,my=rows.reduce((a,r)=>a+r.y,0)/n;
   const b=rows.reduce((a,r)=>a+(r.p-r.y)**2,0)/n,b0=rows.reduce((a,r)=>a+(my-r.y)**2,0)/n;return{n,mp,my,b,skill:b0>0?1-b/b0:0}}
+let BBZ=LS.get('bbz','all'),BBG=LS.get('bbg','lg');
+function botBreak(){botLoad();if(!BOT||!BOT.bets)return sec('🤖 Ρομπότ: ανάλυση αποτελεσμάτων','<p class="note" style="margin:0">Δεν έχουν φορτώσει ακόμα τα δεδομένα του ρομπότ.</p>');
+  const z1=(BOT.bets||[]).map(b=>({...b,z:1,ko:b.t-((b.min||0)+15)*6e4})),z2=((BOT.z2&&BOT.z2.bets)||[]).map(b=>({...b,z:2,ko:b.t-(b.min||0)*6e4}));
+  const all=(BBZ==='z1'?z1:BBZ==='z2'?z2:z1.concat(z2)).filter(b=>b.res==='W'||b.res==='L');
+  const DAYS=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'],MON=['Ιαν','Φεβ','Μάρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοέ','Δεκ'];
+  const G={lg:['Λίγκα',b=>b.lg,null],wd:['Μέρα',b=>DAYS[new Date(b.ko).getDay()],k=>(DAYS.indexOf(k)+6)%7],hr:['Ώρα έναρξης',b=>{const h=new Date(b.ko).getHours(),a=h-h%2;return String(a).padStart(2,'0')+':00–'+String(a+2).padStart(2,'0')+':00'},k=>k],mo:['Μήνας',b=>{const d=new Date(b.ko);return MON[d.getMonth()]+' '+d.getFullYear()},null]};
+  const [lbl,key,ord]=G[BBG]||G.lg;const by={};for(const b of all)(by[key(b)]=by[key(b)]||[]).push(b);
+  const rows=Object.entries(by).map(([k,r])=>{const n=r.length,w=r.filter(b=>b.res==='W').length,flat=r.reduce((a,b)=>a+(b.res==='W'?b.odd-1:-1),0),pl=r.reduce((a,b)=>a+(b.res==='W'?b.stake*(b.odd-1):-b.stake),0),exp=r.reduce((a,b)=>a+(+b.p||0),0);return{k,n,w,roi:flat/n,pl,exp}});
+  rows.sort(ord?(a,b)=>ord(a.k)<ord(b.k)?-1:1:(a,b)=>b.n-a.n||b.roi-a.roi);
+  const tot=rows.reduce((a,r)=>({n:a.n+r.n,w:a.w+r.w,f:a.f+r.roi*r.n,pl:a.pl+r.pl,exp:a.exp+r.exp}),{n:0,w:0,f:0,pl:0,exp:0});
+  const chip=(id,v,t,cur)=>`<button data-${id}="${v}" style="font:600 13px inherit;padding:6px 12px;border-radius:999px;border:1px solid ${cur===v?'var(--lime)':'var(--line)'};background:${cur===v?'var(--lime)':'var(--card2)'};color:${cur===v?'#071':'var(--ink)'};cursor:pointer">${t}</button>`;
+  const cl=x=>x>0.004?'#1db954':x<-0.004?'var(--acc)':'var(--ink)',sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(Math.round(x*100))+'%';
+  const body=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${chip('bbz','all','Όλα',BBZ)}${chip('bbz','z1',"65'–80'",BBZ)}${chip('bbz','z2',"17'–30'",BBZ)}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${chip('bbg','lg','Λίγκα',BBG)}${chip('bbg','wd','Μέρα',BBG)}${chip('bbg','hr','Ώρα',BBG)}${chip('bbg','mo','Μήνας',BBG)}</div>
+${all.length?`<table class="bbt" style="font-size:13px"><tr><th>${lbl}</th><th class="n">Στοιχ.</th><th class="n">Κέρδη</th><th class="n">Αναμ.</th><th class="n">ROI €1</th><th class="n">Κύρια</th></tr>${rows.map(r=>`<tr><td>${esc(r.k)}</td><td class="n">${r.n}</td><td class="n">${Math.round(r.w/r.n*100)}%</td><td class="n note">${Math.round(r.exp/r.n*100)}%</td><td class="n" style="color:${cl(r.roi)};font-weight:700">${sg(r.roi)}</td><td class="n" style="color:${cl(r.pl)}">${r.pl>=0?'+':'−'}${eur(Math.abs(r.pl))}</td></tr>`).join('')}
+<tr style="font-weight:700;border-top:1px solid var(--line)"><td>Σύνολο</td><td class="n">${tot.n}</td><td class="n">${Math.round(tot.w/tot.n*100)}%</td><td class="n note">${Math.round(tot.exp/tot.n*100)}%</td><td class="n" style="color:${cl(tot.f)}">${sg(tot.f/tot.n)}</td><td class="n" style="color:${cl(tot.pl)}">${tot.pl>=0?'+':'−'}${eur(Math.abs(tot.pl))}</td></tr></table>`:'<p class="note">Δεν υπάρχουν ακόμα κλεισμένα στοιχήματα σε αυτή τη ζώνη.</p>'}
+<p class="note" style="margin:8px 0 0">Μόνο κλεισμένα στοιχήματα. «Κέρδη» = πόσα κέρδισαν, «Αναμ.» = πόσα περίμενε το μοντέλο. «ROI €1» = απόδοση αν έπαιζες €1 σε κάθε στοίχημα. «Κύρια» = κέρδος/ζημιά με τα ποσά του ρομπότ. Ώρα/μέρα = έναρξη του αγώνα (ώρα Ζυρίχης). Ομάδα με λιγότερα από 20 στοιχήματα είναι κυρίως τύχη.</p>`;
+  return sec('🤖 Ρομπότ: ανάλυση αποτελεσμάτων','<style>.bbt td.n,.bbt th.n{white-space:nowrap;padding-left:6px}.bbt td:first-child{font-size:12.5px;line-height:1.25}</style>'+body)}
 function renderBt(){
   const v=$('view');$('thrBox').style.display='flex';
   let h=`<div class="card"><b>Έλεγχος μοντέλου σε τελειωμένους αγώνες</b><p class="note">Για κάθε αγώνα κάνει την πρόβλεψη πριν τη σέντρα και στο 60', 70', 75' (με το σκορ και τις κόκκινες εκείνης της στιγμής, χωρίς xG) και τη συγκρίνει με το αν μπήκε γκολ μετά το όριο. Αλλάζεις όριο πάνω χωρίς νέα λήψη.</p>
@@ -940,7 +958,8 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
-  v.innerHTML=h;
+  v.innerHTML=botBreak()+h;
+  document.querySelectorAll('[data-bbz]').forEach(b=>b.onclick=()=>{BBZ=b.dataset.bbz;LS.set('bbz',BBZ);render()});document.querySelectorAll('[data-bbg]').forEach(b=>b.onclick=()=>{BBG=b.dataset.bbg;LS.set('bbg',BBG);render()});
   if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);render()};
   if($('calR'))$('calR').onclick=()=>{S.cal=null;try{localStorage.removeItem('cal')}catch(_){};render()};
   $('btd').onchange=()=>{BT.days=$('btd').value;LS.set('btDays',BT.days)};
@@ -1057,7 +1076,7 @@ function spark(){const S2=BETS.filter(b=>b.res).sort((a,b)=>(a.st||a.t)-(b.st||b
   const lo=Math.min(...pts,BK.floor),hi=Math.max(...pts,BK.start),W=300,H=70,X=i=>i/(pts.length-1)*W,Y=v=>H-4-(v-lo)/((hi-lo)||1)*(H-8);
   return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:70px;margin-top:8px" aria-label="Πορεία ταμείου"><line x1="0" x2="${W}" y1="${Y(BK.start)}" y2="${Y(BK.start)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 4"/><line x1="0" x2="${W}" y1="${Y(BK.floor)}" y2="${Y(BK.floor)}" stroke="rgba(255,90,78,.5)" stroke-dasharray="2 4"/><polyline fill="none" stroke="${x>=BK.start?'#1db954':'#ff5a4e'}" stroke-width="2.5" points="${pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/></svg>`}
 const BOT_URL='https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/bets.json';let BOT=LS.get('botc',null),botT=0;
-async function botLoad(){if(Date.now()-botT<60000)return;botT=Date.now();try{const r=await fetch(BOT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;BOT=await r.json();LS.set('botc',BOT);if(tab==='bk')render()}catch(_){}}
+async function botLoad(){if(Date.now()-botT<60000)return;botT=Date.now();try{const r=await fetch(BOT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;BOT=await r.json();LS.set('botc',BOT);if(tab==='bk'||tab==='bt')render()}catch(_){}}
 function botExtra(){if(!BOT.strats)return'';const sg=x=>(x>0.004?'+':x<-0.004?'−':'')+eur(Math.abs(x)).replace('−',''),cl=x=>x>0.004?'#1db954':x<-0.004?'var(--acc)':'var(--ink)';
   let o='';if(BOT.report)o+=`<div style="margin:6px 0 12px;padding:12px;border-radius:14px;border:1px solid #ffd23f;background:rgba(255,210,63,.08)"><b>📊 Αναφορά εβδομάδας</b><p style="margin:6px 0 0">${esc(BOT.report.rec)}</p><p class="note" style="margin:6px 0 0">Καλύτερη στρατηγική: ${esc(BOT.report.best)}${BOT.report.good.length?' · Καλές λίγκες: '+BOT.report.good.map(esc).join(', '):''}${BOT.report.bad.length?' · Κακές λίγκες: '+BOT.report.bad.map(esc).join(', '):''}</p></div>`;
   o+=`<p class="note" style="margin:10px 0 4px;font-weight:700">Σύγκριση στρατηγικών (ξεκινούν όλες από €100)</p><table><tr><th>Στρατηγική</th><th class="n">Ταμείο</th><th class="n">ROI</th><th class="n">Κ/Χ</th></tr>${BOT.strats.map(s=>`<tr><td>${esc(s.name)}<br><span class="note">${esc(s.desc)}</span></td><td class="n" style="color:${cl(s.pl)}">${eur(s.bank)}</td><td class="n" style="color:${cl(s.pl)}">${s.roi}%</td><td class="n">${s.w}/${s.l}</td></tr>`).join('')}</table>`;
