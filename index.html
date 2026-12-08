@@ -717,7 +717,7 @@ function needGoal(fx){const st=fx.fixture.status;if(!['1H','HT','2H','ET'].inclu
   return out.length?{kind:'tbl',t:out.join(' · '),f:1.05}:null}
 // ---- Signal agreement: how many live signals point the same way right now (display + measuring only)
 function signals(fx,r){r=r||realIdx(fx);if(!r)return null;const L=[];
-  for(const [l,f] of r.F){if(/^Διαιτητής/.test(l))continue;if(/^Δείκτης γκολ/.test(l)){const g=goalIdx(fx);if(g&&!g.wait){if(g.idx>=50)L.push([g.idx>=70?'🔥 Δείκτης '+g.idx:'🌡 Δείκτης '+g.idx,1]);else if(g.idx<25)L.push(['Δείκτης χαμηλός '+g.idx,-1])}continue}
+  for(const [l,f] of r.F){if(/^Διαιτητής|^0-0/.test(l))continue;if(/^Δείκτης γκολ/.test(l)){const g=goalIdx(fx);if(g&&!g.wait){if(g.idx>=50)L.push([g.idx>=70?'🔥 Δείκτης '+g.idx:'🌡 Δείκτης '+g.idx,1]);else if(g.idx<25)L.push(['Δείκτης χαμηλός '+g.idx,-1])}continue}
     if(f>=1.03)L.push([l,1]);else if(f<=0.97)L.push([l,-1])}
   const mv=oddMove(fx);if(mv&&mv.sig)L.push([mv.sig<0?'📉 Η αγορά ξέρει κάτι':'💎 Πίεση, απόδοση δεν πέφτει',1]);
   const pos=L.filter(x=>x[1]>0).length,neg=L.filter(x=>x[1]<0).length;return{pos,neg,sc:pos-neg,L}}
@@ -769,9 +769,10 @@ function realIdx(fx){const st=fx.fixture.status.short;if(!['1H','HT','2H','ET'].
   {const fv=favNW(fx);if(fv)F.push(['⭐ Φαβορί δεν κερδίζει ('+fv.name+')',fv.losing?1.10:1.08])}
   try{const tm=timing(fx,predict(fx,true).o);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (λεπτά που μένουν)',tm.f])}catch(_){}
   {const w=wxF(S.wx[fx.fixture.id]);if(w)F.push(w)}
-  {const el=fx.fixture.status.elapsed||0;if(st==='2H'&&el>=60&&(fx.goals.home??0)===0&&(fx.goals.away??0)===0)F.push(['0-0 μετά το 60\' (ιστορικά λιγότερα γκολ)',0.85])}
   {const ac=accel(fx);if(ac&&ac.dir)F.push([ac.dir>0?'🚀 Πίεση ανεβαίνει (5\' vs 5\')':'↘ Πίεση πέφτει (5\' vs 5\')',ac.dir>0?1.06:0.95])}
   {const ng=needGoal(fx);if(ng&&ng.f!==1)F.push(['🎯 '+ng.t,ng.f])}
+  // 0-0 after 60': history says ~20% fewer goals than the model; the part already covered by quiet factors (low goal index, closed match) is not counted again
+  {const el=fx.fixture.status.elapsed||0;if(st==='2H'&&el>=60&&(fx.goals.home??0)===0&&(fx.goals.away??0)===0){const q=F.filter(([l,f])=>f<1&&(/^Δείκτης γκολ/.test(l)||/^🔒/.test(l))).reduce((a,x)=>a*x[1],1),z=Math.min(1,Math.max(0.85,0.80/q));if(z<0.995)F.push(['0-0 μετά το 60\' (ιστορικά λιγότερα γκολ)',z])}}
   let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
   const P=1-Math.pow(1-Math.min(0.9999,P0),mult);return{P,P0,F,mult}}
 function riLog(fx,r){if(!r)return;const m=(fx.fixture.status.elapsed||0);if(m>88)return;const k=fx.fixture.id+'_'+Math.floor(m/5);if(S.ril.some(x=>x.k===k))return;
