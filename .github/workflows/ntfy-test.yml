@@ -1,0 +1,21 @@
+name: ntfy-test
+on:
+  push:
+    branches: [claude/ntfy-test]
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send one test notification
+        env:
+          T: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          d={"topic":os.environ["T"],"title":"💰 Πραγματικό στοίχημα · ΔΟΚΙΜΗ","priority":5,"tags":["moneybag","test_tube"],
+             "message":"ΔΟΚΙΜΗ – όχι πραγματικό σήμα\nFC Zürich – Basel · 71' · 1-1\nOver 2.5 (γκολ ως το τέλος)\nΕλάχιστη απόδοση Sporttip: 1.85\nΠοσό: €3.00 (¼ Kelly)\nΠιθανότητα μοντέλου 62% · value +14%\nΙσχύει ως το 76' ή αν αλλάξει το σκορ",
+             "click":"https://tilemaxosniko.github.io/late-goal/",
+             "actions":[{"action":"view","label":"Άνοιξε τον αγώνα","url":"https://tilemaxosniko.github.io/late-goal/"}]}
+          r=urllib.request.urlopen(urllib.request.Request("https://ntfy.sh",data=json.dumps(d).encode(),headers={"Content-Type":"application/json"}))
+          print("status",r.status)
+          PY
