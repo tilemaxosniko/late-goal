@@ -45,7 +45,7 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
     try{row.pl=r2(predict(fx,true).any)}catch(_){}try{row.pr=r2(predictRest(fx))}catch(_){}
     if(st.short==='1H'){try{row.p1=r2(LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any)}catch(_){}}
     try{const q=realIdx(fx);if(q){row.ri=r2(q.P);row.rf=q.F.map(x=>[x[0],r2(x[1])]);const sq=signals(fx,q);if(sq)row.sg=[sq.pos,sq.neg]}}catch(_){}try{const ac=accel(fx);if(ac)row.ac=[ac.dir,r2(ac.n),r2(ac.p)]}catch(_){}try{const ng=needGoal(fx);if(ng)row.ng=[ng.kind,ng.f]}catch(_){}
-    try{const g=goalIdx(fx);if(g&&!g.wait)row.gi=g.idx}catch(_){}try{const a=aiP(fx);if(a)row.ai=r2(a.P);if(st.short==='1H'){const a1=aiP(fx,true);if(a1)row.ai1=r2(a1.P)}}catch(_){}
+    try{const g=goalIdx(fx);if(g&&!g.wait)row.gi=g.idx}catch(_){}try{const a=aiP(fx);if(a){row.ai=r2(a.raw);if(a.arch)row.aif=r2(a.P)}if(st.short==='1H'){const a1=aiP(fx,true);if(a1)row.ai1=r2(a1.raw)}}catch(_){}
     const od=S.lodds[id];if(od){row.ov=over(od,false);if(st.short==='1H')row.o1=over(od,true)}
     if(st.short==='2H'&&(st.elapsed||0)>=70&&(st.elapsed||0)<=76&&!AT[id]){let tr=0;try{const ad=attDef(fx);tr=ad?(ad.top?2:1):0}catch(_){}AT[id]={tr,m:st.elapsed,pb:row.pr,ri:row.ri??null,ai:row.ai??null,t:now,res:null}}
     if(st.short==='2H'){try{const sp=predict(fx,true).o.sp,el=st.elapsed||0,q=SP[id]||(SP[id]={t:now,mx:0});if(sp){if(el>=74&&el<=79&&q.p75==null)q.p75=sp.est;if(el>=84&&el<=89&&q.p85==null)q.p85=sp.est}if(el>=90)q.mx=Math.max(q.mx||0,st.extra||0)}catch(_){}}
