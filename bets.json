@@ -1,5 +1,5 @@
 {
- "updated": 1796740901418,
+ "updated": 1796741082154,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -1053,8 +1053,8 @@
   "same": 5,
   "hist": {
    "ids": 627,
-   "done": 164,
-   "today": 186
+   "done": 166,
+   "today": 188
   }
  },
  "markets": [
@@ -1199,6 +1199,7 @@
   "Asian Handicap Converted Penalties",
   "Total Converted Penalties - Goal Line",
   "Last Penalty Scorer in Shootout",
-  "Away 4th Goal in Interval"
+  "Away 4th Goal in Interval",
+  "Penalties Shootout Winner"
  ]
 }
