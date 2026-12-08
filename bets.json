@@ -1,5 +1,5 @@
 {
- "updated": 1796758561869,
+ "updated": 1796758742402,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -985,21 +985,21 @@
    },
    {
     "tr": 0,
-    "n": 19,
-    "pb": 0.496,
-    "ri": 0.476,
-    "act": 0.684
+    "n": 20,
+    "pb": 0.49,
+    "ri": 0.47,
+    "act": 0.7
    }
   ],
   "ai": {
-   "n": 20,
-   "pb": 0.2505,
-   "ri": 0.276,
-   "ai": 0.2485,
-   "act": 0.7
+   "n": 21,
+   "pb": 0.2576,
+   "ri": 0.2826,
+   "ai": 0.2541,
+   "act": 0.714
   },
   "since": 1796732876125,
-  "pend": 3
+  "pend": 2
  },
  "stp": {
   "n": 20,
@@ -1144,8 +1144,8 @@
   "nHist": 160
  },
  "pchk": {
-  "n": 20,
-  "same": 20,
+  "n": 21,
+  "same": 21,
   "hist": {
    "ids": 627,
    "done": 178,
@@ -1296,6 +1296,12 @@
   "Last Penalty Scorer in Shootout",
   "Away 4th Goal in Interval",
   "Penalties Shootout Winner",
-  "Away 5th Goal in Interval"
+  "Away 5th Goal in Interval",
+  "Away Total Shots",
+  "Total Shots",
+  "Home Total Shots",
+  "Home Total shots on goal",
+  "Away Total shots on goal",
+  "Total shots on goal"
  ]
 }
