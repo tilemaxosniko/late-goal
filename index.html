@@ -1034,6 +1034,12 @@ async function runBt(){
 function agg(rows){const n=rows.length;if(!n)return null;const mp=rows.reduce((a,r)=>a+r.p,0)/n,my=rows.reduce((a,r)=>a+r.y,0)/n;
   const b=rows.reduce((a,r)=>a+(r.p-r.y)**2,0)/n,b0=rows.reduce((a,r)=>a+(my-r.y)**2,0)/n;return{n,mp,my,b,skill:b0>0?1-b/b0:0}}
 let BBZ=LS.get('bbz','all'),BBG=LS.get('bbg','lg');
+function adBt(){botLoad();const A=BOT&&BOT.adT;const pc2=x=>x==null?'–':Math.round(x*100)+'%';
+  const L=[[2,'🔥⚡ Top-3 vs top-3'],[1,'⚡ Επίθεση vs άμυνα'],[0,'Όλοι οι άλλοι']];
+  const rows=L.map(([tr,l])=>{const r=A&&A.rows?A.rows.find(x=>x.tr===tr):null,n=r?r.n:0,d=r&&n?r.act-r.pb:null;
+    return`<tr><td>${l}</td><td class="n">${n}</td><td class="n">${n?pc2(r.pb):'–'}</td><td class="n">${n?pc2(r.ri):'–'}</td><td class="n" style="${d!=null&&n>=30?`color:${d>0.05?'#1db954':d<-0.05?'#ff6b5e':'inherit'}`:''}">${n?pc2(r.act):'–'}</td></tr>`}).join('');
+  return sec('⚡ Επίθεση vs άμυνα · γκολ μετά το 70\'',`<table class="bbt"><tr><th>Αγώνες</th><th class="n">n</th><th class="n">Βασικό</th><th class="n">Real Index</th><th class="n">Πραγματικό</th></tr>${rows}</table>
+<p class="note">Το ρομπότ κρατάει κάθε αγώνα όταν φτάνει στο 70' (ως το 76'): τι έδιναν το βασικό μοντέλο και το Real Index για γκολ ως τη λήξη, και μετά τον αγώνα αν ήρθε γκολ. Γεμίζει ακόμα κι αν η εφαρμογή είναι κλειστή. Αν το «Πραγματικό» στα ⚡/🔥⚡ είναι σταθερά πάνω από τις προβλέψεις (με 30+ αγώνες γίνεται πράσινο), αξίζει να μπει στο Real Index.${A&&A.pend?` Σε αναμονή αποτελέσματος: ${A.pend}.`:''}${A&&A.since?` Από ${new Date(A.since).toLocaleDateString('el-CH')}.`:' Ξεκινάει με την επόμενη ενημέρωση του ρομπότ.'}</p>`)}
 function botBreak(){botLoad();if(!BOT||!BOT.bets)return sec('🤖 Ρομπότ: ανάλυση αποτελεσμάτων','<p class="note" style="margin:0">Δεν έχουν φορτώσει ακόμα τα δεδομένα του ρομπότ.</p>');
   const z1=(BOT.bets||[]).map(b=>({...b,z:1,ko:b.t-((b.min||0)+15)*6e4})),z2=((BOT.z2&&BOT.z2.bets)||[]).map(b=>({...b,z:2,ko:b.t-(b.min||0)*6e4}));
   const all=(BBZ==='z1'?z1:BBZ==='z2'?z2:z1.concat(z2)).filter(b=>b.res==='W'||b.res==='L');
@@ -1085,7 +1091,7 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
-  v.innerHTML=botBreak()+h;
+  v.innerHTML=botBreak()+adBt()+h;
   document.querySelectorAll('[data-bbz]').forEach(b=>b.onclick=()=>{BBZ=b.dataset.bbz;LS.set('bbz',BBZ);render()});document.querySelectorAll('[data-bbg]').forEach(b=>b.onclick=()=>{BBG=b.dataset.bbg;LS.set('bbg',BBG);render()});
   if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);render()};
   if($('calR'))$('calR').onclick=()=>{S.cal=null;try{localStorage.removeItem('cal')}catch(_){};render()};

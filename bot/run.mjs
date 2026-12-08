@@ -32,7 +32,7 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{const open2=globalThis.open
   bkSave();try{await settleBets()}catch(_){}bkSave();
   const z2=await zone2(open2);let rec=null;try{rec=await recorder()}catch(e){rec={err:String(e&&e.message||e),rows:[],results:[]}}
   return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2,rec}};
-async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recOpen',{}),M=LS.get('recMeta',{});
+async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recOpen',{}),M=LS.get('recMeta',{}),AT=LS.get('adT',{});
   const r2=x=>x==null||!isFinite(x)?null:Math.round(x*1000)/1000;
   const over=(od,h1)=>{const out=[];for(const bt of od||[]){const n=bt.name||'';const is1=/(1st|first) *half/i.test(n);if(h1!==is1)continue;if(!/over.?under/i.test(n)||/team|home|away|corner|card|asian|handicap|2nd|second/i.test(n))continue;
     for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=parseFloat(v.handicap!=null&&v.handicap!==''?v.handicap:String(v.value).replace(/[^0-9.]/g,''));const odd=parseFloat(v.odd);if(hc>=0&&odd>1)out.push([hc,odd])}}return out.sort((a,b)=>a[0]-b[0]).slice(0,6)};
@@ -47,15 +47,20 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
     try{const q=realIdx(fx);if(q){row.ri=r2(q.P);row.rf=q.F.map(x=>[x[0],r2(x[1])]);const sq=signals(fx,q);if(sq)row.sg=[sq.pos,sq.neg]}}catch(_){}try{const ac=accel(fx);if(ac)row.ac=[ac.dir,r2(ac.n),r2(ac.p)]}catch(_){}try{const ng=needGoal(fx);if(ng)row.ng=[ng.kind,ng.f]}catch(_){}
     try{const g=goalIdx(fx);if(g&&!g.wait)row.gi=g.idx}catch(_){}
     const od=S.lodds[id];if(od){row.ov=over(od,false);if(st.short==='1H')row.o1=over(od,true)}
+    if(st.short==='2H'&&(st.elapsed||0)>=70&&(st.elapsed||0)<=76&&!AT[id]){let tr=0;try{const ad=attDef(fx);tr=ad?(ad.top?2:1):0}catch(_){}AT[id]={tr,m:st.elapsed,pb:row.pr,ri:row.ri??null,t:now,res:null}}
     rows.push(row)}
   const liveIds=new Set(S.live.map(f=>f.fixture.id));const need=Object.keys(O).map(Number).filter(id=>!liveIds.has(id)&&now-O[id]>5*6e4);
   for(let i=0;i<Math.min(need.length,40);i+=20){try{const R=await api('/fixtures?ids='+need.slice(i,i+20).join('-'));
     for(const f of R||[]){const sh=f.fixture.status.short,id=f.fixture.id;if(!['FT','AET','PEN','AWD','WO','CANC','ABD','PST'].includes(sh))continue;
       const G=(f.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,e.team&&e.team.id===f.teams.home.id?'h':'a',/own/i.test(e.detail||'')?'og':/pen/i.test(e.detail||'')?'p':'']);
       const R2=(f.events||[]).filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,e.team&&e.team.id===f.teams.home.id?'h':'a']);
+      if(AT[id]&&AT[id].res==null){if(['FT','AET','PEN'].includes(sh))AT[id].res=G.some(x=>x[0]+x[1]/100>AT[id].m)?1:0;else delete AT[id]}
       results.push({k:'r',id,t:now,st:sh,ht:[f.score?.halftime?.home??null,f.score?.halftime?.away??null],ft:[f.score?.fulltime?.home??f.goals.home,f.score?.fulltime?.away??f.goals.away],g:G,rc:R2,x1:f.fixture.status.extra||null});delete O[id]}}catch(_){}}
   for(const id in O)if(now-O[id]>8*36e5)delete O[id];for(const id in M)if(now-M[id]>2*864e5)delete M[id];
-  LS.set('recOpen',O);LS.set('recMeta',M);return{rows,results}}
+  for(const id in AT)if(now-AT[id].t>45*864e5)delete AT[id];LS.set('adT',AT);
+  const sum=[2,1,0].map(tr=>{const L=Object.values(AT).filter(x=>x.tr===tr&&x.res!=null&&x.pb!=null);const n=L.length,av=k=>n?Math.round(1000*L.reduce((a,x)=>a+(x[k]??x.pb),0)/n)/1000:null;return{tr,n,pb:av('pb'),ri:av('ri'),act:n?Math.round(1000*L.reduce((a,x)=>a+x.res,0)/n)/1000:null}});
+  const first=Object.values(AT).reduce((a,x)=>Math.min(a,x.t),now);
+  LS.set('recOpen',O);LS.set('recMeta',M);return{rows,results,adT:{rows:sum,since:first,pend:Object.values(AT).filter(x=>x.res==null).length}}}
 async function underdog(fx){const id=fx.fixture.id,MW=LS.get('mw')||{};let c=MW[id];
   if(!c){c={t:Date.now()};try{const r=await api('/odds?fixture='+id);let h=[],a=[];for(const bm of (r[0]?.bookmakers||[])){const b=(bm.bets||[]).find(x=>/^Match Winner$/i.test(x.name));if(!b)continue;const H=b.values.find(v=>v.value==='Home'),A=b.values.find(v=>v.value==='Away');if(H&&A){h.push(+H.odd);a.push(+A.odd)}}
     if(h.length){c.h=h.reduce((x,y)=>x+y,0)/h.length;c.a=a.reduce((x,y)=>x+y,0)/a.length}}catch(_){}
@@ -149,5 +154,6 @@ fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),
   staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),sg:b.sg??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null})),strats,an,report,
   z2:{start:meta.start2,end:end2,open:open2,bank:+z.bank.toFixed(2),wins:z.bets.filter(b=>b.res==='W').length,losses:z.bets.filter(b=>b.res==='L').length,pending:z.bets.filter(b=>!b.res).length,staked:+z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
     bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
+  adT:(r.rec&&r.rec.adT)||null,
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
