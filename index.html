@@ -1164,7 +1164,7 @@ ${tr?`<table><tr><th>Γραμμή</th><th class="n">Απόδοση</th><th class
   `<p class="note">Οι αποδόσεις έρχονται από το API-Football μαζί με την ενημέρωση κάθε λεπτού, χωρίς επιπλέον κλήσεις. ⛔ = κλειστή αγορά. Για Over πάνω από ένα γκολ ακόμα (π.χ. +1.5) η δίκαιη απόδοση είναι πιο χοντρική εκτίμηση.</p>`}
 function renderRi(){$('thrBox').style.display='none';const v=$('view');
   const arr=S.live.map(f=>({f,q:realIdx(f)})).filter(x=>x.q).sort((a,b)=>b.q.P-a.q.P);
-  const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">Real Index</b> · πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη, με όλους τους παράγοντες. Ταξινόμηση από το πιο πιθανό.</div>`;
+  const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">Real Index</b> · πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη, με όλους τους παράγοντες. Ταξινόμηση από το πιο πιθανό. Δίπλα φαίνεται και το <b style="color:var(--ink)">🤖 AI</b> (μοντέλο εκπαιδευμένο σε ${AIM.n} ιστορικούς αγώνες), μόνο όσο παίζεται ο αγώνας.</div>`;
   if(!arr.length){v.innerHTML=head+'<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const sg=f=>(f>=1?'+':'')+Math.round((f-1)*100)+'%';
   v.innerHTML=head+arr.map(({f,q})=>{const st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'";
@@ -1173,7 +1173,7 @@ function renderRi(){$('thrBox').style.display='none';const v=$('view');
 <div class="mrow"><div class="tms"><div class="tm">${f.teams.home.logo?`<img src="${esc(f.teams.home.logo)}" alt="" loading="lazy">`:''}<span class="nm">${esc(f.teams.home.name)}</span></div><div class="tm">${f.teams.away.logo?`<img src="${esc(f.teams.away.logo)}" alt="" loading="lazy">`:''}<span class="nm">${esc(f.teams.away.name)}</span></div></div>
 <div class="scs"><span>${f.goals.home??0}</span><span>${f.goals.away??0}</span></div>
 <div class="ring" style="--p:${q.P.toFixed(3)};--c:${pcol(q.P)}"><div><b>${pc(q.P)}</b><small>@${q.P>0.01?(1/q.P).toFixed(2):'–'}</small></div></div></div>
-<div class="det"><span>βασικό ως τη λήξη ${pc(q.P0)}</span>${q.F.length?`<span>παράγοντες ${sg(q.mult)}</span>`:'<span>χωρίς επιπλέον παράγοντες</span>'}${ch}</div></div>`}).join('');
+<div class="det">${(ai=>ai?`<span style="background:rgba(77,184,255,.16);border:1px solid rgba(77,184,255,.5);color:var(--ink)">🤖 AI ${pc(ai.P)}</span>`:'')(aiP(f))}<span>βασικό ως τη λήξη ${pc(q.P0)}</span>${q.F.length?`<span>παράγοντες ${sg(q.mult)}</span>`:'<span>χωρίς επιπλέον παράγοντες</span>'}${ch}</div></div>`}).join('');
 }
 function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}},60000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}});
