@@ -1,5 +1,5 @@
 {
- "updated": 1796727962904,
+ "updated": 1796728142664,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -787,7 +787,7 @@
    "ai": null,
    "act": null
   },
-  "since": 1796727961695,
+  "since": 1796728141522,
   "pend": 0
  },
  "stp": {
@@ -874,8 +874,8 @@
   "same": 0,
   "hist": {
    "ids": 627,
-   "done": 6,
-   "today": 20
+   "done": 8,
+   "today": 22
   }
  },
  "markets": [
