@@ -64,7 +64,7 @@ async function underdog(fx){const id=fx.fixture.id,MW=LS.get('mw')||{};let c=MW[
   try{const st=await standings(fx.league.id,fx.league.season);const H=st.rows.find(r=>r.id===fx.teams.home.id),A=st.rows.find(r=>r.id===fx.teams.away.id);
     if(H&&A&&H.pl>0&&A.pl>0){const sg=H.g===A.g;const hw=sg?H.r:-(H.p/H.pl),aw=sg?A.r:-(A.p/A.pl);if(hw!==aw)return{s:hw>aw?'h':'a',by:'table',h:H.r,a:A.r}}}catch(_){}
   return null}
-async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),placed=[];
+async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),placed=[];try{clvUpd(B1,true)}catch(_){}
   const pl1=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bank1=()=>100+B1.reduce((a,b)=>a+pl1(b),0);
   for(const id in S.lodds)for(const bt of S.lodds[id]||[]){const n=bt.name||'';if(Object.keys(mk).length<150||mk[n])mk[n]=(mk[n]||0)+1}
   const need=[];
@@ -145,8 +145,8 @@ for(const k of ['teams2','snap','gi','ril'])if(store[k]&&store[k].length>2e6)del
 fs.writeFileSync(stF,JSON.stringify(store));
 const B=r.bets,done=B.filter(b=>b.res),w=B.filter(b=>b.res==='W').length,l=B.filter(b=>b.res==='L').length;
 fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),start:meta.start,end:meta.start+DAYS*864e5,open,startBank:r.bk.start,cap:r.bk.cap,maxDay:r.bk.maxDay,stopDay:r.bk.stopDay,bank:+r.bank.toFixed(2),
-  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),res:b.res||null})),strats,an,report,
+  staked:+done.reduce((a,b)=>a+b.stake,0).toFixed(2),wins:w,losses:l,pending:B.length-done.length,bets:B.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,ri:b.ri==null?null:+(+b.ri).toFixed(3),c5:b.c5??null,cp:b.cp??null,res:b.res||null})),strats,an,report,
   z2:{start:meta.start2,end:end2,open:open2,bank:+z.bank.toFixed(2),wins:z.bets.filter(b=>b.res==='W').length,losses:z.bets.filter(b=>b.res==='L').length,pending:z.bets.filter(b=>!b.res).length,staked:+z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
-    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
+    bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
