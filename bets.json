@@ -1,5 +1,5 @@
 {
- "updated": 1796736517175,
+ "updated": 1796736696136,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -1011,8 +1011,8 @@
   "same": 5,
   "hist": {
    "ids": 627,
-   "done": 110,
-   "today": 129
+   "done": 112,
+   "today": 131
   }
  },
  "markets": [
@@ -1144,6 +1144,16 @@
   "Both Teams To Score (ET)",
   "Extra Time Asian Corners (1st Half)",
   "1x2 Extra Time (1st Half)",
-  "Over/Under Extra Time (1st Half)"
+  "Over/Under Extra Time (1st Half)",
+  "Last Penalty Score/Miss",
+  "Away Penalty Shootout",
+  "Home Penalty Shootout",
+  "Total Converted Penalties",
+  "Total Penalties in Shootout",
+  "Correct Score in Shootouts",
+  "Away Total Converted Penalties",
+  "Home Total Converted Penalties",
+  "Sudden Death",
+  "Asian Handicap Converted Penalties"
  ]
 }
