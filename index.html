@@ -769,6 +769,7 @@ function realIdx(fx){const st=fx.fixture.status.short;if(!['1H','HT','2H','ET'].
   {const fv=favNW(fx);if(fv)F.push(['⭐ Φαβορί δεν κερδίζει ('+fv.name+')',fv.losing?1.10:1.08])}
   try{const tm=timing(fx,predict(fx,true).o);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (λεπτά που μένουν)',tm.f])}catch(_){}
   {const w=wxF(S.wx[fx.fixture.id]);if(w)F.push(w)}
+  {const el=fx.fixture.status.elapsed||0;if(st==='2H'&&el>=60&&(fx.goals.home??0)===0&&(fx.goals.away??0)===0)F.push(['0-0 μετά το 60\' (ιστορικά λιγότερα γκολ)',0.85])}
   {const ac=accel(fx);if(ac&&ac.dir)F.push([ac.dir>0?'🚀 Πίεση ανεβαίνει (5\' vs 5\')':'↘ Πίεση πέφτει (5\' vs 5\')',ac.dir>0?1.06:0.95])}
   {const ng=needGoal(fx);if(ng&&ng.f!==1)F.push(['🎯 '+ng.t,ng.f])}
   let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
