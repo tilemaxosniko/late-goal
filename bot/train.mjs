@@ -6,10 +6,11 @@ const DATA=process.argv[2]||'bot-data',RD=path.join(DATA,'rec'),OUT=path.join(DA
 const MIN_ADJ=300,MIN_ENS=500,LG_L2=600,ODD_MARGIN=1.05;
 const rd=f=>fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(_){return null}}).filter(Boolean);
 const files=fs.existsSync(RD)?fs.readdirSync(RD):[];
-const R={},MT={},rows=[];
+const R={},MT={},rows=[],EP={};
+const ouP=s=>{const m=/^([+-])\s*(\d+(?:\.\d+)?)$/.exec(String(s||'').trim());return m?(m[1]==='+'?1:-1):0};const pn=x=>{const v=parseFloat(String(x==null?'':x));return isFinite(v)?v:null};
 for(const f of files){const L=rd(path.join(RD,f));
   if(f.startsWith('results-')){for(const r of L)if(['FT','AET','PEN'].includes(r.st)&&r.ft&&r.ft[0]!=null)R[r.id]=r;continue}
-  for(const r of L){if(r.k==='m')MT[r.id]=r;else if(r.k==='s')rows.push(r)}}
+  for(const r of L){if(r.k==='m')MT[r.id]=r;else if(r.k==='s')rows.push(r);else if(r.k==='p'&&r.e&&!EP[r.id])EP[r.id]=r.e}}
 const cl=p=>Math.log(-Math.log(1-Math.min(0.99999,Math.max(1e-5,p))));
 const inv=e=>1-Math.exp(-Math.exp(Math.max(-8,Math.min(3,e))));
 const brier=(P,Y)=>P.reduce((a,p,i)=>a+(p-Y[i])**2,0)/Math.max(1,P.length);
@@ -30,13 +31,13 @@ function build(h1){const seen=new Set(),S=[];
     const k=r.id+':'+Math.round(m/5);if(seen.has(k))continue;seen.add(k);
     const g=(r.g[0]||0)+(r.g[1]||0),y=h1?((res.ht&&res.ht[0]!=null)?((res.ht[0]+res.ht[1])>g?1:0):null):((res.ft[0]+res.ft[1])>g?1:0);if(y==null)continue;
     const odd=overOdd(h1?r.o1:r.ov,g+0.5),pm=odd?Math.min(0.97,1/(odd*ODD_MARGIN)):null;
-    S.push({id:r.id,t:r.t,m,y,a,b,ri:h1?null:r.ri,lg:MT[r.id]?String(MT[r.id].lg):'?',ho:pm!=null?1:0,xo:pm!=null?cl(pm)-cl(a):0,dr:r.dr?1:0,ss:r.ssi?1:0})}
+    S.push({id:r.id,t:r.t,m,y,a,b,ri:h1?null:r.ri,lg:MT[r.id]?String(MT[r.id].lg):'?',ho:pm!=null?1:0,xo:pm!=null?cl(pm)-cl(a):0,dr:r.dr?1:0,ss:r.ssi?1:0,eo:EP[r.id]?ouP(EP[r.id].ou):0,ei:EP[r.id]&&pn(EP[r.id].ph)!=null&&pn(EP[r.id].pa)!=null?Math.abs(pn(EP[r.id].ph)-pn(EP[r.id].pa))/100:0})}
   return S}
 function train(h1){const S=build(h1),ids=[...new Set(S.map(s=>s.id))];const first={};for(const s of S)first[s.id]=Math.min(first[s.id]??Infinity,s.t);
   ids.sort((x,y)=>first[x]-first[y]);const out={nMatches:ids.length,nRows:S.length,adj:{active:false},ens:{active:false}};if(ids.length<50)return out;
   const cut=new Set(ids.slice(Math.floor(ids.length*0.75)));const tr=S.filter(s=>!cut.has(s.id)),te=S.filter(s=>cut.has(s.id));
   const cnt={};for(const s of S)cnt[s.lg]=(cnt[s.lg]||0)+1;const LGS=Object.keys(cnt).filter(k=>k!=='?'&&cnt[k]>=40);
-  const XA=s=>[1,s.ho,s.xo,s.dr,s.ss,...LGS.map(k=>s.lg===k?1:0)],LA=[2,2,2,5,5,...LGS.map(()=>LG_L2)];
+  const XA=s=>[1,s.ho,s.xo,s.dr,s.ss,s.eo,s.ei,...LGS.map(k=>s.lg===k?1:0)],LA=[2,2,2,5,5,5,5,...LGS.map(()=>LG_L2)];
   const XE=h1?(s=>[1,cl(s.b),cl(s.a)]):(s=>[1,cl(s.b),cl(s.ri??s.b),cl(s.a)]),LE=h1?[1,5,5]:[1,5,5,5];const OE=S0=>S0.map(()=>0);
   const Y=S0=>S0.map(s=>s.y),OA=S0=>S0.map(s=>cl(s.a));
   const yt=Y(te),hold={n:te.length,ai:brier(te.map(s=>s.a),yt),base:brier(te.map(s=>s.b),yt)};if(!h1)hold.ri=brier(te.map(s=>s.ri??s.b),yt);
@@ -44,7 +45,7 @@ function train(h1){const S=build(h1),ids=[...new Set(S.map(s=>s.id))];const firs
   // ensemble: shrink toward "AI only" by fitting on the AI offset
   const bE=fit(tr.map(XE),Y(tr),OE(tr).map((_,i)=>0),LE);hold.ens=brier(pred(te.map(XE),OE(te),bE),yt);
   for(const k in hold)if(k!=='n')hold[k]=+hold[k].toFixed(5);out.hold=hold;
-  if(ids.length>=MIN_ADJ&&hold.adj<hold.ai){const b=fit(S.map(XA),Y(S),OA(S),LA);out.adj={active:true,a:b.slice(0,3).map(x=>+x.toFixed(4)),f:{dr:+b[3].toFixed(4),ss:+b[4].toFixed(4)},lg:Object.fromEntries(LGS.map((k,i)=>[k,+b[5+i].toFixed(4)]))}}
+  if(ids.length>=MIN_ADJ&&hold.adj<hold.ai){const b=fit(S.map(XA),Y(S),OA(S),LA);out.adj={active:true,a:b.slice(0,3).map(x=>+x.toFixed(4)),f:{dr:+b[3].toFixed(4),ss:+b[4].toFixed(4),eo:+b[5].toFixed(4),ei:+b[6].toFixed(4)},lg:Object.fromEntries(LGS.map((k,i)=>[k,+b[7+i].toFixed(4)]))}}
   else out.adj={active:false,why:ids.length<MIN_ADJ?`χρειάζονται ${MIN_ADJ} αγώνες`:'δεν βελτίωσε το AI'};
   if(ids.length>=MIN_ENS&&hold.ens<Math.min(hold.ai,out.adj.active?hold.adj:9)){const b=fit(S.map(XE),Y(S),OE(S),LE);out.ens={active:true,w:b.map(x=>+x.toFixed(4))}}
   else out.ens={active:false,why:ids.length<MIN_ENS?`χρειάζονται ${MIN_ENS} αγώνες`:'δεν βελτίωσε το AI'};
