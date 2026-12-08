@@ -1,5 +1,5 @@
 {
- "updated": 1796721068757,
+ "updated": 1796722701276,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -27,6 +27,7 @@
    "sc": "2-1",
    "ri": 0.757,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -45,6 +46,7 @@
    "sc": "0-0",
    "ri": 0.636,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -63,6 +65,7 @@
    "sc": "3-2",
    "ri": 0.476,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "L"
@@ -81,6 +84,7 @@
    "sc": "0-2",
    "ri": 0.67,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "L"
@@ -99,6 +103,7 @@
    "sc": "3-2",
    "ri": 0.653,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -117,6 +122,7 @@
    "sc": "4-0",
    "ri": 0.697,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "L"
@@ -135,6 +141,7 @@
    "sc": "3-0",
    "ri": 0.654,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "L"
@@ -153,6 +160,7 @@
    "sc": "4-2",
    "ri": 0.71,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -171,6 +179,7 @@
    "sc": "2-1",
    "ri": 0.746,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -189,6 +198,7 @@
    "sc": "2-1",
    "ri": 0.903,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -207,6 +217,7 @@
    "sc": "1-1",
    "ri": 0.87,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -225,6 +236,7 @@
    "sc": "1-1",
    "ri": 0.695,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -243,6 +255,7 @@
    "sc": "1-1",
    "ri": 0.552,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -261,6 +274,7 @@
    "sc": "2-1",
    "ri": 0.711,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -279,6 +293,7 @@
    "sc": "0-2",
    "ri": 0.677,
    "sg": null,
+   "ai": null,
    "c5": null,
    "cp": null,
    "res": "W"
@@ -332,6 +347,18 @@
    "pend": 0,
    "staked": 116.5,
    "roi": 49.7
+  },
+  {
+   "name": "Μόνο με AI",
+   "desc": "μόνο όπου και το 🤖 AI δείχνει value ≥5%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12",
+   "bank": 100,
+   "pl": 0,
+   "n": 0,
+   "w": 0,
+   "l": 0,
+   "pend": 0,
+   "staked": 0,
+   "roi": 0
   },
   {
    "name": "Μόνο με 3+ σήματα",
@@ -514,6 +541,7 @@
     "min": 28,
     "sc": "0-1",
     "dog": "Sassuolo (απόδοση 2.3 / 3.13)",
+    "ai": null,
     "c5": null,
     "cp": null,
     "res": "L",
@@ -532,6 +560,7 @@
     "min": 19,
     "sc": "0-0",
     "dog": null,
+    "ai": null,
     "c5": null,
     "cp": null,
     "res": "L",
@@ -550,6 +579,7 @@
     "min": 18,
     "sc": "0-0",
     "dog": null,
+    "ai": null,
     "c5": null,
     "cp": null,
     "res": "W",
@@ -568,6 +598,7 @@
     "min": 22,
     "sc": "0-1",
     "dog": "Cagliari (απόδοση 1.7 / 4.85)",
+    "ai": null,
     "c5": null,
     "cp": null,
     "res": "W",
@@ -586,6 +617,7 @@
     "min": 29,
     "sc": "0-0",
     "dog": null,
+    "ai": null,
     "c5": null,
     "cp": null,
     "res": "W",
@@ -628,6 +660,18 @@
     "pend": 0,
     "staked": 10,
     "roi": -100
+   },
+   {
+    "name": "Μόνο με AI",
+    "desc": "μόνο όπου και το 🤖 AI δείχνει value ≥5%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12",
+    "bank": 100,
+    "pl": 0,
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "pend": 0,
+    "staked": 0,
+    "roi": 0
    }
   ],
   "an": {
@@ -743,7 +787,7 @@
    "ai": null,
    "act": null
   },
-  "since": 1796721068715,
+  "since": 1796722701227,
   "pend": 0
  },
  "stp": {
@@ -755,6 +799,67 @@
   "e85": null,
   "w75": 0,
   "w85": 0
+ },
+ "entry": {
+  "t": 1796722701269,
+  "nMatches": 0,
+  "rows": [
+   {
+    "k": "60'-64'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   },
+   {
+    "k": "65'-67'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   },
+   {
+    "k": "68'-70'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   },
+   {
+    "k": "71'-73'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   },
+   {
+    "k": "74'-76'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   },
+   {
+    "k": "77'-80'",
+    "n": 0,
+    "odd": null,
+    "hit": null,
+    "roi": null,
+    "vn": 0,
+    "vroi": null
+   }
+  ],
+  "wait": null
  },
  "markets": [
   "Which team will score the 10th corner? (2 Way)",
