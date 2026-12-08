@@ -1,5 +1,5 @@
 {
- "updated": 1796717779511,
+ "updated": 1796717803008,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -711,6 +711,43 @@
    ]
   },
   "report": null
+ },
+ "adT": {
+  "rows": [
+   {
+    "tr": 2,
+    "n": 0,
+    "pb": null,
+    "ri": null,
+    "act": null
+   },
+   {
+    "tr": 1,
+    "n": 0,
+    "pb": null,
+    "ri": null,
+    "act": null
+   },
+   {
+    "tr": 0,
+    "n": 0,
+    "pb": null,
+    "ri": null,
+    "act": null
+   }
+  ],
+  "since": 1796717802536,
+  "pend": 0
+ },
+ "stp": {
+  "n": 0,
+  "p75": null,
+  "p85": null,
+  "act": null,
+  "e75": null,
+  "e85": null,
+  "w75": 0,
+  "w85": 0
  },
  "markets": [
   "Which team will score the 10th corner? (2 Way)",
