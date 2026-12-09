@@ -330,7 +330,7 @@ async function refreshLive(){
   S.live=live;
   await standFor(live,15*6e4);
   S.live=live;
-  try{const lo=await api('/odds/live');S.lodds={};for(const x of lo||[])if(x.fixture?.id)S.lodds[x.fixture.id]=x.odds||[]}catch(_){}
+  try{const lo=await api('/odds/live');S.lodds={};S.lsc={};for(const x of lo||[])if(x.fixture?.id){S.lodds[x.fixture.id]=x.odds||[];const th=x.teams?.home?.goals,ta=x.teams?.away?.goals,xs=x.status||{};S.lsc[x.fixture.id]={h:typeof th==='number'?th:null,a:typeof ta==='number'?ta:null,blk:!!(xs.stopped||xs.blocked||xs.finished)}}}catch(_){}try{sctUpd(live)}catch(_){}
   try{ohLog()}catch(_){}try{if(clvUpd(BETS,false))bkSave()}catch(_){}
   await withLimit(live.filter(f=>S.wx[f.fixture.id]===undefined),3,f=>wxFor(f).catch(()=>null));
   checkAlerts();
@@ -340,15 +340,19 @@ async function refreshLive(){
 // ---- Value: model P(at least one more goal) vs live Over (goals+0.5) odds
 function predictRest(fx){const s=f=>S.teams[f+'_'+fx.league.id+'_'+fx.league.season];const r=predict(fx,true);
   const o={...r.o,all:true,wh:1,wa:1};return LateModel.compute(o).any}
-function valueOf(fx){const od=S.lodds[fx.fixture.id];if(!od)return null;const st=fx.fixture.status.short;if(!['1H','2H','HT','ET'].includes(st))return null;
+// Odds lag the score by 10-20s after a goal: no value for 2' after a score change, odds-feed score must match, edge >40% = suspicious
+function sctUpd(live){const now=Date.now(),T=S.sct||(S.sct=LS.get('sct',{})),keep={};for(const fx of live){const id=fx.fixture.id,k=(fx.goals.home||0)+'-'+(fx.goals.away||0),o=T[id];keep[id]=(!o)?{g:k,t:0}:(o.g!==k?{g:k,t:now}:o)}S.sct=keep;LS.set('sct',keep)}
+function oddsOk(fx){const id=fx.fixture.id,c=(S.sct||{})[id];if(c&&c.t&&Date.now()-c.t<120000)return false;const o=(S.lsc||{})[id];if(o){if(o.blk)return false;if(o.h!=null&&o.a!=null&&(o.h!==(fx.goals.home||0)||o.a!==(fx.goals.away||0)))return false}return true}
+const SUS_EDGE=0.4;
+function valueOf(fx){const od=S.lodds[fx.fixture.id];if(!od||!oddsOk(fx))return null;const st=fx.fixture.status.short;if(!['1H','2H','HT','ET'].includes(st))return null;
   const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);
   let best=null;for(const b of od){if(!/over\/under/i.test(b.name||'')||/1st|first|2nd|second|half|team|home|away|corner|card/i.test(b.name))continue;
     for(const v of b.values||[]){if(v.value!=='Over'||v.suspended||parseFloat(v.handicap).toFixed(1)!==line)continue;const odd=parseFloat(v.odd);if(!(odd>1.01))continue;if(!best||odd>best.odd)best={odd,line}}}
-  if(!best)return null;const p=predictRest(fx);return{...best,p,fair:1/p,edge:p*best.odd-1}}
+  if(!best)return null;const p=predictRest(fx),edge=p*best.odd-1;return{...best,p,fair:1/p,edge,sus:edge>SUS_EDGE}}
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   for(const [i,f] of [[0,880],[1,1175]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.0001,t+i*.18);g.gain.exponentialRampToValueAtTime(0.3,t+i*.18+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.18+.16);o.start(t+i*.18);o.stop(t+i*.18+.17)}}catch(_){}}
 function checkAlerts(){const now=Date.now();for(const k in S.alerted)if(now-S.alerted[k]>6*36e5)delete S.alerted[k];
-  const fresh=[];for(const fx of S.live){const v=valueOf(fx);if(!v||v.edge*100<minEdge)continue;const k=fx.fixture.id+'_'+v.line;if(S.alerted[k])continue;S.alerted[k]=now;fresh.push({fx,v})}
+  const fresh=[];for(const fx of S.live){const v=valueOf(fx);if(!v||v.sus||v.edge*100<minEdge)continue;const k=fx.fixture.id+'_'+v.line;if(S.alerted[k])continue;S.alerted[k]=now;fresh.push({fx,v})}
   LS.set('alerted',S.alerted);if(!fresh.length)return;
   if(sound){beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
   if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(reg=>{for(const {fx,v} of fresh)reg.showNotification('💰 Value: '+fx.teams.home.name+' – '+fx.teams.away.name,{body:`Over ${v.line} @${v.odd.toFixed(2)} · μοντέλο ${Math.round(v.p*100)}% (δίκαιη ${v.fair.toFixed(2)}) · +${Math.round(v.edge*100)}%`,tag:'v'+fx.fixture.id,icon:'icon-192.png'})}).catch(()=>{})}
@@ -965,13 +969,13 @@ function valSec(fx,live){if(!live)return'';if(D.lodds&&D.lodds.odds){S.lodds[fx.
   return`<div style="margin-top:8px;padding:10px;border-radius:12px;background:${mv.sig<0?'rgba(255,90,78,.10)':mv.sig>0?'rgba(29,185,84,.10)':'rgba(0,0,0,.2)'}"><b>${mv.sig<0?'📉 Η αγορά ξέρει κάτι':mv.sig>0?'💎 Πίεση, αλλά η απόδοση δεν πέφτει':'Κίνηση απόδοσης'}</b><div class="note">Over ${mv.line}: ${mv.from.toFixed(2)} → ${mv.to.toFixed(2)} σε ${mv.dm}′ · σε σχέση με τον χρόνο που πέρασε ${d>=0?'+':''}${d}%${mv.sig<0?' (πέφτει πιο γρήγορα από ό,τι εξηγεί ο χρόνος)':mv.sig>0?' (ο Δείκτης γκολ είναι ψηλά, η αγορά δεν το έχει πιάσει)':''}</div></div>`})()}${betBox(fx,v)}`)}
 function motSec(o){if(!o.MH&&!o.MA)return'';const f=(M,n)=>M?`<div><b>${esc(n)}</b><div class="note">${M.tags.join(', ')} · ρυθμός γκολ στο late ×${M.w.toFixed(2)}${M.hi?' (όταν δεν κερδίζει)':''}</div></div>`:`<div><b>${esc(n)}</b><div class="note">ουδέτερο</div></div>`;
   return sec('Κίνητρο αγώνα',`<div class="cols2">${f(o.MH,D.fx.teams.home.name)}${f(o.MA,D.fx.teams.away.name)}</div><p class="note" style="margin:6px 0 0">Από τη live βαθμολογία και τις ζώνες του API (Ευρώπη, υποβιβασμός). Μετράει περισσότερο όσο προχωράει η σεζόν.</p>`)}
-function valueH1(fx){const od=S.lodds[fx.fixture.id];if(!od||fx.fixture.status.short!=='1H')return null;
+function valueH1(fx){const od=S.lodds[fx.fixture.id];if(!od||fx.fixture.status.short!=='1H'||!oddsOk(fx))return null;
   const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);let best=null;
   for(const bt of od){const n=bt.name||'';if(!/(1st|first) *half/i.test(n)||!/(over|under|total|goals)/i.test(n)||/team|home|away|corner|card|exact|odd|even|both|asian|handicap|result/i.test(n))continue;
     for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=v.handicap!=null&&v.handicap!==''?parseFloat(v.handicap):parseFloat(String(v.value).replace(/[^0-9.]/g,''));if(!(hc>=0)||hc.toFixed(1)!==line)continue;
       const odd=parseFloat(v.odd);if(odd>1.01&&(!best||odd>best.odd))best={odd,line,mk:n}}}
   if(!best)return null;let p;try{p=LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){return null}
-  return{...best,p,fair:1/p,edge:p*best.odd-1,h1:true}}
+  return{...best,p,fair:1/p,edge:p*best.odd-1,h1:true,sus:p*best.odd-1>SUS_EDGE}}
 function valH1Sec(fx){if(fx.fixture.status.short!=='1H')return'';const v=valueH1(fx);
   if(!v)return sec('Value 1ου ημιχρόνου','<p class="note" style="margin:0">Δεν υπάρχει τώρα live απόδοση Over 1ου ημιχρόνου (γκολ+0.5).</p>');
   const ok=v.edge*100>=minEdge;return sec('Value 1ου ημιχρόνου',`<div class="cols2"><div>Over ${v.line} 1ου ημ. @<b>${v.odd.toFixed(2)}</b><div class="note">αγορά ${Math.round(100/v.odd)}%</div></div><div>Μοντέλο <b>${Math.round(v.p*100)}%</b><div class="note">δίκαιη απόδοση ${v.fair.toFixed(2)}</div></div></div>
@@ -1299,7 +1303,7 @@ function bank(){return BK.start+BETS.reduce((a,b)=>a+pnl(b),0)}
 function openStake(){return BETS.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0)}
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE');
 function todayBets(){const k=dayKey(Date.now());return BETS.filter(b=>dayKey(b.t)===k)}
-function suggest(fx,v){const why=[],B=bank(),T=todayBets(),dl=T.reduce((a,b)=>a+pnl(b),0)-T.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
+function suggest(fx,v){if(v&&v.edge>SUS_EDGE)return{ok:false,why:['Ύποπτη απόδοση (πλεονέκτημα >40%): μάλλον δεν έχει ενημερωθεί μετά από γκολ'],stake:0,sus:true};const why=[],B=bank(),T=todayBets(),dl=T.reduce((a,b)=>a+pnl(b),0)-T.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
   const st=fx.fixture.status,mn=(st.elapsed||0)+(st.extra||0);
   if(v.edge*100<minEdge)why.push(`πλεονέκτημα κάτω από +${minEdge}%`);
   if(v.odd<BK.minOdd||v.odd>BK.maxOdd)why.push(`απόδοση εκτός ${BK.minOdd}–${BK.maxOdd}`);
