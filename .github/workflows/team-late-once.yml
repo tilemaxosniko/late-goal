@@ -19,10 +19,11 @@ jobs:
       - name: Fetch
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          PART: '2'
         run: node analysis/team-late.mjs /tmp/state.json
       - name: Commit result
         run: |
           git config user.name "late-goal-bot"
           git config user.email "late-goal-bot@users.noreply.github.com"
-          cp out/team-late.json analysis/team-late.json
-          git add analysis/team-late.json && git commit -q -m "One-off team late goals data [skip ci]" && git push -q origin HEAD:claude/project-thread-mckghl
+          cp out/team-late2.json analysis/team-late2.json
+          git add analysis/team-late2.json && git commit -q -m "One-off team late goals data [skip ci]" && git push -q origin HEAD:claude/project-thread-mckghl

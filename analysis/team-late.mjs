@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const KEY=process.env.API_FOOTBALL_KEY; if(!KEY) throw new Error('no key');
 const st=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-const L=(typeof st.leagues==='string'?JSON.parse(st.leagues):st.leagues).list.filter(l=>!l.cup&&l.spt);
+const L=(typeof st.leagues==='string'?JSON.parse(st.leagues):st.leagues).list.filter(l=>!l.cup&&(process.env.PART==='2'?!l.spt:l.spt));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let calls=0;
 async function api(p){for(let i=0;i<4;i++){calls++;const r=await fetch('https://v3.football.api-sports.io'+p,{headers:{'x-apisports-key':KEY}});
@@ -25,5 +25,5 @@ for(const l of L){
   console.log(l.country,l.name,teams.length,'calls',calls);
 }
 fs.mkdirSync('out',{recursive:true});
-fs.writeFileSync('out/team-late.json',JSON.stringify({t:Date.now(),calls,leagues:L.length,rows}));
+fs.writeFileSync(`out/team-late${process.env.PART==='2'?'2':''}.json`,JSON.stringify({t:Date.now(),calls,leagues:L.length,rows}));
 console.log('teams',rows.length,'calls',calls);
