@@ -11,12 +11,12 @@ const want=new Set(JSON.parse(fs.readFileSync(path.join(ROOT,'bot','top300-leagu
 const L=await api('/leagues?current=true')||[];const lgs=[];
 for(const x of L){const k=x.country.name+' · '+x.league.name;if(!want.has(k))continue;const s=(x.seasons||[]).find(z=>z.current);if(s)lgs.push({id:x.league.id,season:s.year,k,country:x.country.name})}
 console.log('leagues matched',lgs.length,'of',want.size);
-const teams=[];
+const teams=[],LGS={},HOT=3.1; // HOT: goals/match threshold for the 🔥 league mark (app reads it from the file)
 for(const lg of lgs){const ids=(await api(`/fixtures?league=${lg.id}&season=${lg.season}&status=FT-AET-PEN`)||[]).map(f=>f.fixture.id);const M=[];
   for(let i=0;i<ids.length;i+=20){for(const f of await api('/fixtures?ids='+ids.slice(i,i+20).join('-'))||[]){
     const g=(f.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>({m:(e.time.elapsed||0)+(e.time.extra||0)/100,t:e.team?.id})).sort((a,b)=>a.m-b.m);
     if(f.goals.home==null)continue;M.push({h:f.teams.home.id,hn:f.teams.home.name,a:f.teams.away.id,an:f.teams.away.name,ft:[f.goals.home,f.goals.away],first:g.length?g[0].t:0})}}
-  if(!M.length)continue;const n=M.length,hg=M.reduce((a,m)=>a+m.ft[0],0)/n,ag=M.reduce((a,m)=>a+m.ft[1],0)/n,av=(hg+ag)/2||1,S={};
+  if(!M.length)continue;if(M.length>=40)LGS[lg.id]=[+(M.reduce((x,m)=>x+m.ft[0]+m.ft[1],0)/M.length).toFixed(2),M.length];const n=M.length,hg=M.reduce((a,m)=>a+m.ft[0],0)/n,ag=M.reduce((a,m)=>a+m.ft[1],0)/n,av=(hg+ag)/2||1,S={};
   const get=(id,nm)=>S[id]||(S[id]={id,nm,p:0,gf:0,ga:0,M:[]});
   for(const m of M){const H=get(m.h,m.hn),A=get(m.a,m.an);H.p++;A.p++;H.gf+=m.ft[0];H.ga+=m.ft[1];A.gf+=m.ft[1];A.ga+=m.ft[0];H.M.push(m);A.M.push(m)}
   const at=x=>x.gf/x.p/av,df=x=>x.ga/x.p/av;
@@ -27,5 +27,5 @@ for(const lg of lgs){const ids=(await api(`/fixtures?league=${lg.id}&season=${lg
 teams.sort((x,y)=>y.pct-x.pct||y.sh-x.sh);
 if(teams.length<300){console.log('only',teams.length,'teams: keeping the old list');process.exit(0)}
 const out={season:String(lgs[0]?.season||''),made:new Date().toISOString().slice(0,10),src:'API-Football, σειρά γκολ ανά ματς πρωταθλήματος· sh = πάνω από αναμενόμενο (συρρικνωμένο, μονάδες %)',n:teams.length,
-  cols:['rank','id','name','country','league','sh','pct'],teams:teams.map((t,i)=>[i+1,t.id,t.n,t.c,t.lg,+t.sh.toFixed(1),+t.pct.toFixed(1)])};
+  hot:HOT,lgs:LGS,cols:['rank','id','name','country','league','sh','pct'],teams:teams.map((t,i)=>[i+1,t.id,t.n,t.c,t.lg,+t.sh.toFixed(1),+t.pct.toFixed(1)])};
 fs.writeFileSync(path.join(DATA,'firstgoal.json'),JSON.stringify(out));console.log('teams',teams.length,'calls',calls);
