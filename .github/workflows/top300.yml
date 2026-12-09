@@ -12,7 +12,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Get bot data
@@ -24,10 +24,14 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: node bot/top300.mjs bot-data
+      - name: Build «scores first» list
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: node bot/firstgoal.mjs bot-data
       - name: Publish
         run: |
           cd bot-data
           git config user.name "late-goal-bot"
           git config user.email "late-goal-bot@users.noreply.github.com"
-          git add top300.json && git commit -q -m "Top 300 refresh $(date -u +%F)" || { echo "nothing to publish"; exit 0; }
+          git add $(ls top300.json firstgoal.json 2>/dev/null) && git commit -q -m "Top 300 refresh $(date -u +%F)" || { echo "nothing to publish"; exit 0; }
           for i in 1 2 3 4; do git pull -q --rebase origin bot-data && git push -q origin HEAD:bot-data && break; sleep 10; done
