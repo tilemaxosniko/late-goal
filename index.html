@@ -176,7 +176,7 @@ details.ii2>summary{list-style:none;cursor:pointer}details.ii2>summary::-webkit-
 .fstip{position:fixed;z-index:9;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);background:#0f2219;border:1px solid rgba(200,245,59,.35);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 14px 40px rgba(0,0,0,.5)}.fstip[hidden]{display:none}.fstip button{display:block;margin:10px 0 0 auto;background:var(--lime);color:#07110c;border:0;border-radius:8px;padding:6px 16px;font-weight:700}
 header h1 svg.chf{width:26px;height:26px;filter:drop-shadow(0 2px 6px rgba(218,41,28,.45))}
 header h1 .ver{font:500 12px Inter,system-ui;font-style:normal;letter-spacing:.3px;text-transform:none;color:var(--mut);align-self:flex-end;margin:0 0 2px 2px}
-.hotl,.m .lg .hotl{flex:none!important;font-size:14px;margin-right:2px;filter:drop-shadow(0 0 4px rgba(255,122,26,.6))}
+.hotl,.m .lg .hotl{flex:none!important;font:700 13px Inter,system-ui;color:#ffb067;letter-spacing:0;margin-right:2px;filter:drop-shadow(0 0 4px rgba(255,122,26,.6))}
 </style>
 </head>
 <body>
@@ -345,8 +345,8 @@ const rankOf=(fx,id)=>{const s=liveRows(fx.league.id,fx.league.season);const x=s
 // Top 300: teams with most goals (scored+conceded) 70'-90'+ this season. LABEL ONLY: no probability/Real Index change (the ⏱ factor already uses goal minutes)
 let T3=null;function t3Load(){try{const c=LS.get('t3',null);if(c&&c.teams)T3=t3Map(c)}catch(_){}const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);get('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/top300.json').then(j=>j&&j.teams?j:get('top300.json')).then(j=>{if(j&&j.teams){LS.set('t3',j);T3=t3Map(j);try{render()}catch(_){}}}).catch(()=>{})}
 function t3Map(j){const m=new Map();for(const [r,n,c,l,v,id] of j.teams){const o={r,v,l};m.set(c+'|'+n,o);if(id)m.set('#'+id,o)}m.made=j.made;return m}
-let FG=null,HOTL=null;function hotLg(id){const x=HOTL&&HOTL.l[id];return x&&x[0]>=HOTL.hot?`<span class="hotl" title="Πρωτάθλημα με πολλά γκολ: ${x[0].toFixed(2)} ανά ματς φέτος">🔥</span>`:''}
-function fgMapB(j){if(j&&j.lgs&&j.hot)HOTL={l:j.lgs,hot:j.hot};const m=new Map();for(const t of j.teams||[])m.set('#'+t[1],{r:t[0],sh:t[5],pct:t[6]});return m}
+let FG=null,HOTL=null;function hotLg(id){const x=HOTL&&HOTL.r[id];return x?`<span class="hotl" title="${x.r}η λίγκα σε γκολ φέτος: ${x.a.toFixed(2)} ανά ματς">${x.r}🔥</span>`:''}
+function fgMapB(j){if(j&&j.lgs){const r={};Object.entries(j.lgs).sort((a,b)=>b[1][0]-a[1][0]).slice(0,j.top||20).forEach(([k,v],i)=>{r[k]={r:i+1,a:v[0]}});HOTL={r}}const m=new Map();for(const t of j.teams||[])m.set('#'+t[1],{r:t[0],sh:t[5],pct:t[6]});return m}
 function fgLoad(){try{const c=LS.get('fgl',null);if(c&&c.teams)FG=fgMapB(c)}catch(_){}const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);get('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/firstgoal.json').then(j=>j&&j.teams?j:get('firstgoal.json')).then(j=>{if(j&&j.teams){LS.set('fgl',j);FG=fgMapB(j);try{render()}catch(_){}}}).catch(()=>{})}
 function fgT(id){return FG?FG.get('#'+id)||null:null}
 function fgSup(fx,side){const o=fgT(side==='h'?fx.teams.home.id:fx.teams.away.id);return o&&o.r<=300?`<span class="tb tbf" title="Top 300: σκοράρει πρώτη (${o.pct}% των αγώνων)">ΠΡΩΤΟ ΓΚΟΛ ${o.r}</span>`:''}
