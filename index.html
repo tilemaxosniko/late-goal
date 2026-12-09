@@ -1210,6 +1210,8 @@ function goalFx(fx,live){if(!live)return;const id=fx.fixture.id,h=fx.goals.home?
 $('view').addEventListener('click',e=>{const fb=e.target.closest('[data-fav]');if(fb){e.stopPropagation();toggleFav(+fb.dataset.fav);return}const m=e.target.closest('.m[data-id],.vbar [data-id]');if(m)openMatch(m.dataset.id)});
 
 const BT={data:[],running:false,msg:'',days:LS.get('btDays',7)};
+// v127 (user): keep last Έλεγχος results so they survive leaving the app
+{const sv=LS.get('btData',null);if(sv&&Array.isArray(sv.data)){BT.data=sv.data;BT.at=sv.t;BT.n=sv.days}}
 const FIN=['FT'];
 function btGoals(fx){
   const gs=(fx.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&(e.time.elapsed<=90));
@@ -1232,7 +1234,7 @@ function btEval(fx,c,T){
   return{p,y,d:d0,mu:R2.xgWin,mkt:L.mkt,lg:fx.league.country+' · '+fx.league.name,cl:cz?cz.lvl:null};
 }
 async function runBt(){
-  if(BT.running)return;BT.running=true;BT.data=[];const A=active();const n=Math.max(1,Math.min(30,parseInt(BT.days)||7));
+  if(BT.running)return;BT.running=true;const A=active();const n=Math.max(1,Math.min(30,parseInt(BT.days)||7));
   const ok=await safe(async()=>{
     await loadLeagues(false);
     const fx=[];
@@ -1246,7 +1248,8 @@ async function runBt(){
     let od=0;await withLimit(full,4,async f=>{await oddsFor(f);od++;if(od%20===0){BT.msg=`Αποδόσεις ${od}/${full.length}…`;render()}});
     let done=0;await withLimit(tm,4,async([t,f])=>{await teamStats(t,f.league.id,f.league.season);done++;if(done%10===0){BT.msg=`Στατιστικά ομάδων ${done}/${tm.length}…`;render()}});
     BT.msg='Βαθμολογίες…';render();await standFor(full);
-    BT.data=full.map(f=>({fixture:f.fixture,league:f.league,teams:f.teams,goals:f.goals,events:(f.events||[]).map(e=>({time:e.time,team:{id:e.team?.id},type:e.type,detail:e.detail}))}));
+    BT.data=full.map(f=>({fixture:f.fixture,league:f.league,teams:f.teams,goals:f.goals,events:(f.events||[]).filter(e=>e.type==='Goal'||e.type==='Card').map(e=>({time:e.time,team:{id:e.team?.id},type:e.type,detail:e.detail}))}));
+    BT.at=Date.now();BT.n=n;try{localStorage.setItem('btData',JSON.stringify({t:BT.at,days:n,data:BT.data}))}catch(_){try{localStorage.removeItem('btData')}catch(__){}}
   });
   BT.running=false;BT.msg=ok?'':BT.msg;render();
 }
@@ -1329,8 +1332,8 @@ function renderBt(){
   const v=$('view');$('thrBox').style.display='flex';
   let h=`<div class="card"><b>Έλεγχος μοντέλου σε τελειωμένους αγώνες</b><p class="note">Για κάθε αγώνα κάνει την πρόβλεψη πριν τη σέντρα και στο 60', 70', 75' (με το σκορ και τις κόκκινες εκείνης της στιγμής, χωρίς xG) και τη συγκρίνει με το αν μπήκε γκολ μετά το όριο. Αλλάζεις όριο πάνω χωρίς νέα λήψη.</p>
 <div class="row" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label for="btd">Μέρες πίσω (1-30)</label><input id="btd" type="number" min="1" max="30" value="${esc(BT.days)}"></div><button class="btn" id="btr" style="width:auto;padding:0 18px" ${BT.running?'disabled':''}>${BT.running?'Τρέχει…':'Τρέξε'}</button></div>
-${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
-  h+=riBt();h+=sgBt();h+=giBt();
+${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}${BT.data.length&&BT.at&&!BT.running?`<p class="note" style="margin:6px 0 0">💾 Αποθηκευμένα αποτελέσματα: ${BT.data.length} αγώνες, ${BT.n||'?'} μέρες, ${esc(new Date(BT.at).toLocaleString('el-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}. Μένουν και αν κλείσεις την εφαρμογή.</p>`:''}</div>`;
+  const hLive=riBt()+sgBt()+giBt();
   if(BT.data.length){
     const CK=[0,60,70,75].filter(c=>c<thr);
     const all={};for(const c of CK)all[c]=BT.data.map(f=>btEval(f,c,thr));
@@ -1359,9 +1362,9 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}</div>`;
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
-  v.innerHTML=botBreak()+entBt()+fgxBt()+expBt()+adBt()+stpBt()+h;
+  v.innerHTML=h+hLive+botBreak()+entBt()+fgxBt()+expBt()+adBt()+stpBt();
   document.querySelectorAll('[data-bbz]').forEach(b=>b.onclick=()=>{BBZ=b.dataset.bbz;LS.set('bbz',BBZ);render()});document.querySelectorAll('[data-bbg]').forEach(b=>b.onclick=()=>{BBG=b.dataset.bbg;LS.set('bbg',BBG);render()});
-  if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);render()};
+  if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);BT.msg='✅ Η νέα βαθμονόμηση εφαρμόστηκε ('+S.cal.map(x=>'×'+x.toFixed(2)).join(' / ')+').';render();scrollTo(0,0)};
   if($('calR'))$('calR').onclick=()=>{S.cal=null;try{localStorage.removeItem('cal')}catch(_){};render()};
   $('btd').onchange=()=>{BT.days=$('btd').value;LS.set('btDays',BT.days)};
   $('btr').onclick=()=>{BT.days=$('btd').value;LS.set('btDays',BT.days);runBt()};
