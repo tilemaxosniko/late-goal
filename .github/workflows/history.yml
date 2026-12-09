@@ -1,0 +1,35 @@
+name: Historical matches (training data)
+# Collects finished matches of the Sporttip leagues (3 past seasons + current) into bot-data/hist for model training.
+# Every Monday it only adds the new matches of the current season. No change to the app.
+on:
+  schedule:
+    - cron: '47 1 * * 1'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: history
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get bot data
+        run: git fetch origin bot-data && git worktree add bot-data origin/bot-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: node bot/history.mjs bot-data
+      - name: Publish
+        if: always()
+        run: |
+          cd bot-data
+          git config user.name "late-goal-bot"
+          git config user.email "late-goal-bot@users.noreply.github.com"
+          git add hist && git commit -q -m "History $(date -u +%F)" || { echo "nothing to publish"; exit 0; }
+          for i in 1 2 3 4; do git pull -q --rebase origin bot-data && git push -q origin HEAD:bot-data && break; sleep 10; done
