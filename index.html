@@ -1533,14 +1533,14 @@ const Demo={api(p){const now=Date.now();
   return[]}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ⛶ full screen (Fullscreen API; iPhone Safari has none → tip to add to home screen)
-(function(){const b=$('fsb'),d=document,el=d.documentElement;const can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled||el.requestFullscreen||el.webkitRequestFullscreen);
+try{(function(){const b=$('fsb'),d=document,el=d.documentElement;if(!el||!b||!b.setAttribute)return;const can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled||el.requestFullscreen||el.webkitRequestFullscreen);
   const sa=window.navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(!can&&(sa||!ios)){b.hidden=true;return}
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.setAttribute('aria-pressed',on());b.innerHTML=on()?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';b.setAttribute('aria-label',on()?'Έξοδος από πλήρη οθόνη':'Πλήρης οθόνη')};
   d.addEventListener('fullscreenchange',upd);d.addEventListener('webkitfullscreenchange',upd);
   b.onclick=()=>{if(!can){$('fsTip').hidden=false;return}try{if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{$('fsTip').hidden=false})}}catch(_){$('fsTip').hidden=false}};
-  $('fsTipX').onclick=()=>{$('fsTip').hidden=true};upd()})();
+  $('fsTipX').onclick=()=>{$('fsTip').hidden=true};upd()})()}catch(_){}
 t3Load();fgLoad();render();schedule();cycle(true);
 }
 </script>
