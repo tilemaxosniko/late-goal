@@ -1,5 +1,5 @@
 {
- "updated": 1796817638778,
+ "updated": 1796817699761,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -1209,7 +1209,7 @@
   "bank": 102.4,
   "wins": 1,
   "losses": 0,
-  "pending": 0,
+  "pending": 1,
   "staked": 2,
   "bets": [
    {
@@ -1230,6 +1230,25 @@
     "half": "1H",
     "res": "W",
     "fs": "πρώτο γκολ Seoul E-Land FC στο 20'"
+   },
+   {
+    "t": 1796817699174,
+    "h": "Slovan Bratislava U19",
+    "a": "Shakhtar Donetsk U19",
+    "lg": "World · UEFA Youth League",
+    "k": "h",
+    "pick": "Slovan Bratislava U19",
+    "odd": 2,
+    "stake": 9.5,
+    "p": 0.687,
+    "ptot": 0.962,
+    "edge": 0.373,
+    "fb": 0,
+    "fgl": null,
+    "min": 1,
+    "half": "1H",
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -1238,10 +1257,10 @@
     "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
     "bank": 102.4,
     "pl": 2.4,
-    "n": 1,
+    "n": 2,
     "w": 1,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 2,
     "roi": 120
    },
@@ -1250,10 +1269,10 @@
     "desc": "ίδια στοιχήματα, €1 το καθένα",
     "bank": 101.2,
     "pl": 1.2,
-    "n": 1,
+    "n": 2,
     "w": 1,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 1,
     "roi": 120
    },
@@ -1262,10 +1281,10 @@
     "desc": "μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση",
     "bank": 100,
     "pl": 0,
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 0,
     "roi": 0
    },
@@ -1274,10 +1293,10 @@
     "desc": "χωρίς στοιχήματα στο «Κανένα γκολ»",
     "bank": 102.4,
     "pl": 2.4,
-    "n": 1,
+    "n": 2,
     "w": 1,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 2,
     "roi": 120
    },
