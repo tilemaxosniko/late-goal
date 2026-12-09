@@ -137,6 +137,7 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.min.lv::before{animation:none}.m{transition:none}}
 .det span.ad{border-color:#b98cff;color:#d4b8ff;font-weight:700;background:rgba(185,140,255,.12)}
 .m.adm{border-left:4px solid #b98cff}
+.det span.t3,.t3{border:1px solid #ff9f43!important;color:#ffc58a!important;background:rgba(255,159,67,.10)}.det span.t3x,.t3x{border:1px solid #ff7a00!important;color:#1a0d00!important;font-weight:700;background:linear-gradient(90deg,#ffc400,#ff7a00)!important}.ovt3{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ovt3 span{font-size:12px;padding:3px 9px;border-radius:999px}.adbar button.t3b{border-color:#ff9f43;background:rgba(255,159,67,.12);color:#ffc58a}.adbar button.t3b.on{background:#ff9f43;color:#1a0d00}
 .adbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}.adbar button{border:1px solid #b98cff;background:rgba(185,140,255,.1);color:#d4b8ff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;font-family:inherit}.adbar button.on{background:#b98cff;color:#120a22}
 .det span.adt{border:0;color:#fff;font-weight:800;background:linear-gradient(90deg,#ff5a2e,#b98cff);box-shadow:0 0 12px rgba(255,120,60,.55)}
 .m.adtop{border:2px solid #ff7a3d;border-left:5px solid #ff7a3d;animation:adglow 2.4s ease-in-out infinite}
@@ -307,6 +308,11 @@ function liveRows(lg,season){const s=S.stand[lg+'_'+season];if(!s)return null;
   rows.sort((a,b)=>(a.g||'').localeCompare(b.g||'')||a.r-b.r);return{rows,multi:s.multi,t:s.t,live:rows.some(r=>r.lv)}}
 const rankOf=(fx,id)=>{const s=liveRows(fx.league.id,fx.league.season);const x=s&&s.rows.find(r=>r.id===id);return x||null};
 // ---- Attack vs defence: a top-5 scoring team (goals per game) meets a top-5 conceding team, from official standings. Label only.
+// Top 300: teams with most goals (scored+conceded) 70'-90'+ this season. LABEL ONLY: no probability/Real Index change (the ⏱ factor already uses goal minutes)
+let T3=null;function t3Load(){try{const c=LS.get('t3',null);if(c&&c.teams)T3=t3Map(c)}catch(_){}fetch('top300.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams){LS.set('t3',j);T3=t3Map(j);try{render()}catch(_){}}}).catch(()=>{})}
+function t3Map(j){const m=new Map();for(const [r,n,c,l,v] of j.teams)m.set(c+'|'+n,{r,v,l});m.made=j.made;return m}
+function t3(fx){if(!T3)return null;const c=fx.league.country,h=T3.get(c+'|'+fx.teams.home.name),a=T3.get(c+'|'+fx.teams.away.name);if(!h&&!a)return null;return{h,a,n:(h?1:0)+(a?1:0)}}
+function t3Tag(fx){const x=t3(fx);if(!x)return'';const rk=[x.h&&('#'+x.h.r),x.a&&('#'+x.a.r)].filter(Boolean).join(' & ');return x.n===2?`<span class="t3x">🔥🔥 Top 300 και οι δύο · ${rk}</span>`:`<span class="t3">🔥 Top 300 ${rk}</span>`}
 function attDef(fx){const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s)return null;const out=[];
   for(const [T,O] of [[fx.teams.home,fx.teams.away],[fx.teams.away,fx.teams.home]]){const me=s.rows.find(r=>r.id===T.id),op=s.rows.find(r=>r.id===O.id);if(!me||!op||me.g!==op.g)continue;
     const G=s.rows.filter(r=>r.g===me.g&&(r.pl||0)>=5);if(G.length<8||!G.includes(me)||!G.includes(op))continue;
@@ -422,6 +428,7 @@ function card(fx,live){
   if(live){const g=goalIdx(fx);if(g&&!g.wait&&g.lvl)tags.unshift(`<span class="${g.lvl===2?'gi2':'gi1'}">${g.lvl===2?'🔥 Έρχεται γκολ':'🌡 Ζεσταίνεται'} · ${g.idx}</span>`)}
   const ad=attDef(fx);if(ad)tags.unshift(ad.top?`<span class="adt">🔥⚡ Top-3 επίθεση vs top-3 χειρότερη άμυνα</span>`:`<span class="ad">⚡ Επίθεση vs άμυνα${ad.length>1?' ×2':''}</span>`);
   if(live){try{const ss=superSub(fx),st=fx.fixture.status;if(ss&&st.short==='2H'){const gh=fx.goals.home??0,ga=fx.goals.away??0;const x=ss.find(y=>!y.on&&(y.T.id===fx.teams.home.id?gh<=ga:ga<=gh));if(x)tags.unshift(`<span class="op">🦸 ${esc(x.n)} στον πάγκο</span>`)}}catch(_){}}
+  {const t=t3Tag(fx);if(t)tags.unshift(t)}
   {const dd=derby(fx);if(dd)tags.unshift(`<span class="op">🔥 Τρελά φινάλε ${dd.k}/${dd.n}</span>`)}
   {const c=closed(fx);if(c&&c.lvl)tags.unshift(`<span class="${c.open?'op':'cl'}">${closedLbl(c)}</span>`)}
   const val=live&&!done?valueOf(fx):null,isV=val&&val.edge*100>=minEdge;
@@ -456,11 +463,14 @@ function render(){try{aixLoad()}catch(_){}
   const arr=list.map(f=>({f,p:predict(f,tab==='live').any}));
   const mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
   if(tab==='live')arr.sort((a,b)=>mn(b.f)-mn(a.f)||b.p-a.p);else arr.sort((a,b)=>new Date(a.f.fixture.date)-new Date(b.f.fixture.date));
-  let ban='';if(tab==='live'){const vs=arr.map(x=>({f:x.f,v:valueOf(x.f)})).filter(x=>x.v&&x.v.edge*100>=minEdge).sort((a,b)=>b.v.edge-a.v.edge);
+  let ban='';if(tab==='live'){const vs=arr.map(x=>({f:x.f,v:valueOf(x.f)})).filter(x=>x.v&&!x.v.sus&&x.v.edge*100>=minEdge).sort((a,b)=>b.v.edge-a.v.edge);
     if(vs.length)ban=`<div class="vbar"><b>💰 Value τώρα (${vs.length})</b>${vs.map(x=>`<div data-id="${x.f.fixture.id}">${esc(x.f.teams.home.name)} – ${esc(x.f.teams.away.name)} · Over ${x.v.line} @${x.v.odd.toFixed(2)} · μοντέλο ${Math.round(x.v.p*100)}% · <b>+${Math.round(x.v.edge*100)}%</b>${(s=>s.ok?` · ποντάρισμα <b>${eur(s.stake)}</b>`:'')(suggest(x.f,x.v))}</div>`).join('')}</div>`}
-  const adN=arr.filter(x=>attDef(x.f)).length;if(!adN)S.adf=false;const show=S.adf?arr.filter(x=>attDef(x.f)).sort((a,b)=>(attDef(b.f).top?1:0)-(attDef(a.f).top?1:0)):arr;const adT=arr.filter(x=>attDef(x.f)?.top).length;
+  const t3N=tab==='live'?arr.filter(x=>t3(x.f)).length:0;if(!t3N)S.t3f=false;const t3X=arr.filter(x=>t3(x.f)?.n===2).length;
+  const adN=arr.filter(x=>attDef(x.f)).length;if(!adN)S.adf=false;let show=S.adf?arr.filter(x=>attDef(x.f)).sort((a,b)=>(attDef(b.f).top?1:0)-(attDef(a.f).top?1:0)):arr;const adT=arr.filter(x=>attDef(x.f)?.top).length;
   const adb=adN?`<div class="adbar"><button id="adf" class="${S.adf?'on':''}">⚡ Επίθεση vs άμυνα (${adN})${adT?` · 🔥 ${adT}`:''}</button><span class="note">${S.adf?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
-  v.innerHTML=ban+adb+show.map(x=>card(x.f,tab==='live')).join('');const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};
+  if(S.t3f)show=show.filter(x=>t3(x.f)).sort((a,b)=>t3(b.f).n-t3(a.f).n);
+  const t3b=t3N?`<div class="adbar"><button id="t3f" class="t3b ${S.t3f?'on':''}">🔥 Μόνο ματς top 300 (${t3N})${t3X?` · 🔥🔥 ${t3X}`:''}</button><span class="note">${S.t3f?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
+  v.innerHTML=ban+adb+t3b+show.map(x=>card(x.f,tab==='live')).join('');const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()};
 }
 function renderSettings(){
   const L=S.leagues?.list||[];
@@ -1041,7 +1051,7 @@ function renderDetail0(){
   const r=predict(fx,live);
   const img=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
   v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button>
-<div class="hd">${favBtn(fx,'hdfav')}<div class="note">${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>
+<div class="hd">${favBtn(fx,'hdfav')}<div class="note">${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>${t3Tag(fx)?`<div class="ovt3" style="justify-content:center;margin-top:6px">${t3Tag(fx)}</div>`:''}
 <div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="scw"><div class="sc2">${live?`<span class="gn gh">${fx.goals.home??0}</span>-<span class="gn ga">${fx.goals.away??0}</span>`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit'}))}</div>${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;flex-direction:column;align-items:center;margin-top:10px"><span class="min lv" style="font-size:38px">${st.short==='HT'?'ΗΜ':esc(st.elapsed||0)+"'"}</span>${st.short!=='HT'&&st.extra?`<span class="xtra">+${esc(st.extra)}'</span>`:''}</div>`:''}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
 ${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
@@ -1256,19 +1266,20 @@ function overFair(fx,line,P1){const g=(fx.goals.home||0)+(fx.goals.away||0),need
   return{p}}
 function renderOv(){$('thrBox').style.display='none';const v=$('view');
   const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">Αποδόσεις Over (live)</b> · όλες οι γραμμές Over του αγώνα. «Δίκαιη» = απόδοση που αντιστοιχεί στο Real Index. Value = Real Index × απόδοση − 1. Με πράσινο όσα περνούν το όριο +${minEdge}%.</div>`;
-  const rows=S.live.map(f=>({f,q:realIdx(f),L:overLines(f)})).filter(x=>x.q);
+  let rows=S.live.map(f=>({f,q:realIdx(f),L:overLines(f)})).filter(x=>x.q);const t3N=rows.filter(x=>t3(x.f)).length;if(!t3N)S.t3f=false;if(S.t3f)rows=rows.filter(x=>t3(x.f));
+  const t3b=t3N?`<div class="adbar"><button id="t3f" class="t3b ${S.t3f?'on':''}">🔥 Μόνο ματς top 300 (${t3N})</button><span class="note">${S.t3f?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
   if(!rows.length){v.innerHTML=head+'<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const best=x=>{let m=-9;for(const l of x.L){const fr=overFair(x.f,l.line,x.q.P);if(fr&&fr.p!=null&&!l.sus)m=Math.max(m,(fr.eff??fr.p)*l.odd-1)}return m};
   rows.sort((a,b)=>(b.L.length?1:0)-(a.L.length?1:0)||best(b)-best(a));
-  v.innerHTML=head+rows.map(x=>{const f=x.f,st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'",g=(f.goals.home||0)+(f.goals.away||0);
+  v.innerHTML=head+t3b+rows.map(x=>{const f=x.f,st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'",g=(f.goals.home||0)+(f.goals.away||0);
     const tr=x.L.map(l=>{const fr=overFair(f,l.line,x.q.P);if(!fr)return'';
       if(fr.quarter)return`<tr><td>Over ${l.line}</td><td class="n">${l.odd.toFixed(2)}${l.sus?' ⛔':''}</td><td class="n note" colspan="2">ασιατική γραμμή</td></tr>`;
       const pe=fr.eff??fr.p,fair=pe>0?1/pe:null,e=pe*l.odd-1,ok=!l.sus&&e*100>=minEdge;
       return`<tr${l.line===g+0.5?' style="font-weight:700"':''}><td>Over ${l.line}${fr.push!=null?` <span class="note">(επιστροφή αν τελειώσει με ${l.line} γκολ)</span>`:''}</td><td class="n">${l.odd.toFixed(2)}${l.sus?' ⛔':''}</td><td class="n">${fair&&fair<100?fair.toFixed(2):'–'}</td><td class="n" style="color:${ok?'#1db954':e>0?'#ffc94d':'var(--mut)'}">${e>=0?'+':''}${Math.round(e*100)}%</td></tr>`}).join('');
     return`<div class="m" data-id="${f.fixture.id}"><div class="lg">${f.league.flag?`<img src="${esc(f.league.flag)}" alt="">`:''}<span>${esc(f.league.country)} · ${esc(f.league.name)}</span><span class="min lv">${esc(t)}</span>${favBtn(f)}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>${esc(f.teams.home.name)} ${f.goals.home??0}-${f.goals.away??0} ${esc(f.teams.away.name)}</b><span class="note" style="white-space:nowrap">Real Index <b style="color:${pcol(x.q.P)}">${pc(x.q.P)}</b></span></div>
-${tr?`<table><tr><th>Γραμμή</th><th class="n">Απόδοση</th><th class="n">Δίκαιη</th><th class="n">Value</th></tr>${tr}</table>`:'<p class="note" style="margin:0">Δεν υπάρχουν τώρα live αποδόσεις Over για αυτόν τον αγώνα.</p>'}</div>`}).join('')+
-  `<p class="note">Οι αποδόσεις έρχονται από το API-Football μαζί με την ενημέρωση κάθε λεπτού, χωρίς επιπλέον κλήσεις. ⛔ = κλειστή αγορά. Για Over πάνω από ένα γκολ ακόμα (π.χ. +1.5) η δίκαιη απόδοση είναι πιο χοντρική εκτίμηση.</p>`}
+${t3Tag(f)?`<div class="ovt3">${t3Tag(f)}</div>`:''}${tr?`<table><tr><th>Γραμμή</th><th class="n">Απόδοση</th><th class="n">Δίκαιη</th><th class="n">Value</th></tr>${tr}</table>`:'<p class="note" style="margin:0">Δεν υπάρχουν τώρα live αποδόσεις Over για αυτόν τον αγώνα.</p>'}</div>`}).join('')+
+  `<p class="note">Οι αποδόσεις έρχονται από το API-Football μαζί με την ενημέρωση κάθε λεπτού, χωρίς επιπλέον κλήσεις. ⛔ = κλειστή αγορά. Για Over πάνω από ένα γκολ ακόμα (π.χ. +1.5) η δίκαιη απόδοση είναι πιο χοντρική εκτίμηση.</p>`;const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()}}
 function renderRi(){$('thrBox').style.display='none';const v=$('view');
   const arr=S.live.map(f=>({f,q:realIdx(f)})).filter(x=>x.q).sort((a,b)=>b.q.P-a.q.P);
   const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">Real Index</b> · πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη, με όλους τους παράγοντες. Ταξινόμηση από το πιο πιθανό. Δίπλα φαίνεται και το <b style="color:var(--ink)">🤖 AI</b> (μοντέλο εκπαιδευμένο σε ${AIM.n} ιστορικούς αγώνες), μόνο όσο παίζεται ο αγώνας.</div>`;
@@ -1451,7 +1462,7 @@ const Demo={api(p){const now=Date.now();
   if(p.startsWith('/teams/statistics')){const t=+p.match(/team=(\d+)/)[1],r=(t%7)/10;return{form:['WWDLW','LDWWD','WLLDW','DWWWL','WDLLW','LWDWW','WWWDL'][t%7],fixtures:{played:{total:14,home:7,away:7},wins:{total:6+t%3,home:4,away:2+t%3},draws:{total:4,home:2,away:2},loses:{total:4-t%3,home:1,away:3-t%3}},clean_sheet:{total:5},failed_to_score:{total:2},goals:{for:{total:{total:24},average:{home:String(1.3+r),away:String(1.0+r)},minute:Object.fromEntries(['0-15','16-30','31-45','46-60','61-75','76-90','91-105'].map((b,i)=>{const v=[2,3,4,3,4,5,1][i]+((t+i)%3);return[b,{total:v,percentage:Math.round(v/30*100)+'%'}]}))},against:{average:{home:String(1.0+r/2),away:String(1.4-r/2)},minute:Object.fromEntries(['0-15','16-30','31-45','46-60','61-75','76-90','91-105'].map((b,i)=>{const v=[1,2,2,3,2,4,1][i]+((t*2+i)%3);return[b,{total:v,percentage:Math.round(v/22*100)+'%'}]}))}}}}
   return[]}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();schedule();cycle(true);
+t3Load();render();schedule();cycle(true);
 }
 </script>
 </body>
