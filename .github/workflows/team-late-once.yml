@@ -1,9 +1,9 @@
-name: One-off team late goals list
+name: One-off analysis fetch
 # Runs once on push of this branch only (not on main). Fetches /teams/statistics for all Sporttip leagues and commits the result to this branch.
 on:
   push:
     branches: [claude/project-thread-mckghl]
-    paths: ['.github/workflows/team-late-once.yml','analysis/team-late.mjs']
+    paths: ['.github/workflows/team-late-once.yml','analysis/first-goal.mjs']
 permissions:
   contents: write
 jobs:
@@ -19,11 +19,10 @@ jobs:
       - name: Fetch
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-          PART: '2'
-        run: node analysis/team-late.mjs /tmp/state.json
+        run: node analysis/first-goal.mjs /tmp/state.json
       - name: Commit result
         run: |
           git config user.name "late-goal-bot"
           git config user.email "late-goal-bot@users.noreply.github.com"
-          cp out/team-late2.json analysis/team-late2.json
-          git add analysis/team-late2.json && git commit -q -m "One-off team late goals data [skip ci]" && git push -q origin HEAD:claude/project-thread-mckghl
+          cp out/first-goal.json analysis/first-goal.json
+          git add analysis/first-goal.json && git commit -q -m "One-off first-goal data [skip ci]" && git push -q origin HEAD:claude/project-thread-mckghl
