@@ -145,6 +145,33 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
 @keyframes adglow{0%,100%{box-shadow:0 0 0 rgba(255,110,60,0)}50%{box-shadow:0 0 22px rgba(255,110,60,.55)}}
 .adtopbox{border:2px solid #ff7a3d!important;background:linear-gradient(135deg,rgba(255,90,46,.18),rgba(185,140,255,.18))!important;animation:adglow 2.4s ease-in-out infinite}
 .adtt{font-weight:800;font-size:17px;color:#fff;margin-bottom:6px;text-shadow:0 0 10px rgba(255,120,60,.8)}
+
+/* ---- facelift «Καθαρό Pro» (user choice A, 2026-12-09) ---- */
+/* Α · Καθαρό Pro: ήρεμο, επίπεδο, μία έμφαση */
+:root{--bg:#07110c;--card:#0d1a13;--card2:#0d1a13;--line:rgba(255,255,255,.07);--mut:#86998d}
+body{background:radial-gradient(100% 40% at 50% -5%,rgba(200,245,59,.06),transparent 70%),#07110c!important}
+.m{background:var(--card)!important;border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:14px 16px}
+.m .lg{font:600 10.5px Inter;letter-spacing:.9px;text-transform:uppercase;color:#6f8679}
+.tm{font-size:16px;font-weight:600}
+.scs{font:700 26px/26px var(--num)}
+.ring{width:68px;height:68px}.ring::after{inset:5px;background:var(--card)}.ring b{font-size:22px}
+.ri{font-size:12px;letter-spacing:.2px}.ri b{font-size:19px}
+.tl{height:4px}
+.det{gap:0 12px;font-size:12px}
+.det span{background:none!important;border:0!important;padding:0;height:20px;border-radius:0}
+.det span+span::before{content:"·";margin-right:12px;color:#3f5247}
+.det span.val,.det .g{color:#7dffa8!important;font-weight:700}
+.sec{background:var(--card)!important;border-radius:16px;box-shadow:none}
+.sec h3{font:700 13px Inter!important;letter-spacing:1px;text-transform:uppercase;color:#cfdcd3}
+.sec h3::before{width:3px;height:12px}
+.sec.cs>summary h3{font-size:13px!important}
+.hd{background:linear-gradient(180deg,#10261b,#0b1912)!important;border-radius:18px}
+.adbar button,.t3b{border-radius:10px!important}
+nav{background:rgba(7,17,12,.92)}
+
+.m .lg .min{text-transform:none;letter-spacing:0}.det span.t3,.det span.t3x{border:0!important;background:none!important;color:#ffb067!important;padding:0!important}
+details.ii{display:inline-block;margin-left:6px}details.ii>summary{list-style:none;cursor:pointer;color:var(--mut);font-size:14px;display:inline}details.ii>summary::-webkit-details-marker{display:none}details.ii[open]{display:block;margin:4px 0 0}
+details.ii2>summary{list-style:none;cursor:pointer}details.ii2>summary::-webkit-details-marker{display:none}details.ii2 .iic{color:var(--mut);margin-left:4px}details.ii2[open]>summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -922,7 +949,7 @@ function riLog(fx,r){if(!r)return;const m=(fx.fixture.status.elapsed||0);if(m>88
 function riSec(fx){const r=realIdx(fx);if(!r)return'<p class="note" style="margin:0">Το Real Index υπολογίζεται μόνο όσο παίζεται ο αγώνας.</p>';
   const p=x=>Math.round(x*100)+'%',sg=f=>(f>=1?'+':'')+Math.round((f-1)*100)+'%';
   return`<div style="display:flex;align-items:center;gap:14px"><div style="flex:none;font:400 48px var(--num);color:${pcol(r.P)}">${p(r.P)}</div><div class="note">Πιθανότητα για τουλάχιστον ένα ακόμα γκολ από τώρα ως τη λήξη (με τις καθυστερήσεις)</div></div>
-${(ai=>ai?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(77,184,255,.10);border:1px solid rgba(77,184,255,.45);display:flex;align-items:center;gap:10px"><div style="flex:none;font:400 30px var(--num);color:${pcol(ai.P)}">${p(ai.P)}</div><div><b>🤖 AI</b><div class="note">Μοντέλο εκπαιδευμένο σε ${AIM.n} ιστορικούς αγώνες${ai.lk==='intl'?' · ειδικό μοντέλο για εθνικές ομάδες':''} (διορθώνει το βασικό: σκορ, ρυθμός γκολ${ai.stats?', σουτ, κόρνερ, κόκκινες':''}). ${ai.arch?`Με διόρθωση από το δικό μας αρχείο (${ai.arch==='ens'?'συνδυασμός AI, βάσης και Real Index':'αποδόσεις live Over και λίγκα'}). `:AIX&&AIX.end?`Εβδομαδιαία εκπαίδευση στο δικό μας αρχείο: ${AIX.end.nMatches} αγώνες ως τώρα, ενεργοποιείται από 300 και μόνο αν βελτιώνει. `:''}Μόνο για ενημέρωση, δεν επηρεάζει ρομπότ ή value.</div></div></div>`:'')(aiP(fx))}
+${(ai=>ai?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(77,184,255,.10);border:1px solid rgba(77,184,255,.45);display:flex;align-items:center;gap:10px"><div style="flex:none;font:400 30px var(--num);color:${pcol(ai.P)}">${p(ai.P)}</div><div><b>🤖 AI</b><details class="ii"><summary>ⓘ</summary><div class="note">Μοντέλο εκπαιδευμένο σε ${AIM.n} ιστορικούς αγώνες${ai.lk==='intl'?' · ειδικό μοντέλο για εθνικές ομάδες':''} (διορθώνει το βασικό: σκορ, ρυθμός γκολ${ai.stats?', σουτ, κόρνερ, κόκκινες':''}). ${ai.arch?`Με διόρθωση από το δικό μας αρχείο (${ai.arch==='ens'?'συνδυασμός AI, βάσης και Real Index':'αποδόσεις live Over και λίγκα'}). `:AIX&&AIX.end?`Εβδομαδιαία εκπαίδευση στο δικό μας αρχείο: ${AIX.end.nMatches} αγώνες ως τώρα, ενεργοποιείται από 300 και μόνο αν βελτιώνει. `:''}Μόνο για ενημέρωση, δεν επηρεάζει ρομπότ ή value.</div></details></div></div>`:'')(aiP(fx))}
 <table style="margin-top:8px"><tr><td>Βασικό μοντέλο ως τη λήξη</td><td class="n">${p(r.P0)}</td></tr>${r.F.map(([l,f])=>`<tr><td>${esc(l)}</td><td class="n" style="color:${f>1?'#ff8a3d':'#8fc7ff'}">${sg(f)}</td></tr>`).join('')}${r.F.length?`<tr><td><b>Σύνολο παραγόντων</b>${r.mult===0.6||r.mult===1.6?' <span class="note">(στο όριο)</span>':''}</td><td class="n"><b>${sg(r.mult)}</b></td></tr>`:''}<tr><td><b>Real Index</b></td><td class="n"><b>${p(r.P)}</b></td></tr></table>
 ${sigSec(fx,r)}
 <p class="note" style="margin:6px 0 0">Οι παράγοντες αλλάζουν τον ρυθμό γκολ, όχι το ποσοστό απευθείας. Όριο −40% / +60%. Απουσίες και διαιτητής μετράνε αφού ανοίξεις μία φορά τη σελίδα του αγώνα. Η βασική πιθανότητα (γκολ μετά το ${thr}') δεν αλλάζει.</p>`}
@@ -1310,7 +1337,7 @@ function renderOv(){$('thrBox').style.display='none';const v=$('view');const sw=
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>${esc(f.teams.home.name)}${t3Sup(f,'h')} ${f.goals.home??0}-${f.goals.away??0} ${esc(f.teams.away.name)}${t3Sup(f,'a')}</b><span class="note" style="white-space:nowrap">Real Index <b style="color:${pcol(x.q.P)}">${pc(x.q.P)}</b></span></div>
 ${t3Tag(f)?`<div class="ovt3">${t3Tag(f)}</div>`:''}${tr?`<table><tr><th>Γραμμή</th><th class="n">Απόδοση</th><th class="n">Δίκαιη</th><th class="n">Value</th></tr>${tr}</table>`:'<p class="note" style="margin:0">Δεν υπάρχουν τώρα live αποδόσεις Over για αυτόν τον αγώνα.</p>'}</div>`}).join('')+
   `<p class="note">Οι αποδόσεις έρχονται από το API-Football μαζί με την ενημέρωση κάθε λεπτού, χωρίς επιπλέον κλήσεις. ⛔ = κλειστή αγορά. Για Over πάνω από ένα γκολ ακόμα (π.χ. +1.5) η δίκαιη απόδοση είναι πιο χοντρική εκτίμηση.</p>`;bsw();const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()}}
-function renderNG(v,sw){const head=`<div class="card note" style="margin-bottom:12px"><b style="color:var(--ink)">⚽ Ποιος σκοράρει πρώτος</b> · μόνο το πρώτο γκολ: γηπεδούχος, φιλοξενούμενος ή κανένα γκολ. Live δείχνει μόνο αγώνες στο 0-0 (μετά το πρώτο γκολ φεύγουν). Live σύνολο = Real Index, μοίρασμα ανά ομάδα από το μοντέλο· πριν τον αγώνα από τα αναμενόμενα γκολ. Value = πιθανότητα × απόδοση − 1, πράσινο ≥ +${minEdge}% (απόδοση 1.40-4.00). ⚠ = ύποπτο (>40%).</div>`;
+function renderNG(v,sw){const head=`<details class="card note ii2" style="margin-bottom:12px"><summary><b style="color:var(--ink)">⚽ Ποιος σκοράρει πρώτος</b> <span class="iic">ⓘ</span></summary>Μόνο το πρώτο γκολ: γηπεδούχος, φιλοξενούμενος ή κανένα γκολ. Live δείχνει μόνο αγώνες στο 0-0 (μετά το πρώτο γκολ φεύγουν). Live σύνολο = Real Index, μοίρασμα ανά ομάδα από το μοντέλο· πριν τον αγώνα από τα αναμενόμενα γκολ. Value = πιθανότητα × απόδοση − 1, πράσινο ≥ +${minEdge}% (απόδοση 1.40-4.00). ⚠ = ύποπτο (>40%).</details>`;
   const live=S.live.map(f=>({f,v:valueNG(f)})).filter(x=>x.v),pre=S.pre.filter(f=>f.fixture.status.short==='NS').map(f=>({f,v:valueNG(f)})).filter(x=>x.v);
   if(!live.length&&!pre.length){v.innerHTML=sw+head+'<div class="empty">Δεν υπάρχει τώρα αγώνας στο 0-0 ή αγώνας που δεν έχει ξεκινήσει.</div>';return}
   const by=(a,b)=>(b.v.best?b.v.best.edge:-9)-(a.v.best?a.v.best.edge:-9);live.sort(by);pre.sort((a,b)=>new Date(a.f.fixture.date)-new Date(b.f.fixture.date));
