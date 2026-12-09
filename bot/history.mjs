@@ -16,7 +16,9 @@ const load=f=>fs.existsSync(f)?zlib.gunzipSync(fs.readFileSync(f)).toString().sp
 const save=(f,L)=>fs.writeFileSync(f,zlib.gzipSync(L.join('\n')+'\n',{level:9}));
 const want=new Set(JSON.parse(fs.readFileSync(path.join(ROOT,'bot','top300-leagues.json'),'utf8')));
 const LL=await api('/leagues?current=true')||[];const jobs=[];
-for(const x of LL){const k=x.country.name+' · '+x.league.name;if(!want.has(k))continue;const cur=(x.seasons||[]).find(z=>z.current);if(!cur)continue;
+for(const x0 of LL){const k=x0.country.name+' · '+x0.league.name;if(!want.has(k))continue;const cur=(x0.seasons||[]).find(z=>z.current);if(!cur)continue;
+  // ?current=true lists only the current season: fetch the league again for all its seasons
+  const x=((await api('/leagues?id='+x0.league.id))||[])[0]||x0;
   const ss=(x.seasons||[]).filter(z=>z.year>cur.year-SEASONS&&z.year<=cur.year&&z.coverage?.fixtures?.events).sort((a,b)=>b.year-a.year);
   for(const s of ss)jobs.push({id:x.league.id,k,season:s.year,current:!!s.current,stats:!!s.coverage?.fixtures?.statistics_fixtures,lu:!!s.coverage?.fixtures?.lineups})}
 console.log('leagues matched',new Set(jobs.map(j=>j.id)).size,'of',want.size,'· league-seasons',jobs.length);
