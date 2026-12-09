@@ -31,7 +31,7 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{const open2=globalThis.open
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
   const z2=await zone2(open2);let rec=null;try{rec=await recorder()}catch(e){rec={err:String(e&&e.message||e),rows:[],results:[]}}
-  return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2,rec}};
+  const fast=S.live.some(function(f){const t=f.fixture.status,e=t.elapsed||0;return (t.short==='1H'&&e>=14&&e<=30)||(t.short==='2H'&&e>=62&&e<=80)});return{live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2,rec,fast}};
 async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recOpen',{}),M=LS.get('recMeta',{}),AT=LS.get('adT',{}),SP=LS.get('stp',{});
   const r2=x=>x==null||!isFinite(x)?null:Math.round(x*1000)/1000;
   const over=(od,h1)=>{const out=[];for(const bt of od||[]){const n=bt.name||'';const is1=/(1st|first) *half/i.test(n);if(h1!==is1)continue;if(!/over.?under/i.test(n)||/team|home|away|corner|card|asian|handicap|2nd|second/i.test(n))continue;
@@ -208,4 +208,4 @@ fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),
     bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,ai:b.ai??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
   adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,entry:meta.entry||null,pred:meta.pred||null,pchk:(r.rec&&r.rec.pchk)||null,
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
-console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);
+console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);try{fs.writeFileSync('/tmp/lg-fast',r.fast?'1':'0')}catch(_){}console.log('fast='+(r.fast?1:0));

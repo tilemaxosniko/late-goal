@@ -1278,7 +1278,7 @@ function renderRi(){$('thrBox').style.display='none';const v=$('view');
 <div class="ring" style="--p:${q.P.toFixed(3)};--c:${pcol(q.P)}"><div><b>${pc(q.P)}</b><small>@${q.P>0.01?(1/q.P).toFixed(2):'–'}</small></div></div></div>
 <div class="det">${(ai=>ai?`<span style="background:rgba(77,184,255,.16);border:1px solid rgba(77,184,255,.5);color:var(--ink)">🤖 AI ${pc(ai.P)}</span>`:'')(aiP(f))}<span>βασικό ως τη λήξη ${pc(q.P0)}</span>${q.F.length?`<span>παράγοντες ${sg(q.mult)}</span>`:'<span>χωρίς επιπλέον παράγοντες</span>'}${ch}</div></div>`}).join('');
 }
-function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}},60000)}
+function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}},30000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}});
 $('thrBox').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;thr=+b.dataset.t;LS.set('thr',thr);render()});
 $('tLive').onclick=()=>{tab='live';render()};
