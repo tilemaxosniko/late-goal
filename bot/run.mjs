@@ -53,7 +53,7 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
     rows.push(row)}
   // 💸 pre-match odds drift (≈60', 30', 5' before kick-off) and 🎯 early pressure at 0-0 (≈10', 15') — record only
   try{const PM=LS.get('pmQ',{t:0,L:[],done:{}}),EP=LS.get('epD',{});
-    if(now-PM.t>30*6e4){PM.t=now;let A=null;try{A=active()}catch(_){}const L=[];for(const off of [0,1]){const d=new Date(now+off*864e5),ds=d.toISOString().slice(0,10);try{const R=await api('/fixtures?date='+ds);for(const f of R||[])if((!A||A.has(f.league.id))&&f.fixture.status.short==='NS')L.push([f.fixture.id,new Date(f.fixture.date).getTime()])}catch(_){}}PM.L=L}
+    if(now-PM.t>30*6e4){PM.t=now;let A=null;try{A=active()}catch(_){}const L=[];for(const off of [0,1]){const d=new Date(now+off*864e5),ds=d.toISOString().slice(0,10);try{const R=await api('/fixtures?date='+ds);for(const f of R||[])if((!A||A.has(f.league.id))&&f.fixture.status.short==='NS')L.push([f.fixture.id,new Date(f.fixture.date).getTime(),f.league.season,f.teams.home.id,f.teams.away.id])}catch(_){}}PM.L=L}
     const avg=a=>a.length?Math.round(1000*a.reduce((x,y)=>x+y,0)/a.length)/1000:null;let pmn=0;
     for(const q of PM.L){const id=q[0],mk=(q[1]-now)/6e4;const b=mk>=50&&mk<=70?60:mk>=20&&mk<=40?30:mk>=2&&mk<=10?5:0;if(!b||pmn>=12)continue;const key=id+'_'+b;if(PM.done[key])continue;PM.done[key]=now;pmn++;
       try{const R=await api('/odds?fixture='+id);const W={h:[],d:[],a:[]},F={h:[],n:[],a:[]};let nb=0;
@@ -61,6 +61,19 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
           if(/^match winner$/i.test(nm))for(const v of bt.values||[]){const k=String(v.value).toLowerCase(),o=parseFloat(v.odd);if(!(o>1))continue;if(k==='home')W.h.push(o);else if(k==='draw')W.d.push(o);else if(k==='away')W.a.push(o)}
           if(/(first team to score|team to score first)/i.test(nm))for(const v of bt.values||[]){const k=String(v.value).toLowerCase(),o=parseFloat(v.odd);if(!(o>1))continue;if(k==='home'||k==='1')F.h.push(o);else if(k==='away'||k==='2')F.a.push(o);else if(k==='draw'||k.indexOf('no')===0)F.n.push(o)}}}
         rows.push({k:'pm',id,t:now,b,mk:Math.round(mk),nb,mw:[avg(W.h),avg(W.d),avg(W.a)],fts:[avg(F.h),avg(F.n),avg(F.a)]})}catch(_){}}
+    // 📋 line-ups ~60' before kick-off: top scorer missing / rotation vs usual starters, with first-team-to-score odds at that moment
+    const LU=LS.get('luD',{}),TS=LS.get('tsq',{});let lun=0;
+    const tsq=async(tid,se)=>{const c=TS[tid];if(c&&now-c.t<7*864e5)return c;const P=[];for(let pg=1;pg<=3;pg++){const R=await api('/players?team='+tid+'&season='+se+'&page='+pg);
+        for(const x of R||[]){let g=0,lu=0;for(const z of x.statistics||[]){if(!z.team||z.team.id!==tid)continue;g+=(z.goals&&z.goals.total)||0;lu+=(z.games&&z.games.lineups)||0}if(lu>0||g>0)P.push([x.player.id,g,lu])}
+        if(!R||R.length<20)break}
+      const top=P.slice().sort((a,b)=>b[2]-a[2]).slice(0,11).map(x=>x[0]),sc=P.slice().sort((a,b)=>b[1]-a[1])[0];const o={t:now,top,ts:sc&&sc[1]>=3?sc[0]:null,tg:sc?sc[1]:0};TS[tid]=o;return o};
+    for(const q of PM.L){if(q.length<5||lun>=3)continue;const id=q[0],mk=(q[1]-now)/6e4;if(mk<0||mk>65)continue;const u=LU[id]||(LU[id]={t:0,n:0,done:0});if(u.done||u.n>=8||now-u.t<8*6e4)continue;u.t=now;u.n++;lun++;
+      try{const R=await api('/fixtures/lineups?fixture='+id);if(!R||R.length<2||!(R[0].startXI||[]).length||!(R[1].startXI||[]).length)continue;u.done=now;const out={};
+        for(const side of [['h',q[3]],['a',q[4]]]){const T=R.find(x=>x.team&&x.team.id===side[1]);if(!T)continue;const XI=new Set((T.startXI||[]).map(x=>x.player&&x.player.id));let c=null;try{c=await tsq(side[1],q[2])}catch(_){}
+          out[side[0]]=c?[c.top.filter(x=>!XI.has(x)).length,c.ts==null?null:(XI.has(c.ts)?0:1),c.tg]:null}
+        let fts=null;try{const O=await api('/odds?fixture='+id);const F={h:[],n:[],a:[]};for(const bm of (O&&O[0]&&O[0].bookmakers)||[])for(const bt of bm.bets||[]){if(!/(first team to score|team to score first)/i.test(String(bt.name||'')))continue;for(const v of bt.values||[]){const k=String(v.value).toLowerCase(),o=parseFloat(v.odd);if(!(o>1))continue;if(k==='home'||k==='1')F.h.push(o);else if(k==='away'||k==='2')F.a.push(o);else if(k==='draw'||k.indexOf('no')===0)F.n.push(o)}}fts=[avg(F.h),avg(F.n),avg(F.a)]}catch(_){}
+        rows.push({k:'lu',id,t:now,mk:Math.round(mk),h:out.h||null,a:out.a||null,fts})}catch(_){}}
+    for(const k in LU)if(now-LU[k].t>2*864e5)delete LU[k];LS.set('luD',LU);for(const k in TS)if(now-TS[k].t>10*864e5)delete TS[k];LS.set('tsq',TS);
     for(const k in PM.done)if(now-PM.done[k]>2*864e5)delete PM.done[k];LS.set('pmQ',PM);
     for(const fx of S.live){const id=fx.fixture.id,st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||(fx.goals.home||0)+(fx.goals.away||0)!==0)continue;const b=el>=9&&el<=11?10:el>=14&&el<=16?15:0;if(!b)continue;const key=id+'_'+b;if(EP[key])continue;
       const sn=S.snap[id],ls=sn&&sn.length?sn[sn.length-1]:null;const cs=x=>x?[x.sh??null,x.sot??null,x.cor??null,x.xg??null]:null;let fo=null;try{fo=ngOdds(fx)}catch(_){}
@@ -235,9 +248,9 @@ fs.writeFileSync(stF,JSON.stringify(store));
 // ---- 📢 expert predictions (API-Football /predictions): O/U hit rate and goal after 70' (live-recorded + historical backfill)
 function ouParse(s){const m=/^([+-])\s*(\d+(?:\.\d+)?)$/.exec(String(s||'').trim());return m?{dir:m[1]==='+'?1:-1,line:+m[2]}:null}
 // ---- first goal: 💸 pre-match drift (60'→5') and 🎯 early pressure at 0-0 (15'/10') vs who scored first, recomputed hourly
-function fgxStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},PM={},EP={};
+function fgxStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},PM={},EP={},LUr={};
   for(const f of fs.readdirSync(RD)){for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
-    if(x.k==='r'){if(['FT','AET','PEN'].includes(x.st)&&x.g)R[x.id]=x}else if(x.k==='pm'){(PM[x.id]=PM[x.id]||{})[x.b]=x}else if(x.k==='ep'){(EP[x.id]=EP[x.id]||{})[x.b]=x}}}
+    if(x.k==='r'){if(['FT','AET','PEN'].includes(x.st)&&x.g)R[x.id]=x}else if(x.k==='lu'){LUr[x.id]=x}else if(x.k==='pm'){(PM[x.id]=PM[x.id]||{})[x.b]=x}else if(x.k==='ep'){(EP[x.id]=EP[x.id]||{})[x.b]=x}}}
   const firstOf=r=>{const G=r.g.slice().sort((a,b)=>a[0]+a[1]/100-b[0]-b[1]/100);if(!G.length)return'n';const g=G[0];return g[3]==='og'?(g[2]==='h'?'a':'h'):g[2]};
   const imp=o=>{if(!o||!o[0]||!o[2])return null;const q=[1/o[0],o[1]?1/o[1]:0,1/o[2]],s=q[0]+q[1]+q[2];return[q[0]/s,q[2]/s]};
   const T={},add=(G,k,i,f)=>{const g=G[k]||(G[k]={k,n:0,ih:0,ia:0,ni:0,ah:0,aa:0});g.n++;if(i){g.ih+=i[0];g.ia+=i[1];g.ni++}if(f==='h')g.ah++;if(f==='a')g.aa++};
@@ -245,10 +258,12 @@ function fgxStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return 
   for(const id in PM){const r=R[id];if(!r)continue;const a=PM[id][60]||PM[id][30],z=PM[id][5]||PM[id][30];if(!a||!z||a===z)continue;
     const use=a.fts&&a.fts[0]&&z.fts&&z.fts[0]?'fts':'mw',o1=a[use][0],o2=z[use][0];if(!o1||!o2)continue;const d=o2/o1-1;nD++;
     add(D,d<=-0.05?'Γηπεδούχος: απόδοση έπεσε ≥5%':d>=0.05?'Γηπεδούχος: απόδοση ανέβηκε ≥5%':'Σταθερή (±5%)',imp(z.fts&&z.fts[0]?z.fts:null),firstOf(r))}
+  const U={};let nU=0;for(const id in LUr){const r=R[id],x=LUr[id];if(!r||!x.h||!x.a)continue;nU++;const f=firstOf(r),i=imp(x.fts);let k='Κανονικές ενδεκάδες';
+    if(x.h[1]===1)k='Λείπει ο πρώτος σκόρερ γηπεδούχου';else if(x.a[1]===1)k='Λείπει ο πρώτος σκόρερ φιλοξενούμενου';else if(x.h[0]>=4)k='Rotation γηπεδούχου (≥4 αλλαγές)';else if(x.a[0]>=4)k='Rotation φιλοξενούμενου (≥4 αλλαγές)';add(U,k,i,f)}
   for(const id in EP){const r=R[id];if(!r)continue;const e=EP[id][15]||EP[id][10];if(!e||!e.h||!e.a)continue;const pts=x=>3*(x[1]||0)+((x[0]||0)-(x[1]||0))+(x[2]||0)+5*(x[3]||0),df=pts(e.h)-pts(e.a);nP++;
     const G=r.g.filter(g=>g[0]+g[1]/100>e.m);const rr={g:G};add(P,df>=3?'Πιέζει ο γηπεδούχος':df<=-3?'Πιέζει ο φιλοξενούμενος':'Ισορροπία',imp(e.fts),firstOf(rr))}
   const fin=G=>Object.values(G).map(g=>({k:g.k,n:g.n,ih:g.ni?+(g.ih/g.ni).toFixed(3):null,ia:g.ni?+(g.ia/g.ni).toFixed(3):null,ah:+(g.ah/g.n).toFixed(3),aa:+(g.aa/g.n).toFixed(3)})).sort((a,b)=>b.n-a.n);
-  return{t:Date.now(),drift:fin(D),press:fin(P),nD,nP,pmM:Object.keys(PM).length,epM:Object.keys(EP).length}}
+  return{t:Date.now(),drift:fin(D),press:fin(P),lu:fin(U),nU,luM:Object.keys(LUr).length,nD,nP,pmM:Object.keys(PM).length,epM:Object.keys(EP).length}}
 function predStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},P={},H=[],first={};
   for(const f of fs.readdirSync(RD)){for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
     if(x.k==='r'){if(['FT','AET','PEN'].includes(x.st)&&x.ft&&x.ft[0]!=null)R[x.id]=x}else if(x.k==='p'){if(x.e&&!P[x.id])P[x.id]=x.e}else if(x.k==='h')H.push(x);
