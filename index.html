@@ -309,9 +309,9 @@ function liveRows(lg,season){const s=S.stand[lg+'_'+season];if(!s)return null;
 const rankOf=(fx,id)=>{const s=liveRows(fx.league.id,fx.league.season);const x=s&&s.rows.find(r=>r.id===id);return x||null};
 // ---- Attack vs defence: a top-5 scoring team (goals per game) meets a top-5 conceding team, from official standings. Label only.
 // Top 300: teams with most goals (scored+conceded) 70'-90'+ this season. LABEL ONLY: no probability/Real Index change (the ⏱ factor already uses goal minutes)
-let T3=null;function t3Load(){try{const c=LS.get('t3',null);if(c&&c.teams)T3=t3Map(c)}catch(_){}fetch('top300.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams){LS.set('t3',j);T3=t3Map(j);try{render()}catch(_){}}}).catch(()=>{})}
-function t3Map(j){const m=new Map();for(const [r,n,c,l,v] of j.teams)m.set(c+'|'+n,{r,v,l});m.made=j.made;return m}
-function t3(fx){if(!T3)return null;const c=fx.league.country,h=T3.get(c+'|'+fx.teams.home.name),a=T3.get(c+'|'+fx.teams.away.name);if(!h&&!a)return null;return{h,a,n:(h?1:0)+(a?1:0)}}
+let T3=null;function t3Load(){try{const c=LS.get('t3',null);if(c&&c.teams)T3=t3Map(c)}catch(_){}const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);get('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/top300.json').then(j=>j&&j.teams?j:get('top300.json')).then(j=>{if(j&&j.teams){LS.set('t3',j);T3=t3Map(j);try{render()}catch(_){}}}).catch(()=>{})}
+function t3Map(j){const m=new Map();for(const [r,n,c,l,v,id] of j.teams){const o={r,v,l};m.set(c+'|'+n,o);if(id)m.set('#'+id,o)}m.made=j.made;return m}
+function t3(fx){if(!T3)return null;const c=fx.league.country,h=T3.get('#'+fx.teams.home.id)||T3.get(c+'|'+fx.teams.home.name),a=T3.get('#'+fx.teams.away.id)||T3.get(c+'|'+fx.teams.away.name);if(!h&&!a)return null;return{h,a,n:(h?1:0)+(a?1:0)}}
 function t3Tag(fx){const x=t3(fx);if(!x)return'';const rk=[x.h&&('#'+x.h.r),x.a&&('#'+x.a.r)].filter(Boolean).join(' & ');return x.n===2?`<span class="t3x">🔥🔥 Top 300 και οι δύο · ${rk}</span>`:`<span class="t3">🔥 Top 300 ${rk}</span>`}
 function attDef(fx){const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s)return null;const out=[];
   for(const [T,O] of [[fx.teams.home,fx.teams.away],[fx.teams.away,fx.teams.home]]){const me=s.rows.find(r=>r.id===T.id),op=s.rows.find(r=>r.id===O.id);if(!me||!op||me.g!==op.g)continue;

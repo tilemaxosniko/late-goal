@@ -132,7 +132,7 @@ for(const b of z.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b
 const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);
 const AI_EDGE=0.05;
-let T3S=new Set();try{const j=JSON.parse(fs.readFileSync(path.join(ROOT,'top300.json'),'utf8'));for(const t of j.teams)T3S.add(t[2]+'|'+t[1])}catch(e){console.log('top300 load failed',e.message)}
+let T3S=new Set();try{const f1=path.join(DATA,'top300.json'),j=JSON.parse(fs.readFileSync(fs.existsSync(f1)?f1:path.join(ROOT,'top300.json'),'utf8'));for(const t of j.teams)T3S.add(t[2]+'|'+t[1])}catch(e){console.log('top300 load failed',e.message)}
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min(KF*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),CAP)),B);if(!(stake>0))continue;n++;

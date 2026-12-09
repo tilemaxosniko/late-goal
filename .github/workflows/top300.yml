@@ -1,0 +1,33 @@
+name: Weekly top 300 list
+# Every Monday: recompute the "Top 300" teams (most goals 70'-90'+ per match) and publish bot-data/top300.json.
+on:
+  schedule:
+    - cron: '47 2 * * 1'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: top300
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get bot data
+        run: git fetch origin bot-data && git worktree add bot-data origin/bot-data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build list
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: node bot/top300.mjs bot-data
+      - name: Publish
+        run: |
+          cd bot-data
+          git config user.name "late-goal-bot"
+          git config user.email "late-goal-bot@users.noreply.github.com"
+          git add top300.json && git commit -q -m "Top 300 refresh $(date -u +%F)" || { echo "nothing to publish"; exit 0; }
+          for i in 1 2 3 4; do git pull -q --rebase origin bot-data && git push -q origin HEAD:bot-data && break; sleep 10; done
