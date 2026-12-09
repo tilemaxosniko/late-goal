@@ -189,6 +189,9 @@ nav button,nav button[aria-pressed=false]{color:var(--lime)!important}nav button
 .vb2{border-color:#1db954;background:rgba(29,185,84,.22);animation:vbp2 1.1s ease-in-out infinite}
 @keyframes vbp{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,0);background:rgba(29,185,84,.08)}50%{box-shadow:0 0 14px 2px rgba(29,185,84,.45);background:rgba(29,185,84,.20)}}
 @keyframes vbp2{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,.0);background:rgba(29,185,84,.16)}50%{box-shadow:0 0 22px 5px rgba(29,185,84,.75);background:rgba(29,185,84,.34)}}
+.fgbar{flex-direction:column;align-items:stretch;gap:7px;margin-top:-4px}.fgh{display:flex;justify-content:space-between;font-size:14px}
+.fgr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.fgc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;border-radius:9px;background:rgba(0,0,0,.25);min-width:0}
+.fgn{color:var(--mut);font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgc b{font-size:15px}.fgf{color:var(--mut);font-size:11px}.fgv{background:rgba(29,185,84,.25);outline:1px solid #1db954}
 </style>
 </head>
 <body>
@@ -1050,6 +1053,11 @@ function hdEvents(fx){const E=(fx.events||[]).filter(e=>(e.type==='Goal'&&!/miss
   const col=id=>E.filter(e=>e.team?.id===id).sort((a,b)=>tv(a)-tv(b)).map(line).join('');
   return`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div style="text-align:left">${col(fx.teams.home.id)}</div><div style="text-align:right">${col(fx.teams.away.id)}</div></div>`}
 // Slim strip at the top of a live match page when a live Over odd exists (user: «μακρόστενο κουτί πάνω από το index»); tap → full Value section with the bet box
+// Slim «⚽ Πρώτο γκολ» strip under the Over strip: pre-match + live at 0-0 only (market closes after the 1st goal). Same pulse as #vbar: odds → green pulse, value → 💰 strong pulse. Tap → full ⚽ Πρώτο γκολ section.
+function fgBar(fx){let x;try{x=valueNG(fx)}catch(_){x=null}if(!x)return'';const nm={h:fx.teams.home.name,a:fx.teams.away.name,n:'🚫 Κανένα γκολ'};const has=x.L.some(y=>y.odd),b=x.best;
+  const L=['h','n','a'].map(k=>x.L.find(y=>y.k===k)).filter(Boolean);
+  const chip=y=>{const v=b&&b.k===y.k;return`<span class="fgc${v?' fgv':''}"><span class="fgn">${esc(nm[y.k])}</span><b>${y.odd?y.odd.toFixed(2):'–'}${v?` <span style="color:#1db954">+${Math.round(y.edge*100)}%</span>`:''}</b><span class="fgf">δίκαιη ${y.fair&&y.fair<100?y.fair.toFixed(2):'–'}</span></span>`};
+  return`<button id="fgbar" class="vbar fgbar ${!has?'vb0':b?'vb2':'vb1'}"><span class="fgh"><span>⚽ ${b?'💰 ':''}<b>Πρώτο γκολ</b>${has?'':` <span class="vbm">· ${x.stale?'⏳ αναμονή αποδόσεων':'⌛ χωρίς απόδοση'}</span>`}</span><span style="color:var(--lime);font-weight:600">${has?'Πόνταρε ›':'›'}</span></span><span class="fgr">${L.map(chip).join('')}</span></button>`}
 function valBar(fx){if(!['1H','2H','HT','ET'].includes(fx.fixture.status.short))return'';const v=valueOf(fx);
   if(!v){const n=noOdds(fx);return`<button id="vbar" class="vbar vb0"><span class="vbt">${n&&n.why==='wait'?'⏳ Αναμονή αποδόσεων':'⌛ Χωρίς απόδοση'}${n?` <span class="vbm">· δίκαιη ${n.fair.toFixed(2)}${n.why==='none'?' · Sporttip ≥'+n.min.toFixed(2):''}</span>`:''}</span></button>`}
   const ok=v.edge*100>=minEdge&&!v.sus,c=ok?'#1db954':v.sus?'#ffc94d':v.edge>0?'#ffc94d':'var(--mut)';
@@ -1140,7 +1148,7 @@ function renderDetail0(){
 <div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${t3Sup(fx,'h')}${fgSup(fx,'h')}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="scw"><div class="sc2${live?'':' ko'}">${live?`<span class="gn gh">${fx.goals.home??0}</span>-<span class="gn ga">${fx.goals.away??0}</span>`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</div>${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;flex-direction:column;align-items:center;margin-top:10px"><span class="min lv" style="font-size:38px">${st.short==='HT'?'ΗΜ':esc(st.elapsed||0)+"'"}</span>${st.short!=='HT'&&st.extra?`<span class="xtra">+${esc(st.extra)}'</span>`:''}</div>`:''}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${t3Sup(fx,'a')}${fgSup(fx,'a')}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
 ${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
-${live?valBar(fx):''}${live?'':sec('⚽ Πρώτο γκολ',fgSec(fx))}${live?'':expSec(fx,false)}${live?'':sec('Πριν τον αγώνα',preSec(fx))}${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}${live?sec('⚽ Πρώτο γκολ',fgSec(fx)):''}
+${live?valBar(fx):''}${fgBar(fx)}${live?'':sec('⚽ Πρώτο γκολ',fgSec(fx))}${live?'':expSec(fx,false)}${live?'':sec('Πριν τον αγώνα',preSec(fx))}${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}${live?sec('⚽ Πρώτο γκολ',fgSec(fx)):''}
 ${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}
 ${sec("Γκολ 1ου ημιχρόνου",h1Sec(fx,r))}${live?valH1Sec(fx):''}
 ${vS}${live?expSec(fx,true):''}${motSec(r.o)}
@@ -1162,7 +1170,7 @@ ${sec('Αποδόσεις',oddsSec())}
 ${sec('Τελευταίες αναμετρήσεις (H2H)',h2hSec())}
 ${sec('Συνθέσεις',lineups(fx))}
 ${D.loading?'<div class="empty">Φόρτωση στοιχείων…</div>':''}`;
-  $('bk').onclick=()=>history.back();{const vb=$('vbar');if(vb)vb.onclick=()=>{const d=document.querySelector('details[data-sec="Value (live αποδόσεις)"]');if(d){d.open=true;d.style.scrollMarginTop='70px';d.scrollIntoView({behavior:'smooth',block:'start'})}}}bindBet(fx);bindBet(fx,'h1');bindSpt(fx);bindAsk(fx);goalFx(fx,live);
+  $('bk').onclick=()=>history.back();{const fb=$('fgbar');if(fb)fb.onclick=()=>{const d=document.querySelector('details[data-sec="⚽ Πρώτο γκολ"]');if(d){d.open=true;d.style.scrollMarginTop='70px';d.scrollIntoView({behavior:'smooth',block:'start'})}}}{const vb=$('vbar');if(vb)vb.onclick=()=>{const d=document.querySelector('details[data-sec="Value (live αποδόσεις)"]');if(d){d.open=true;d.style.scrollMarginTop='70px';d.scrollIntoView({behavior:'smooth',block:'start'})}}}bindBet(fx);bindBet(fx,'h1');bindSpt(fx);bindAsk(fx);goalFx(fx,live);
 }
 function gxRun(side){const hd=document.querySelector('.hd'),g=document.querySelector('.gn.g'+side);if(!hd||!g)return;
   const R=hd.getBoundingClientRect(),G=g.getBoundingClientRect(),sx=scrollX,sy=scrollY;const o=document.getElementById('gxw');if(o)o.remove();
