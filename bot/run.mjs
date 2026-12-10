@@ -11,9 +11,9 @@ fs.mkdirSync(DATA,{recursive:true});
 const stF=path.join(DATA,'state.json');const store=fs.existsSync(stF)?JSON.parse(fs.readFileSync(stF,'utf8')):{};
 const meta=store.__meta?JSON.parse(store.__meta):{start:Date.now()};
 // virtual bankroll settings: Kelly, own €100
-store.bk=JSON.stringify(Object.assign({start:100,flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:90,recT:1},store.bk?JSON.parse(store.bk):{},{mode:'kelly',cap:10,maxDay:100,stopDay:1e9,floor:0}));
+store.bk=JSON.stringify(Object.assign({start:100,flat:1,kf:0.25,cap:3,maxDay:5,stopDay:10,floor:70,minOdd:1.4,maxOdd:4,maxMin:90,recT:1},store.bk?JSON.parse(store.bk):{},{mode:'kelly',kf:0.25,cap:10,maxDay:100,stopDay:1e9,floor:0}));
 try{const f1=path.join(DATA,'firstgoal.json');store.fgl=fs.readFileSync(fs.existsSync(f1)?f1:path.join(ROOT,'firstgoal.json'),'utf8')}catch(e){console.log('firstgoal load failed',e.message)}
-store.bkRec='1';store.bkM90='1';store.key=JSON.stringify(KEY);
+store.bkRec='1';store.bkM90='1';store.bkHK='1';store.bkMix='1';store.key=JSON.stringify(KEY);
 const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
 const el=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='then'?undefined:el,set:()=>true,apply:()=>el,construct:()=>el});
 const document={getElementById:()=>el,querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el,body:el,addEventListener(){},visibilityState:'hidden'};
