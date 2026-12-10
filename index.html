@@ -967,10 +967,10 @@ function realIdx(fx){const st=fx.fixture.status.short;if(!['1H','HT','2H','ET'].
   {const ac=accel(fx);if(ac&&ac.dir)F.push([ac.dir>0?'🚀 Πίεση ανεβαίνει (5\' vs 5\')':'↘ Πίεση πέφτει (5\' vs 5\')',ac.dir>0?1.06:0.95])}
   {const ng=needGoal(fx);if(ng&&ng.f!==1)F.push(['🎯 '+ng.t,ng.f])}
   {const gb=gambler(fx);if(gb&&gb.f!==1)F.push([(gb.lvl>0?'🎲 Ρισκάρει ο ':'🛡 Συντηρητικός ο ')+gb.c.name+' ('+gb.T.name+' χάνει)',gb.f])}
-  // 📐 Score calibration (recent club seasons 2023+, 2,343 matches): goal-rate multipliers by score × minute. Replaces the old 0-0 ×0.85.
+  // 📐 Score calibration (API-Football history, 65 Sporttip leagues 2023-2026: fitted on 56k matches, checked on 10.8k of the current season): goal-rate multipliers by score × minute. Replaces the old 0-0 ×0.85.
   // No double counting: on 0-0 the quiet factors (low goal index, closed) already in F count toward the cut; when ahead, ⭐/🎯 factors already in F count toward the boost.
   {const el=st==='HT'?45:(fx.fixture.status.elapsed||0);if(st!=='ET'&&el>=10){const gh=fx.goals.home??0,ga=fx.goals.away??0,g=gh+ga,d=Math.abs(gh-ga);
-    const row=g===0?[0.88,0.76,0.69,0.71]:d===0?[0.93,0.98,0.92,0.98]:d===1?[1.21,1.10,1.03,1.13]:[1.22,1.16,1.08,1.00],ci=el<45?0:el<=62?1:el<=77?2:3,cn=["15'-44'","45'-62'","63'-77'","78'+"][ci];let f=row[ci];
+    const row=g===0?[0.97,0.91,0.86,0.83]:d===0?[1.01,0.99,0.97,1.01]:d===1?[1.04,0.98,0.95,0.96]:[1.15,1.09,1.04,0.99],ci=el<45?0:el<=62?1:el<=77?2:3,cn=["15'-44'","45'-62'","63'-77'","78'+"][ci];let f=row[ci];
     if(f<1){const q=F.filter(([l,x])=>x<1&&(/^Δείκτης γκολ/.test(l)||/^🔒/.test(l))).reduce((a,x)=>a*x[1],1);f=Math.min(1,Math.max(f,(f-0.05)/q))}
     else{const q=F.filter(([l,x])=>x>1&&(/^⭐/.test(l)||/^🎯/.test(l))).reduce((a,x)=>a*x[1],1);f=Math.max(1,f/q)}
     if(Math.abs(f-1)>=0.005)F.push(['📐 Βαθμονόμηση σκορ ('+(g===0?'0-0':d===0?'ισοπαλία':'διαφορά '+(d>=2?'2+':'1'))+', '+cn+')',f])}}
