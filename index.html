@@ -483,7 +483,7 @@ function predict(fx,live){
     const r=reds(ev);const sp=estStop(fx,ev.events);if(['2H','ET'].includes(st.short)||(st.elapsed||0)>45)o.st2=sp.est;o.sp=sp;o.minute=(st.elapsed||0)+(st.extra||0);o.half=['1H','HT'].includes(st.short)?1:2;if(st.short==='HT'){o.minute=45;o.half=2}
     o.d0=(fx.goals.home||0)-(fx.goals.away||0);o.rh=r.rh;o.ra=r.ra;
     if(ex.x){o.xh=ex.x[fx.teams.home.id]??null;o.xa=ex.x[fx.teams.away.id]??null}
-    const mo=momentum(fx,L);if(mo&&!mo.wait){o.mh=mo.mh;o.ma=mo.ma}o.mo=mo}
+    const mo=momentum(fx,L);o.mo=mo} // v134 (user): momentum 10' is display only — on 374 robot moments 70'-85' it cut P by ~6 pts and made it less accurate
   {const MH=motiv(fx,fx.teams.home.id),MA=motiv(fx,fx.teams.away.id),d=o.d0||0;o.MH=MH;o.MA=MA;
    if(MH)o.wh=MH.hi?(d<=0?MH.w:1):MH.w;if(MA)o.wa=MA.hi?(d>=0?MA.w:1):MA.w}
   return{...LateModel.compute(o),o,known:!!(H&&Aw),mkt:L.mkt};
@@ -727,7 +727,7 @@ ${chart}
 <div class="cols2" style="margin:10px 0;text-align:center"><div><div class="note">Συντελεστής Γηπ.</div><b style="font:800 26px var(--num);color:var(--lime)">×${m.mh.toFixed(2)}</b></div><div><div class="note">Συντελεστής Φιλ.</div><b style="font:800 26px var(--num);color:var(--acc)">×${m.ma.toFixed(2)}</b></div></div>
 <h3 style="font:700 16px var(--num);margin:12px 0 2px">Στατιστικά ${m.from}'–${m.to}'</h3>${m.partial?`<p class="note">Η εφαρμογή είναι ανοιχτή μόνο ${m.span}', οπότε δείχνει αυτά τα λεπτά. Σε λίγο θα είναι ακριβώς 10'.</p>`:''}${rows||'<p class="note">Το API δεν δίνει στατιστικά για αυτόν τον αγώνα.</p>'}
 <h3 style="font:700 16px var(--num);margin:12px 0 2px">Γεγονότα ${m.from}'–${m.to}'</h3>${evh}
-<p class="note">Δημιουργία (xG) ${m.ph.toFixed(2)} – ${m.pa.toFixed(2)}, αναμενόμενο ${m.eh.toFixed(2)} – ${m.ea.toFixed(2)}. Ο συντελεστής (0,65 έως 1,6) πολλαπλασιάζει τον ρυθμό γκολ κάθε ομάδας για το υπόλοιπο του αγώνα.</p>`}
+<p class="note">Δημιουργία (xG) ${m.ph.toFixed(2)} – ${m.pa.toFixed(2)}, αναμενόμενο ${m.eh.toFixed(2)} – ${m.ea.toFixed(2)}. Ο συντελεστής (0,65 έως 1,6) μόνο για ενημέρωση: από την v134 δεν αλλάζει την πιθανότητα (στα δεδομένα του ρομπότ την έκανε λιγότερο ακριβή).</p>`}
 // ---- Closed match: tight defence vs weak attack (season stats vs league average). Label only, no model change.
 function lgAvg(fx){const st=S.stand[fx.league.id+'_'+fx.league.season];if(!st||!st.rows.length)return 1.35;let g=0,n=0;for(const r of st.rows){if(r.pl>0&&r.gf!=null){g+=r.gf;n+=r.pl}}return n>=20?g/n:1.35}
 function teamProf(fx,id){const t=S.teams[id+'_'+fx.league.id+'_'+fx.league.season];if(!t)return null;const pl=t.pl?.total||0;if(pl<8)return null;
