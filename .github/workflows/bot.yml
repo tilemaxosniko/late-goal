@@ -47,7 +47,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # keep the robot going until the end of the test week; the queued run waits for this one to finish
-          if [ $(date -u +%s) -lt $(date -u -d 2026-12-17T00:00:00Z +%s) ]; then
-            gh workflow run bot.yml --repo ${{ github.repository }} --ref main || echo "could not queue next run"
-          fi
+          # keep going for good: after the test weeks betting is closed but the recorder keeps the live archive for the Monday training
+          gh workflow run bot.yml --repo ${{ github.repository }} --ref main || echo "could not queue next run"
+          # GitHub's Monday schedules can be skipped: start any Monday job that has not run yet today (history 01:00+, top 300 02:00+, training 03:00+ UTC)
+          if [ $(date -u +%u) = 1 ]; then h=$(date -u +%H); d=$(date -u +%F)
+            for w in history.yml:01 top300.yml:02 ai-train.yml:03; do f=${w%%:*}; s=${w##*:}
+              if [ "$h" -ge "$s" ]; then n=$(gh api "repos/${{ github.repository }}/actions/workflows/$f/runs?created=%3E%3D$d" --jq .total_count 2>/dev/null || echo 1)
+                [ "$n" = 0 ] && { gh workflow run $f --repo ${{ github.repository }} --ref main || true; }; fi; done; fi

@@ -50,5 +50,22 @@ function train(h1){const S=build(h1),ids=[...new Set(S.map(s=>s.id))];const firs
   if(ids.length>=MIN_ENS&&hold.ens<Math.min(hold.ai,out.adj.active?hold.adj:9)){const b=fit(S.map(XE),Y(S),OE(S),LE);out.ens={active:true,w:b.map(x=>+x.toFixed(4))}}
   else out.ens={active:false,why:ids.length<MIN_ENS?`χρειάζονται ${MIN_ENS} αγώνες`:'δεν βελτίωσε το AI'};
   return out}
-const model={v:2,trained:Date.now(),end:train(false),h1:train(true)};
+// 📊 Live in-play statistics (API-Football, recorded by the robot every minute): refit how shots / on target / corners / xG
+// and the last 10' pressure move P(goal to the end) on top of the base number. Report only (the app does not use it yet).
+function liveStats(){const by={};for(const r of rows)if(r.s&&r.s.h&&r.s.a&&['1H','2H'].includes(r.st))(by[r.id]||(by[r.id]=[])).push(r);
+  const S=[];for(const id in by){const res=R[id];if(!res)continue;const L=by[id].sort((a,b)=>a.t-b.t);const seen=new Set();
+    for(const r of L){const m=r.m||0;if(m<20||m>85||r.pr==null)continue;const k=Math.round(m/5);if(seen.has(k))continue;seen.add(k);
+      const g=(r.g[0]||0)+(r.g[1]||0),y=(res.ft[0]+res.ft[1])>g?1:0,T=(o,f)=>(+o.h[f]||0)+(+o.a[f]||0),q=90/m;
+      const old=L.filter(x=>x.s&&x.s.h&&(x.m||0)<=m-10&&(x.m||0)>=m-14&&(x.st===r.st)).pop();
+      const pres=old?Math.log((Math.max(0,T(r.s,'sh')+T(r.s,'cor')-T(old.s,'sh')-T(old.s,'cor'))+1)/((T(r.s,'sh')+T(r.s,'cor'))*10/m+1)):0;
+      const xg=r.s.h.xg!=null&&r.s.a.xg!=null?Math.log((T(r.s,'xg')*q+0.3)/2.9):0;
+      S.push({id,t:r.t,y,b:r.pr,a:r.ai??r.pr,x:[1,Math.log((T(r.s,'sh')*q+3)/27.5),Math.log((T(r.s,'sot')*q+1.5)/9.8),Math.log((T(r.s,'cor')*q+2)/12.3),xg,r.s.h.xg!=null?1:0,pres,old?1:0,(r.rc[0]||0)+(r.rc[1]||0)>0?1:0]})}}
+  const ids=[...new Set(S.map(s=>s.id))];const out={nMatches:ids.length,nRows:S.length,active:false};if(ids.length<50)return out;
+  const first={};for(const s of S)first[s.id]=Math.min(first[s.id]??Infinity,s.t);ids.sort((x,y)=>first[x]-first[y]);
+  const cut=new Set(ids.slice(Math.floor(ids.length*0.75))),tr=S.filter(s=>!cut.has(s.id)),te=S.filter(s=>cut.has(s.id));
+  const L=[2,5,5,5,5,5,5,5,5],b=fit(tr.map(s=>s.x),tr.map(s=>s.y),tr.map(s=>cl(s.b)),L);const yt=te.map(s=>s.y);
+  out.hold={n:te.length,base:+brier(te.map(s=>s.b),yt).toFixed(5),ai:+brier(te.map(s=>s.a),yt).toFixed(5),stats:+brier(pred(te.map(s=>s.x),te.map(s=>cl(s.b)),b),yt).toFixed(5)};
+  out.coef=b.map(x=>+x.toFixed(4));out.names=['c','sh90','sot90','cor90','xg90','xgOk','pres10','presOk','red'];
+  out.active=ids.length>=300&&out.hold.stats<Math.min(out.hold.base,out.hold.ai);return out}
+const model={v:2,trained:Date.now(),end:train(false),h1:train(true),live:liveStats()};
 fs.writeFileSync(OUT,JSON.stringify(model));console.log(JSON.stringify(model));
