@@ -1646,13 +1646,16 @@ function botExtra(){if(!BOT.strats)return'';const sg=x=>(x>0.004?'+':x<-0.004?'�
   if(BOT.an)o+=`<details style="margin-top:8px"><summary>Ανάλυση ανά ${BOT.an.pick?'επιλογή, ':''}λίγκα, λεπτό και απόδοση</summary>${G('Ανά επιλογή',BOT.an.pick)}${G('Ανά λεπτό',BOT.an.min)}${G('Ανά απόδοση',BOT.an.odd)}${G('Ανά λίγκα',BOT.an.lg)}</details>`;
   return o}
 function botSec3(){if(!BOT||!BOT.z3||!BOT.z3.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z3,{updated:keep.updated,startBank:100,cap:keep.cap,z:3,ttl:"🤖 Εικονικό τεστ ⚽ Πρώτο γκολ",zt:"ποιος σκοράρει πρώτος, live μόνο στο 0-0, απόδοση 1.40–4.00, value ≥5%"});return botSec()}finally{BOT=keep}}
+function botSecX(k,ttl,desc){if(!BOT||!BOT[k]||!BOT[k].start)return'';const keep=BOT;try{BOT=Object.assign({},keep[k],{updated:keep.updated,startBank:100,cap:keep.cap,z:0,ttl,desc});return botSec()}finally{BOT=keep}}
+function botSec4(){return botSecX('z4',"🤖 👯 Ο Δίδυμος · το δικό σου σύστημα","Παίζει εικονικά ακριβώς ό,τι θα σου έλεγε το Ταμείο: ½ Kelly μικτής πιθανότητας (50% μοντέλο + 50% αγορά), μόνο 65'–80', value ≥15% στην απόδοση Sporttip (API −7%), απόδοση 1.40–4.00, ταβάνι 20%")}
+function botSec5(){return botSecX('z5',"🤖 🎯 Κυνηγός · διαφορά 1 γκολ","Παίζει εικονικά σταθερό €1 σε Over (γκολ ως το τέλος) σε κάθε ματς που στο 80'–88' έχει διαφορά ακριβώς 1 γκολ, απόδοση 1.40–4.00. Ελέγχει αν το μοτίβο που βρήκε η εκπαίδευση του ρομπότ βγάζει κέρδος")}
 function botSec2(){if(!BOT||!BOT.z2||!BOT.z2.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z2,{updated:keep.updated,startBank:100,cap:keep.cap,z:1,ttl:"🤖 Εικονικό τεστ 17'-30'",zt:"μόνο 17'–30': 0-0 → Over 0.5 1ου ημιχρόνου, 1-0/0-1 με το αουτσάιντερ μπροστά → Over 1.5"});return botSec()}finally{BOT=keep}}
 function botSec(){botLoad();const head=`<div class="sec"><h3>${BOT&&BOT.ttl||'🤖 Εικονικό τεστ 65\'-80\''}</h3>`;
   if(!BOT||!BOT.updated)return head+`<p class="note">Το ρομπότ δεν έχει τρέξει ακόμα. Ξεκινά μόλις μπει το API key στο GitHub (Settings → Secrets → Actions → API_FOOTBALL_KEY).</p></div>`;
   const pl=BOT.bank-BOT.startBank,col=pl>0.004?'#1db954':pl<-0.004?'var(--acc)':'var(--ink)',d=t=>new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'});
   const roi=BOT.staked>0?pl/BOT.staked*100:0,ago=Math.round((Date.now()-BOT.updated)/60000);
   const rows=BOT.bets.slice().reverse().map(b=>`<tr><td>${new Date(b.t).toLocaleString('el-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}<br><span class="note">${esc(b.lg)}</span></td><td>${esc(b.h)} – ${esc(b.a)}<br><span class="note">${b.min}' · ${BOT.z===3?'0-0 · ⚽ Πρώτο γκολ: '+esc(b.pick||''):esc(b.sc)+' · Over '+b.line+(BOT.z?' 1ου ημ.':'')}${b.fs?' · '+esc(b.fs):''}${b.dog?'<br>αουτσάιντερ: '+esc(b.dog):''}</span></td><td class="n">@${(+b.odd).toFixed(2)}<br>${eur(b.stake)}</td><td class="n" style="color:${b.res==='W'?'#1db954':b.res==='L'?'var(--acc)':'var(--mut)'}">${b.res==='W'?'+'+eur(b.stake*(b.odd-1)):b.res==='L'?'−'+eur(b.stake):b.res==='V'?'άκυρο':'ανοιχτό'}</td></tr>`).join('');
-  return head+`<p class="note" style="margin-top:0">Ποντάρει μόνο του, εικονικά, με Έξυπνο ποντάρισμα (¼ Kelly, μέχρι ${BOT.cap||3}% ανά στοίχημα, ${BOT.zt||"μόνο 65'–80', γκολ ως το τέλος"}), από ${d(BOT.start)} έως ${d(BOT.end)}${BOT.open?'':' (τελείωσε)'}. Ξεχωριστό ταμείο, δεν επηρεάζει το δικό σου.</p>
+  return head+`<p class="note" style="margin-top:0">${BOT.desc||`Ποντάρει μόνο του, εικονικά, με Έξυπνο ποντάρισμα (¼ Kelly, μέχρι ${BOT.cap||3}% ανά στοίχημα, ${BOT.zt||"μόνο 65'–80', γκολ ως το τέλος"})`}, από ${d(BOT.start)} έως ${d(BOT.end)}${BOT.open?'':' (τελείωσε)'}. Ξεχωριστό ταμείο, δεν επηρεάζει το δικό σου.</p>
 <div class="cols2" style="grid-template-columns:repeat(3,1fr);text-align:center;margin:8px 0">
 <div><div class="note">Ταμείο</div><div style="font:800 24px var(--num);color:${col}">${eur(BOT.bank)}</div></div>
 <div><div class="note">Κέρδος</div><div style="font:800 24px var(--num);color:${col}">${pl>=0?'+':''}${eur(pl)}</div></div>
@@ -1692,7 +1695,7 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
 <button class="btn" id="bCsv" style="background:var(--card);color:var(--ink);box-shadow:none">Εξαγωγή σε CSV</button>
 <button class="btn" id="bClr" style="background:transparent;color:var(--acc);box-shadow:none;border:1px solid var(--acc)">${bkReset?'Σίγουρα; Πάτα ξανά για διαγραφή όλων':'Μηδενισμός ταμείου και στοιχημάτων'}</button></details></div>
 <p class="note" style="text-align:center;padding:0 10px">Παίζεις μόνο χρήματα που αντέχεις να χάσεις. Αν το παιχνίδι πάψει να είναι διασκέδαση, βάλε όριο κατάθεσης στο site ή μίλα με κάποιον (στην Ελβετία: sos-spielsucht.ch).</p>`;
-  $('view').innerHTML=botSec()+botSec2()+botSec3()+h;
+  $('view').innerHTML=botSec4()+botSec5()+botSec()+botSec2()+botSec3()+h;
   $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
   $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
   $('view').querySelectorAll('[data-bm]').forEach(x=>x.onclick=()=>{BK.mode=x.dataset.bm;bkSave();render()});
