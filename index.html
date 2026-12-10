@@ -196,6 +196,7 @@ nav button,nav button[aria-pressed=false]{color:var(--lime)!important;font-weigh
 nav{left:0!important;right:0!important;bottom:0!important;padding:6px 2px calc(env(safe-area-inset-bottom) + 6px)!important;border-radius:0;border-left:0!important;border-right:0!important;border-bottom:0!important;background:rgba(13,26,19,.94)!important;backdrop-filter:blur(22px) saturate(170%)!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important;border:1px solid var(--line)!important;box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
 nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,196,0,.22),rgba(255,196,0,.08))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.3)!important;border-radius:20px}
 .tsum{width:100%;border-collapse:collapse;font-size:14px}.tsum td,.tsum th{padding:5px 2px;border-top:1px solid var(--line)}.tsum tr:first-child td{border-top:0}.tsum th{font:400 11.5px Inter,sans-serif;color:var(--mut);text-align:center;line-height:1.25;width:38%}.tsum th small{font-size:10.5px;opacity:.8}.tsum td{width:31%;font:500 17px var(--num);white-space:nowrap}.tsum td:first-child{text-align:left}.tsum td:last-child{text-align:right}.tsum .tsn{font:600 14px Inter,sans-serif;white-space:normal;line-height:1.2}.tsum .tsn small{display:block;font:400 11.5px Inter,sans-serif;color:var(--mut)}.tsum .tsg{color:#34d17f}.tsum .tsr{color:#ff6b5e}.tsum .tsf i{display:inline-block;width:15px;height:17px;line-height:17px;border-radius:4px;margin:0 1px;font:700 10.5px Inter,sans-serif;text-align:center;color:#071;font-style:normal}.tsum .tfW{background:#1db954}.tsum .tfD{background:#c9c9c9}.tsum .tfL{background:#ff5a4e}.tsft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}.tsft b{color:var(--ink)}.tsv1,.tsv2,.tsv3{font-weight:600}.tsv1{color:#34d17f}.tsv2{color:var(--amb)}.tsv3{color:#ff6b5e}
+.tsum .lrh{padding-top:12px;font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--lime);text-align:center!important}.tsum th b{color:var(--ink);font-weight:600}.tsum .tb3{font-size:13px}.tsum .lst{white-space:nowrap}.ls{display:inline-block;width:9px;height:14px;border-radius:3px;margin-right:2px;vertical-align:middle}.lss{background:#34d17f}.lsc{background:#ff6b5e}.lsb{background:#ffc400}.lsn{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
@@ -617,7 +618,7 @@ async function loadDetail(full){
     const isLive=!['NS','TBD','FT','AET','PEN','PST','CANC'].includes(fx.fixture.status.short);
     const tasks=[teamStats(fx.teams.home.id,lg.id,lg.season),teamStats(fx.teams.away.id,lg.id,lg.season),standings(lg.id,lg.season,isLive?15*6e4:null)];
     if(full){
-      for(const [t,kk] of [[fx.teams.home.id,'lh'],[fx.teams.away.id,'la']])tasks.push(lastFx(t).then(x=>D[kk]=x).catch(()=>{}));
+      for(const [t,kk] of [[fx.teams.home.id,'lh'],[fx.teams.away.id,'la']])tasks.push(lastFx(t).then(x=>{D[kk]=x;return lateEv(x)}).catch(()=>{}));
       tasks.push(api('/predictions?fixture='+D.id).then(x=>D.pred=x[0]||null).catch(()=>{}));
       tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>D.h2h=x).catch(()=>{}));
       tasks.push(api('/odds?fixture='+D.id).then(x=>D.odds=x[0]||null).catch(()=>{}));
@@ -634,7 +635,7 @@ async function loadDetail(full){
 }
 function closeDetail(){tab=D.from||'live';D.id=null;if(location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);render()}
 window.addEventListener('popstate',()=>{if(tab==='det')closeDetail()});
-let SECC=false;const SEC_OPEN=['📊 Τεχνική σύνοψη','⚽ Πρώτο γκολ','Πριν τον αγώνα','📢 Γνώμη ειδικών','Real Index','Πιθανότητα late goal',"Γκολ 1ου ημιχρόνου",'Value 1ου ημιχρόνου','Value (live αποδόσεις)'];let SECS=LS.get('secs',{});
+let SECC=false;const SEC_OPEN=["⏱ Αργά γκολ 70'+",'⚽ Πρώτο γκολ','Πριν τον αγώνα','📢 Γνώμη ειδικών','Real Index','Πιθανότητα late goal',"Γκολ 1ου ημιχρόνου",'Value 1ου ημιχρόνου','Value (live αποδόσεις)'];let SECS=LS.get('secs',{});
 const sec=(t,h)=>{if(!h)return'';if(!SECC)return`<div class="sec"><h3>${t}</h3>${h}</div>`;const op=SECS[t]!=null?SECS[t]:SEC_OPEN.includes(t);
   return`<details class="sec cs" data-sec="${esc(t)}"${op?' open':''}><summary><h3>${t}</h3><span class="chev"></span></summary><div class="csb">${h}</div></details>`};
 const sv=v=>v==null?'0':String(v);
@@ -1103,14 +1104,57 @@ function valH1Sec(fx){if(fx.fixture.status.short!=='1H')return'';const v=valueH1
 function realIdxH1(fx){if(fx.fixture.status.short!=='1H')return null;let P0;try{P0=LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){return null}
   const r=realIdx(fx),F=(r?r.F:[]).filter(x=>!/^Διαιτητής|^⏱/.test(x[0]));try{const tm=timing(fx,predict(fx,true).o,true);if(tm&&Math.abs(tm.f-1)>=0.02)F.push(['⏱ Χρόνοι γκολ ομάδων (ως το ημίχρονο)',tm.f])}catch(_){}let mult=F.reduce((a,x)=>a*x[1],1);mult=Math.max(0.6,Math.min(1.6,mult));
   return{P:1-Math.pow(1-Math.min(0.9999,P0),mult),P0,F,mult}}
-S.lastc=S.lastc||{};async function lastFx(team){const c=S.lastc[team];if(c&&Date.now()-c.t<6*36e5)return c.l;
-  const r=await api('/fixtures?team='+team+'&last=10');const l=(r||[]).filter(f=>f.goals&&f.goals.home!=null).map(f=>({h:f.teams.home.id,g1:f.goals.home,g2:f.goals.away,t1:f.score?.halftime?.home,t2:f.score?.halftime?.away}));S.lastc[team]={t:Date.now(),l};return l}
+S.lastc=S.lastc||{};async function lastFx(team){const c=S.lastc[team];if(c&&Date.now()-c.t<6*36e5&&(!c.l.length||c.l[0].id))return c.l;
+  const r=await api('/fixtures?team='+team+'&last=10');const l=(r||[]).filter(f=>f.goals&&f.goals.home!=null).map(f=>({id:f.fixture?.id,h:f.teams.home.id,g1:f.goals.home,g2:f.goals.away,t1:f.score?.halftime?.home,t2:f.score?.halftime?.away}));S.lastc[team]={t:Date.now(),l};return l}
 function lastAgg(l,id){if(!l||!l.length)return null;const n=l.length;let o15=0,o25=0,bt=0,h1=0,g=0,sc=0,cc=0,w=0,un=0,cur=null;
   for(const f of l){const T=f.g1+f.g2,me=f.h===id?f.g1:f.g2,op=f.h===id?f.g2:f.g1;g+=T;if(T>1)o15++;if(T>2)o25++;if(f.g1&&f.g2)bt++;if((f.t1||0)+(f.t2||0)>0)h1++;sc+=me;cc+=op;if(me>op)w++}
   return{n,o15:o15/n,o25:o25/n,bt:bt/n,h1:h1/n,g:g/n,sc:sc/n,cc:cc/n}}
 function fgSec(fx){const x=valueNG(fx);if(!x)return'';const st=fx.fixture.status.short;
   return`${ngBar(fx,x)}${x.L.some(y=>y.odd)?ngTable(fx,x):`<p class="note" style="margin:0">${x.stale?'⏳ Αναμονή ενημέρωσης αποδόσεων.':'Δεν υπάρχουν αποδόσεις «πρώτο γκολ» για αυτόν τον αγώνα.'}</p>`}${x.best?`<p style="margin:8px 0 0;font-weight:700;color:#1db954">💰 Value: ${x.best.k==='n'?'Κανένα γκολ':esc(x.best.k==='h'?fx.teams.home.name:fx.teams.away.name)} @${x.best.odd.toFixed(2)} · +${Math.round(x.best.edge*100)}%</p>`:''}<p class="note" style="margin:6px 0 0">Μερίδιο πρώτου γκολ ${Math.round(x.p.h/(x.p.h+x.p.a)*100)}% / ${Math.round(x.p.a/(x.p.h+x.p.a)*100)}% · διαφορά ${Math.round(x.gap*100)} μονάδες ${x.fav?'✅ (≥25: value μόνο στη φαβορί)':'❌ (<25: δεν παίζεται)'}.<br>${st==='NS'?'Πριν τον αγώνα: από τα αναμενόμενα γκολ κάθε ομάδας.':'Live στο 0-0: σύνολο = Real Index, μοίρασμα από το μοντέλο ανά ομάδα. Μετά το πρώτο γκολ η ενότητα κρύβεται.'}${Math.abs(x.p.fb||0)>=0.002?` 🥇 Λίστα «σκοράρει πρώτη»: +${Math.abs(x.p.fb*100).toFixed(1)} μονάδες στον ${esc(x.p.fb>0?fx.teams.home.name:fx.teams.away.name)} (μόνο όσο ξεπερνά τα αναμενόμενα, μέχρι ±5).`:''}</p>`}
 // «📊 Τεχνική σύνοψη» (v130): compact two-team summary above the odds strips. Uses only data already loaded for the match page (teams/statistics, last 10, standings, odds): no extra API calls. Display only, no probability change.
+// «⏱ Αργά γκολ 70'+» (v131): late-goal technical report per team. Season from /teams/statistics minute buckets (already loaded; 70'-75' ≈ 0.4×61'-75' like top300), last 10 with exact minutes from events of the last-10 fixtures (one /fixtures?ids call per new match page, finished matches cached for good in LS 'lev'). Display only, no probability change.
+S.lev=LS.get('lev',{});
+async function lateEv(l){if(!l||!l.length)return;const need=[...new Set(l.filter(f=>f.id&&!S.lev[f.id]).map(f=>f.id))].slice(0,20);if(!need.length)return;
+  const r=await api('/fixtures?ids='+need.join('-'));for(const f of r||[]){if(!['FT','AET','PEN'].includes(f.fixture?.status?.short))continue;const H=f.teams.home.id;
+    S.lev[f.fixture.id]=(f.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>{const m=e.time?.elapsed||0,x=e.time?.extra||0;const own=/own/i.test(e.detail||'');let hs=e.team?.id===H?1:0;if(own)hs=1-hs;return[m,x,hs]})}
+  const k=Object.keys(S.lev);if(k.length>800)for(const x of k.slice(0,300))delete S.lev[x];LS.set('lev',S.lev)}
+function lateLast(l,id){if(!l||!l.length)return null;let n=0,any=0,sc=0,cc=0,gs=0,gc=0,st=0;const strip=[];
+  for(const f of l){const ev=S.lev[f.id];if(!ev)continue;n++;const home=f.h===id;let a=0,b=0;
+    for(const [m,x,hs] of ev){if(m<71)continue;const mine=home?hs===1:hs===0;if(mine)a++;else b++;if(m>=90&&x>0)st++}
+    gs+=a;gc+=b;if(a)sc++;if(b)cc++;if(a||b)any++;strip.push(a&&b?'b':a?'s':b?'c':'n')}
+  return n?{n,any,sc,cc,gs,gc,st,strip:strip.reverse()}:null}
+function lateSeason(T){if(!T||!T.mf||!T.pl?.total)return null;const g=(m,b)=>(m[b]?.[0])||0,pl=T.pl.total;
+  const f=m=>0.4*g(m,'61-75')+g(m,'76-90')+g(m,'91-105'),all=m=>Object.keys(m).reduce((s,b)=>s+g(m,b),0);
+  const s=f(T.mf),c=f(T.ma),as=all(T.mf),ac=all(T.ma);return{pl,s,c,ps:s/pl,pc:c/pl,pt:(s+c)/pl,shs:as?s/as:null,shc:ac?c/ac:null,s90:g(T.mf,'91-105'),c90:g(T.ma,'91-105')}}
+function lateRep(fx){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=lateSeason(k(fx.teams.home.id)),A=lateSeason(k(fx.teams.away.id));if(!H&&!A)return'';
+  const mine=D.id==fx.fixture.id,a=lateLast(mine?D.lh:null,fx.teams.home.id),b=lateLast(mine?D.la:null,fx.teams.away.id);
+  const d=x=>x==null?'–':x.toFixed(2),P=x=>x==null?'–':Math.round(x*100)+'%',r1=x=>Math.round(x*10)/10,nn=x=>Number.isInteger(r1(x))?String(r1(x)):r1(x).toFixed(1);
+  const sg=(x,hi,lo,inv)=>x==null?0:inv?(x>=lo?-1:x<=hi?1:0):(x>=hi?1:x<=lo?-1:0);
+  const cell=(t,s)=>`<td class="${s>0?'tsg':s<0?'tsr':''}">${t}</td>`,row=(l,x,y)=>`<tr>${cell(x[0],x[1]||0)}<th>${l}</th>${cell(y[0],y[1]||0)}</tr>`,hd=t=>`<tr><td colspan="3" class="lrh">${t}</td></tr>`;
+  const tt=t3(fx),t3r=s=>{const o=tt&&(s==='h'?tt.h:tt.a);return o?[`<span class="tb tb3">${o.r}</span>`,1]:['–',0]};
+  const fr=(k2,n)=>n?`${k2}/${n}`:'–';
+  let h=`<table class="tsum"><tr><td class="tsn">${esc(fx.teams.home.name)}</td><th></th><td class="tsn">${esc(fx.teams.away.name)}</td></tr>
+${hd("Σεζόν στη λίγκα · μετά το 70'")}
+${row('Αγώνες',[H?H.pl:'–'],[A?A.pl:'–'])}
+${row("<b>Έβαλε</b> 70'+<br><small>σύνολο · ανά αγώνα</small>",[H?`≈${Math.round(H.s)} · ${d(H.ps)}`:'–',sg(H?.ps,0.5,0.3)],[A?`≈${Math.round(A.s)} · ${d(A.ps)}`:'–',sg(A?.ps,0.5,0.3)])}
+${row("<b>Δέχτηκε</b> 70'+<br><small>σύνολο · ανά αγώνα</small>",[H?`≈${Math.round(H.c)} · ${d(H.pc)}`:'–',sg(H?.pc,0.5,0.3)],[A?`≈${Math.round(A.c)} · ${d(A.pc)}`:'–',sg(A?.pc,0.5,0.3)])}
+${row("Γκολ 70'+ ανά ματς<br><small>έβαλε + δέχτηκε</small>",[d(H?.pt),sg(H?.pt,1.0,0.65)],[d(A?.pt),sg(A?.pt,1.0,0.65)])}
+${row("% γκολ της στο 70'+<br><small>έβαλε · δέχτηκε</small>",[H?`${P(H.shs)} · ${P(H.shc)}`:'–'],[A?`${P(A.shs)} · ${P(A.shc)}`:'–'])}
+${row("Γκολ 90'+<br><small>έβαλε · δέχτηκε</small>",[H?`${H.s90} · ${H.c90}`:'–'],[A?`${A.s90} · ${A.c90}`:'–'])}
+${row('Λίστα «Αργά γκολ»',t3r('h'),t3r('a'))}
+${hd(`Τελευταίοι ${Math.max(a?.n||0,b?.n||0)||10} αγώνες · ακριβή λεπτά`)}
+${a||b?`${row("Ματς με γκολ 70'+",[fr(a?.any,a?.n),sg(a?a.any/a.n:null,0.7,0.45)],[fr(b?.any,b?.n),sg(b?b.any/b.n:null,0.7,0.45)])}
+${row("Σκόραρε 70'+",[fr(a?.sc,a?.n),sg(a?a.sc/a.n:null,0.5,0.25)],[fr(b?.sc,b?.n),sg(b?b.sc/b.n:null,0.5,0.25)])}
+${row("Δέχτηκε 70'+",[fr(a?.cc,a?.n),sg(a?a.cc/a.n:null,0.5,0.25)],[fr(b?.cc,b?.n),sg(b?b.cc/b.n:null,0.5,0.25)])}
+${row("Γκολ 70'+<br><small>έβαλε : δέχτηκε</small>",[a?`${a.gs} : ${a.gc}`:'–'],[b?`${b.gs} : ${b.gc}`:'–'])}
+${row("Γκολ στο 90'+",[a?a.st:'–'],[b?b.st:'–'])}
+<tr><td class="lst">${(a?.strip||[]).map(c=>`<i class="ls ls${c}"></i>`).join('')}</td><th>Ανά αγώνα<br><small>παλιό → νέο</small></th><td class="lst">${(b?.strip||[]).map(c=>`<i class="ls ls${c}"></i>`).join('')}</td></tr>`:`<tr><td colspan="3" class="note" style="text-align:center">${mine&&D.lh?'Φόρτωση λεπτών…':'Ανοίγει με την πλήρη φόρτωση του αγώνα.'}</td></tr>`}
+</table>`;
+  let lam=null;if(H&&A)lam=(H.ps+A.pc)/2+(A.ps+H.pc)/2;
+  const lg=(a&&b)?(a.any/a.n+b.any/b.n)/2:null;
+  h+=`<div class="tsft">${lam!=null?`<span>Αναμενόμενα γκολ 70'+ από σεζόν: <b>${lam.toFixed(2)}</b> · ≥1 γκολ ≈ <b>${Math.round((1-Math.exp(-lam))*100)}%</b></span>`:''}${lg!=null?`<span>Τελ. 10: γκολ 70'+ σε <b>${Math.round(lg*100)}%</b> των αγώνων</span>`:''}</div>
+<p class="note" style="margin:6px 0 0">Ανά αγώνα: <i class="ls lss"></i> σκόραρε · <i class="ls lsc"></i> δέχτηκε · <i class="ls lsb"></i> και τα δύο · <i class="ls lsn"></i> κανένα γκολ 70'+. Σεζόν: το API δίνει γκολ ανά 15λεπτο, άρα το 70'-75' είναι εκτίμηση (40% του 61'-75'). Τελ. 10 από όλες τις διοργανώσεις. Πράσινο = ευνοεί αργό γκολ, κόκκινο = το κόβει. Μόνο πληροφορία: δεν αλλάζει τις πιθανότητες.</p>`;
+  return sec("⏱ Αργά γκολ 70'+",h)}
 function tsum(fx){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H&&!A)return'';
   const a=lastAgg(D.id==fx.fixture.id?D.lh:null,fx.teams.home.id),b=lastAgg(D.id==fx.fixture.id?D.la:null,fx.teams.away.id);
   const pl=T=>T?.pl?.total||0,gpm=T=>pl(T)?((T.tf?.total||0)+(T.ta?.total||0))/pl(T):null,pct=(x,T)=>x!=null&&pl(T)?x/pl(T):null;
@@ -1194,7 +1238,7 @@ function renderDetail0(){
 <div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}${esc(fx.teams.home.name)}${t3Sup(fx,'h')}${fgSup(fx,'h')}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="scw"><div class="sc2${live?'':' ko'}">${live?`<span class="gn gh">${fx.goals.home??0}</span>-<span class="gn ga">${fx.goals.away??0}</span>`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</div>${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;flex-direction:column;align-items:center;margin-top:10px"><span class="min lv" style="font-size:38px">${st.short==='HT'?'ΗΜ':esc(st.elapsed||0)+"'"}</span>${st.short!=='HT'&&st.extra?`<span class="xtra">+${esc(st.extra)}'</span>`:''}</div>`:''}</div><div>${img(fx.teams.away.logo)}${esc(fx.teams.away.name)}${t3Sup(fx,'a')}${fgSup(fx,'a')}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
 ${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div></div>
-${tsum(fx)}${live?valBar(fx):''}${fgBar(fx)}${live?h1Bar(fx):''}${live?'':sec('⚽ Πρώτο γκολ',fgSec(fx))}${live?'':expSec(fx,false)}${live?'':sec('Πριν τον αγώνα',preSec(fx))}${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}${live?sec('⚽ Πρώτο γκολ',fgSec(fx)):''}
+${lateRep(fx)}${live?valBar(fx):''}${fgBar(fx)}${live?h1Bar(fx):''}${live?'':sec('⚽ Πρώτο γκολ',fgSec(fx))}${live?'':expSec(fx,false)}${live?'':sec('Πριν τον αγώνα',preSec(fx))}${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}${live?sec('⚽ Πρώτο γκολ',fgSec(fx)):''}
 
 ${sec("Γκολ 1ου ημιχρόνου",h1Sec(fx,r))}${live?valH1Sec(fx):''}
 ${vS}${live?expSec(fx,true):''}${motSec(r.o)}
@@ -1617,7 +1661,7 @@ const Demo={api(p){const now=Date.now();
     f.events.push({time:{elapsed:70},team:{id:H},player:{id:102,name:'White'},assist:{id:105,name:'Trossard'},type:'subst',detail:'Substitution 1'},{time:{elapsed:74},team:{id:A},player:{id:203,name:'Lavia'},assist:{id:202,name:'Caicedo'},type:'subst',detail:'Substitution 1'});
     return[f]}
   if(p.startsWith('/standings')){const lg=+p.match(/league=(\d+)/)[1];const ids=[...L,mk(5,39,'England','Premier League','Liverpool','Spurs',-120,null,null),mk(6,197,'Greece','Super League 1','AEK','Panathinaikos',-240,null,null)].filter(f=>f.league.id===lg).flatMap(f=>[[f.teams.home.id,f.teams.home.name],[f.teams.away.id,f.teams.away.name]]);return[{league:{standings:[ids.map(([id,n],i)=>({rank:i+1,team:{id,name:n},points:40-i*3,goalsDiff:15-i*3,description:i===0?'Promotion - Champions League (League phase: )':i===ids.length-1?'Relegation - Championship':null,all:{played:30,goals:{for:30-i,against:15+i}}}))]}}]}
-  if(p.startsWith('/fixtures?team=')){const t=+p.match(/team=(\d+)/)[1];return Array.from({length:10},(_,i)=>{const a=(i*7+t)%4,b=(i*3+t)%3;return{teams:{home:{id:i%2?t:999},away:{id:i%2?999:t}},goals:{home:a,away:b},score:{halftime:{home:Math.min(a,i%2),away:Math.min(b,(i+t)%2)}}}})}
+  if(p.startsWith('/fixtures?team=')){const t=+p.match(/team=(\d+)/)[1];return Array.from({length:10},(_,i)=>{const a=(i*7+t)%4,b=(i*3+t)%3;return{fixture:{id:5000+(t%97)*10+i},teams:{home:{id:i%2?t:999},away:{id:i%2?999:t}},goals:{home:a,away:b},score:{halftime:{home:Math.min(a,i%2),away:Math.min(b,(i+t)%2)}}}})}
   if(p.startsWith('/predictions'))return[{predictions:{winner:{name:'Arsenal',comment:'Win or draw'},advice:'Double chance : Arsenal or draw',under_over:'-2.5',goals:{home:'-2.5',away:'-1.5'},percent:{home:'50%',draw:'30%',away:'20%'}},comparison:{form:{home:'60%',away:'40%'},att:{home:'55%',away:'45%'},def:{home:'52%',away:'48%'},total:{home:'56%',away:'44%'}}}];
   if(p.startsWith('/fixtures/headtohead'))return[{fixture:{date:'2025-04-20T15:00:00Z'},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}},goals:{home:2,away:1}},{fixture:{date:'2024-10-02T15:00:00Z'},teams:{home:{name:'Chelsea'},away:{name:'Arsenal'}},goals:{home:1,away:1}}];
   if(p.startsWith('/odds/live')){const mkO=f=>{const g=(f.goals.home||0)+(f.goals.away||0),pr=[2.6,1.35,3.4,1.9][f.fixture.id%4];return{fixture:{id:f.fixture.id},odds:[{name:'Over/Under Line',values:[{value:'Over',handicap:String(g+0.5),odd:pr.toFixed(2)},{value:'Under',handicap:String(g+0.5),odd:(1/(1.06-1/pr)).toFixed(2)},{value:'Over',handicap:String(g+1.5),odd:(pr*2.6).toFixed(2)},{value:'Over',handicap:String(g+0.75),odd:(pr*1.2).toFixed(2)},{value:'Over',handicap:String(g+1),odd:(pr*1.5).toFixed(2)}]},{name:'Which team will score the '+(g+1)+(g===0?'st':g===1?'nd':g===2?'rd':'th')+' goal?',values:[{value:'Home',odd:[2.1,1.9,2.6,1.75][f.fixture.id%4].toFixed(2)},{value:'No goal',odd:[3.4,2.9,2.2,4.1][f.fixture.id%4].toFixed(2)},{value:'Away',odd:[3.1,4.2,2.9,3.6][f.fixture.id%4].toFixed(2)}]}]}};
