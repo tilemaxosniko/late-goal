@@ -1,5 +1,5 @@
 {
- "updated": 1796933330827,
+ "updated": 1796933390309,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -1781,7 +1781,7 @@
   "bank": 48.76,
   "wins": 11,
   "losses": 15,
-  "pending": 7,
+  "pending": 9,
   "staked": 105.5,
   "bets": [
    {
@@ -2410,6 +2410,44 @@
     "half": "1H",
     "res": null,
     "fs": null
+   },
+   {
+    "t": 1796933386777,
+    "h": "Aarhus",
+    "a": "Twente",
+    "lg": "World · UEFA Europa Conference League",
+    "k": "a",
+    "pick": "Twente",
+    "odd": 1.666,
+    "stake": 2,
+    "p": 0.668,
+    "ptot": 0.876,
+    "edge": 0.113,
+    "fb": -0.002,
+    "fgl": 228,
+    "min": 9,
+    "half": "1H",
+    "res": null,
+    "fs": null
+   },
+   {
+    "t": 1796933386846,
+    "h": "HNK Hajduk Split",
+    "a": "FC Nordsjaelland",
+    "lg": "World · UEFA Europa Conference League",
+    "k": "h",
+    "pick": "HNK Hajduk Split",
+    "odd": 2,
+    "stake": 1.5,
+    "p": 0.555,
+    "ptot": 0.802,
+    "edge": 0.11,
+    "fb": 0.012,
+    "fgl": 53,
+    "min": 9,
+    "half": "1H",
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -2418,10 +2456,10 @@
     "desc": "¼ Kelly, καλύτερη απόδοση αγοράς",
     "bank": 48.76,
     "pl": -51.24,
-    "n": 33,
+    "n": 35,
     "w": 11,
     "l": 15,
-    "pend": 7,
+    "pend": 9,
     "staked": 105.5,
     "roi": -48.6
    },
@@ -2430,10 +2468,10 @@
     "desc": "ίδια στοιχήματα, €1 το καθένα",
     "bank": 93.3,
     "pl": -6.7,
-    "n": 33,
+    "n": 35,
     "w": 11,
     "l": 15,
-    "pend": 7,
+    "pend": 9,
     "staked": 26,
     "roi": -25.8
    },
@@ -2454,10 +2492,10 @@
     "desc": "χωρίς στοιχήματα στο «Κανένα γκολ»",
     "bank": 48.76,
     "pl": -51.24,
-    "n": 33,
+    "n": 35,
     "w": 11,
     "l": 15,
-    "pend": 7,
+    "pend": 9,
     "staked": 105.5,
     "roi": -48.6
    },
@@ -2478,10 +2516,10 @@
     "desc": "μόνο όταν η επιλογή είναι ομάδα του top 300 «σκοράρει πρώτη», μετράει από 9/12",
     "bank": 92.58,
     "pl": -7.42,
-    "n": 11,
+    "n": 13,
     "w": 4,
     "l": 4,
-    "pend": 3,
+    "pend": 5,
     "staked": 49.5,
     "roi": -15
    }
