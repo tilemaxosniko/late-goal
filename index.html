@@ -1330,6 +1330,15 @@ async function runBt(){
 function agg(rows){const n=rows.length;if(!n)return null;const mp=rows.reduce((a,r)=>a+r.p,0)/n,my=rows.reduce((a,r)=>a+r.y,0)/n;
   const b=rows.reduce((a,r)=>a+(r.p-r.y)**2,0)/n,b0=rows.reduce((a,r)=>a+(my-r.y)**2,0)/n;return{n,mp,my,b,skill:b0>0?1-b/b0:0}}
 let BBZ=LS.get('bbz','all'),BBG=LS.get('bbg','lg');
+// v129 (user): Monday training on the robot's live archive (bot-data/ai-model.json): held-out accuracy, report only
+function trainBt(){const X=AIX,T='🧠 Εκπαίδευση Δευτέρας · ζωντανά δεδομένα';if(!X||!X.end)return sec(T,'<p class="note" style="margin:0">Δεν υπάρχει ακόμα εκπαίδευση. Τρέχει κάθε Δευτέρα πρωί.</p>');
+  const E=X.end,H=E.hold||{},Lv=X.live||{},LH=Lv.hold||{},b=x=>x==null?'–':x.toFixed(4),best=Math.min(...[H.base,H.ai,H.ri,H.adj,H.ens,LH.stats].filter(x=>x!=null));
+  const row=(l,x,st)=>`<tr${x!=null&&x===best?' style="background:rgba(29,185,84,.12)"':''}><td>${l}</td><td class="n">${b(x)}</td><td>${st||''}</td></tr>`;
+  const on=o=>o&&o.active?'✅ ενεργό':'⏳ '+(o&&o.why?esc(o.why):'συλλογή');
+  const d=new Date(X.trained).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'});
+  return sec(T,`<p class="note" style="margin:0 0 6px">${d} · ${E.nMatches||0} αγώνες με αποτέλεσμα (${Lv.nMatches||0} με ζωντανά στατιστικά). Ακρίβεια στο νεότερο 25% των αγώνων που δεν είδε (μικρότερο = καλύτερο).</p>
+<table><tr><th>Πρόβλεψη</th><th class="n">Brier</th><th>Κατάσταση</th></tr>${row('Βασική',H.base)}${row('Real Index',H.ri)}${row('🤖 AI',H.ai)}${row('+ ζωντανές αποδόσεις',H.adj,on(E.adj))}${row('Μίξη βασική+RI+AI',H.ens,on(E.ens))}${row('+ ζωντανά στατιστικά (σουτ, κόρνερ, xG, πίεση 10\')',LH.stats,Lv.active?'✅ κερδίζει':'⏳ '+(Lv.nMatches>=300?'δεν κερδίζει ακόμα':'χρειάζονται 300 αγώνες'))}</table>
+<p class="note">Τα «+ αποδόσεις» και «μίξη» αλλάζουν μόνο τον αριθμό 🤖 AI όταν κερδίζουν. Τα ζωντανά στατιστικά είναι μόνο αναφορά: μπαίνουν στην εφαρμογή μόνο με την έγκρισή σου.</p>`)}
 function entBt(){botLoad();const E=BOT&&BOT.entry;const pc2=x=>x==null?'–':Math.round(x*100)+'%',rc=x=>x==null?'var(--mut)':x>0.4?'#1db954':x<-0.4?'var(--acc)':'var(--ink)';
   if(!E||!E.nMatches)return sec("⏱ Πότε να μπεις · αρχείο ρομπότ",'<p class="note" style="margin:0">Δεν υπάρχουν ακόμα αγώνες με live αποδόσεις και τελικό αποτέλεσμα στο αρχείο. Ενημερώνεται κάθε ώρα.</p>');
   const best=E.rows.filter(r=>r.n>=50).sort((a,b)=>b.roi-a.roi)[0];
@@ -1436,7 +1445,7 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}${BT.data.length&&BT.at&&!BT.ru
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
-  v.innerHTML=h+hLive+botBreak()+entBt()+fgxBt()+expBt()+adBt()+stpBt();
+  v.innerHTML=h+hLive+botBreak()+trainBt()+entBt()+fgxBt()+expBt()+adBt()+stpBt();
   document.querySelectorAll('[data-bbz]').forEach(b=>b.onclick=()=>{BBZ=b.dataset.bbz;LS.set('bbz',BBZ);render()});document.querySelectorAll('[data-bbg]').forEach(b=>b.onclick=()=>{BBG=b.dataset.bbg;LS.set('bbg',BBG);render()});
   if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);BT.msg='✅ Η νέα βαθμονόμηση εφαρμόστηκε ('+S.cal.map(x=>'×'+x.toFixed(2)).join(' / ')+').';render();scrollTo(0,0)};
   if($('calR'))$('calR').onclick=()=>{S.cal=null;try{localStorage.removeItem('cal')}catch(_){};render()};

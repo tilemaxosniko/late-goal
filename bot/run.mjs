@@ -239,6 +239,7 @@ try{const rc=r.rec||{rows:[],results:[]};if(rc.err)console.log('recorder error',
   if(rc.results.length)fs.appendFileSync(path.join(RD,'results-'+day.slice(0,7)+'.jsonl'),rc.results.map(x=>JSON.stringify(x)).join('\n')+'\n');
   console.log('rec rows='+rc.rows.length+' results='+rc.results.length)}catch(e){console.log('rec write failed',e.message)}
 try{if(!meta.entT||Date.now()-meta.entT>36e5){meta.entry=entryStats();meta.entT=Date.now()}}catch(e){console.log('entry stats failed',e.message)}
+try{if(!meta.devT||Date.now()-meta.devT>36e5){meta.devil=devilStats();meta.devT=Date.now()}}catch(e){console.log('devil stats failed',e.message)}
 try{if(!meta.prdT||Date.now()-meta.prdT>36e5){meta.pred=predStats();meta.prdT=Date.now()}}catch(e){console.log('pred stats failed',e.message)}
 try{if(!meta.fgxT||Date.now()-meta.fgxT>36e5){meta.fgx=fgxStats();meta.fgxT=Date.now()}}catch(e){console.log('fgx stats failed',e.message)}
 delete store.key;store.__meta=JSON.stringify(meta);
@@ -276,6 +277,19 @@ function predStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return
     const at70=h.g.filter(g=>g[0]<=70),gh=at70.filter(g=>g[2]==='h').length,ga=at70.length-gh;if(Math.abs(gh-ga)<=1)add(HL,o.dir>0?'Over':'Under',{act:h.g.some(g=>g[0]>70)?1:0})}
   const fin=T=>Object.values(T).map(g=>({k:g.k,n:g.n,hit:g.n?+(g.hit/g.n).toFixed(3):null,pb:g.n&&g.pb?+(g.pb/g.n).toFixed(3):null,act:g.n?+(g.act/g.n).toFixed(3):null})).sort((a,b)=>b.n-a.n);
   return{t:Date.now(),ou:fin(OU),late:fin(LT),hlate:fin(HL),nLive:Object.keys(P).length,nHist:seen.size}}
+// 😈 Record-only tests (user, 2026-12-10), from the live archive, €1 per match, first moment that qualifies:
+// ⏰ «Χαμένα λεπτά» Over goals+0.5 at 80'-88' (blind and with value ≥5%); 🕵️ model ≥ market + 8 pts at 65'-80'. Also with Sporttip-like odds −7%.
+function devilStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},rows=[];
+  for(const f of fs.readdirSync(RD)){for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
+    if(x.k==='r'||f.startsWith('results-')){if(['FT','AET','PEN'].includes(x.st)&&x.ft&&x.ft[0]!=null)R[x.id]=x}else if(x.k==='s'&&x.st==='2H'&&x.m>=65&&x.m<=88&&x.ov&&x.pr!=null)rows.push(x)}}
+  rows.sort((a,b)=>a.t-b.t);const S={z80:{},z80v:{},mk8:{},all:{}};
+  for(const x of rows){const res=R[x.id];if(!res)continue;const g=x.g[0]+x.g[1];let odd=null;for(const [hc,o] of x.ov)if(Math.abs(hc-(g+0.5))<0.01&&o>1.01)odd=Math.max(odd||0,o);
+    if(!odd||odd<1.4||odd>4)continue;const y=(res.ft[0]+res.ft[1])>g?1:0,mk=1/(odd*1.05),it={m:x.m,odd,y,pr:x.pr,mk,t:x.t};
+    if(x.m>=80&&!S.z80[x.id])S.z80[x.id]=it;if(x.m>=80&&x.pr*odd-1>=0.05&&!S.z80v[x.id])S.z80v[x.id]=it;
+    if(x.m<=80&&x.pr-mk>=0.08&&!S.mk8[x.id])S.mk8[x.id]=it;if(x.m<=80&&!S.all[x.id])S.all[x.id]=it}
+  const sum=o=>{const L=Object.values(o),n=L.length;if(!n)return{n:0};const pl=k=>L.reduce((a,z)=>a+(z.y?z.odd*k-1:-1),0);
+    return{n,hit:+(L.reduce((a,z)=>a+z.y,0)/n).toFixed(3),odd:+(L.reduce((a,z)=>a+z.odd,0)/n).toFixed(2),mk:+(L.reduce((a,z)=>a+z.mk,0)/n).toFixed(3),pr:+(L.reduce((a,z)=>a+z.pr,0)/n).toFixed(3),roi:+(pl(1)/n*100).toFixed(1),roiSpt:+(L.reduce((a,z)=>a+(z.y?z.odd*0.93-1:-1),0)/n*100).toFixed(1)}};
+  return{t:Date.now(),from:rows.length?rows[0].t:null,z80:sum(S.z80),z80v:sum(S.z80v),mk8:sum(S.mk8),all65_80:sum(S.all)}}
 function entryStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},rows=[];
   for(const f of fs.readdirSync(RD)){const L=fs.readFileSync(path.join(RD,f),'utf8').split('\n');for(const l of L){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
     if(x.k==='r'){if(['FT','AET','PEN'].includes(x.st)&&x.ft&&x.ft[0]!=null)R[x.id]=x}else if(x.k==='s'&&x.st==='2H'&&x.m>=60&&x.m<=80&&x.ov)rows.push(x)}}
@@ -292,6 +306,6 @@ fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),
     bets:z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,dog:b.dog||null,ai:b.ai??null,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:strats2,an:an2,report:report2},
   z3:{start:meta.start3,end:end3,open:open3,bank:+z3.bank.toFixed(2),wins:z3.bets.filter(b=>b.res==='W').length,losses:z3.bets.filter(b=>b.res==='L').length,pending:z3.bets.filter(b=>!b.res).length,staked:+z3.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
     bets:z3.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,k:b.k,pick:b.pick,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),ptot:b.ptot==null?null:+(+b.ptot).toFixed(3),edge:+(+b.edge).toFixed(3),fb:b.fb==null?null:+(+b.fb).toFixed(3),fgl:b.fgl??null,min:b.min,half:b.half,res:b.res||null,fs:b.fs||null})),strats:strats3,an:an3,report:report3},
-  adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,entry:meta.entry||null,pred:meta.pred||null,fgx:meta.fgx||null,pchk:(r.rec&&r.rec.pchk)||null,
+  adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,entry:meta.entry||null,devil:meta.devil||null,pred:meta.pred||null,fgx:meta.fgx||null,pchk:(r.rec&&r.rec.pchk)||null,
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z3 placed=${z3.placed.length} z3bank=${z3.bank.toFixed(2)} z3bets=${z3.bets.length}`);console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);try{fs.writeFileSync('/tmp/lg-fast',r.fast?'1':'0')}catch(_){}console.log('fast='+(r.fast?1:0));
