@@ -1324,7 +1324,7 @@ function pulseChart(fx){let q=null;try{pulseRecGet(fx)}catch(_){}try{q=pulseHist
 <p class="note" style="margin:2px 0 0">Ύψος = πόντοι επίθεσης της ομάδας σε κάθε 5λεπτο. Χρώμα: 🔥 πορτοκαλί ζωντανό, 🌡 κίτρινο μέτριο, γκρι ψόφιο. Θαμπή μπάρα = μέσος όρος, γιατί εκεί δεν υπήρχαν στοιχεία λεπτό προς λεπτό.</p></div>`}
 function snapAt(a,T){let lo=null;for(const s of a)if(s.m<=T)lo=s;return lo}
 function pulse15(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];const Z={sh:0,sot:0,cor:0,box:0,xg:0,all:{}};
-  if(!a||!a.length)return{wait:true,span:0};const cur=a[a.length-1],W=15;let base=snapAt(a,cur.m-W),partial=false;
+  if(!a||!a.length)return{wait:true,span:0};const cur=a[a.length-1],W=15;{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return{wait:true,nost:true,span:0}}let base=snapAt(a,cur.m-W),partial=false;
   if(!base&&cur.m<=W)base={m:0,h:Z,a:Z};if(!base){base=a[0];partial=true}const span=cur.m-base.m;if(span<6)return{wait:true,span};
   const AL={off:'Shots off Goal',blk:'Blocked Shots',sav:'Goalkeeper Saves',ofs:'Offsides',fou:'Fouls',yc:'Yellow Cards',rc:'Red Cards',pas:'Total passes'};
   const v=(t,k)=>AL[k]?(t.all?.[AL[k]]??(k==='off'?Math.max(0,(t.sh||0)-(t.sot||0)-(t.all?.['Blocked Shots']||0)):null)):(t[k]??null);
@@ -1349,7 +1349,7 @@ function pulse15(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st
   const idx=Math.max(0,Math.min(100,Math.round(att+F.reduce((s,x)=>s+x[1],0))));
   return{idx,att,lvl:idx>=65?2:idx>=35?1:0,from:base.m,m:cur.m,span,partial,T,ph,pa,r,bars,F}}
 function pulseSec(fx){const st=fx.fixture.status.short;if(!['1H','2H','ET','HT'].includes(st))return'';const p=pulse15(fx);
-  if(!p||p.wait)return sec('💓 Ζωντανό ή ψόφιο;',`${pulseChart(fx)}<p class="note" style="margin:0">${st==='HT'?'Ημίχρονο: ξεκινά ξανά με το 2ο ημίχρονο.':`Συλλογή στοιχείων… Χρειάζονται στατιστικά από τουλάχιστον 6 λεπτά με την εφαρμογή ανοιχτή${p&&p.span?` (έχει ${p.span}')`:''}.`}</p>`);
+  if(!p||p.wait)return sec('💓 Ζωντανό ή ψόφιο;',`${pulseChart(fx)}<p class="note" style="margin:0">${p&&p.nost?'📵 Το API δεν δίνει στατιστικά (σουτ, κόρνερ) για αυτόν τον αγώνα, γι\' αυτό δεν βγαίνει δείκτης. Συμβαίνει κυρίως σε μικρότερες κατηγορίες.':st==='HT'?'Ημίχρονο: ξεκινά ξανά με το 2ο ημίχρονο.':`Συλλογή στοιχείων… Χρειάζονται στατιστικά από τουλάχιστον 6 λεπτά με την εφαρμογή ανοιχτή${p&&p.span?` (έχει ${p.span}')`:''}.`}</p>`);
   const L=[['💤 Ψόφιο','#8ea597'],['🌡 Μέτριο','#ffc94d'],['🔥 Ζωντανό','#ff8a3d']][p.lvl],H=fx.teams.home.name,A=fx.teams.away.name;
   const mx=Math.max(1,...p.bars.filter(x=>x!=null)),bh=p.bars.map((x,i)=>`<div class="pb"><i style="height:${x==null?0:Math.max(6,Math.round(x/mx*100))}%;opacity:${x==null?.2:1}"></i><small>${["-15'","-10'","-5'"][i]}</small></div>`).join('');
   const n=x=>x==null?'–':x,row=(l,x,y,f)=>x==null&&y==null?'':`<tr><td>${f?f(x):n(x)}</td><th>${l}</th><td>${f?f(y):n(y)}</td></tr>`,x2=z=>z==null?'–':z.toFixed(2),pr=(x,y)=>x+y>0?Math.round(100*x/(x+y))+'%':'–';
