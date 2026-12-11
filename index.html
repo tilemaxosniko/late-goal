@@ -1064,8 +1064,14 @@ function bindAsk(fx){vqBind('m',fx);const b=$('askC');if(!b)return;b.onclick=asy
 const VQ={st:{},rec:null};
 function vqSR(){try{return window.SpeechRecognition||window.webkitSpeechRecognition||null}catch(_){return null}}
 function vqOn(){return LS.get('vsay',true)}
-function vqUnlock(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}}
-function vqSay(t){if(!t||!vqOn())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='el-GR';const vs=speechSynthesis.getVoices().filter(v=>/^el/i.test(v.lang));if(vs.length)u.voice=vs.find(v=>/premium|enhanced/i.test(v.name))||vs[0];u.rate=1.02;speechSynthesis.speak(u)}catch(_){}}
+function vqUnlock(){try{speechSynthesis.resume();const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='el-GR';speechSynthesis.speak(u)}catch(_){}}
+// v149: iOS drops speak() right after cancel() and blocks it after a long await; speak in sentence chunks after a short pause, warn if it never starts
+function vqSay(t,tap){if(!t||!vqOn())return;try{const SS=speechSynthesis;if(SS.speaking||SS.pending)SS.cancel();SS.resume();
+  const vs=SS.getVoices().filter(v=>/^el/i.test(v.lang)),vo=vs.find(v=>/premium|enhanced/i.test(v.name))||vs[0];let started=false;
+  const parts=String(t).match(/[^.!;;?]+[.!;;?]*/g)||[t];
+  const go=()=>{for(const x of parts){const q=x.trim();if(!q)continue;const u=new SpeechSynthesisUtterance(q);u.lang='el-GR';if(vo)u.voice=vo;u.rate=1.02;u.onstart=()=>{started=true};SS.speak(u)}};
+  if(tap)go();else setTimeout(go,150);
+  setTimeout(()=>{if(!started&&!SS.speaking)setErr(tap?'🔇 Δεν βγαίνει ήχος: βγάλε τον διακόπτη σίγασης στο πλάι του iPhone και ανέβασε την ένταση.':'🔇 Το iPhone δεν άφησε τη φωνή να ξεκινήσει μόνη της. Πάτα «🔊 άκου» κάτω από την απάντηση. Αν πάλι δεν ακούγεται, βγάλε τον διακόπτη σίγασης στο πλάι του iPhone.')},2500)}catch(_){}}
 function vqUI(k){const s=VQ.st[k]||{},sr=!!vqSR();
   return`<div class="vq" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><button class="btn vqm" data-k="${k}" style="width:auto;min-width:52px;margin:0;padding:10px 14px;${s.on?'background:#e5484d;color:#fff':''}" aria-label="Ερώτηση με φωνή">${s.on?'⏹':'🎙'}</button><input class="vqi" data-k="${k}" type="text" enterkeyhint="send" placeholder="${s.on?'Σε ακούω…':sr?'Πάτα 🎙 και ρώτα…':'Γράψε ή υπαγόρευσε την ερώτηση…'}" value="${esc(s.txt||'')}" style="flex:1;margin:0"><button class="btn vqs" data-k="${k}" style="width:auto;margin:0;padding:10px 14px" ${s.busy?'disabled':''}>${s.busy?'…':'➤'}</button></div>
 <p class="note vqn" data-k="${k}" style="margin:-2px 0 8px">${s.err?`<span style="color:var(--acc)">${esc(s.err)}</span>`:s.busy?'🤖 Σκέφτεται… συνήθως 5-30 δευτερόλεπτα.':`Ρώτα ό,τι θες για ${k==='m'?'αυτό το ματς':'τα live ματς'}, π.χ. «${k==='m'?'αξίζει το Over τώρα;':'ποια ματς έχουν value τώρα;'}». Η απάντηση διαβάζεται φωναχτά <a href="#" class="vqt" style="color:var(--ink)">${vqOn()?'🔊 ναι':'🔇 όχι'}</a>`}</p>`}
@@ -1075,7 +1081,7 @@ function vqBind(k,fx){try{const s=VQ.st[k]=VQ.st[k]||{};const inp=document.query
   inp.oninput=()=>{s.txt=inp.value};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();vqUnlock();vqSend(k,fx)}};
   const sb=document.querySelector(`.vqs[data-k="${k}"]`);if(sb)sb.onclick=()=>{vqUnlock();vqSend(k,fx)};
   const tg=document.querySelector(`.vqn[data-k="${k}"] .vqt`);if(tg)tg.onclick=e=>{e.preventDefault();LS.set('vsay',!vqOn());if(!vqOn())try{speechSynthesis.cancel()}catch(_){}render()};
-  for(const a of document.querySelectorAll(`.vsay[data-k="${k}"]`))a.onclick=e=>{e.preventDefault();const t=k==='m'?(S.ask||{})[fx&&fx.fixture.id]?.say:LS.get('askAll',null)?.say;const was=vqOn();if(!was)LS.set('vsay',true);vqSay(t);if(!was)LS.set('vsay',false)};
+  for(const a of document.querySelectorAll(`.vsay[data-k="${k}"]`))a.onclick=e=>{e.preventDefault();const t=k==='m'?(S.ask||{})[fx&&fx.fixture.id]?.say:LS.get('askAll',null)?.say;const was=vqOn();if(!was)LS.set('vsay',true);vqSay(t,true);if(!was)LS.set('vsay',false)};
   const mb=document.querySelector(`.vqm[data-k="${k}"]`);if(!mb)return;
   mb.onclick=()=>{vqUnlock();const SR=vqSR();if(!SR){inp.focus();s.err='';const n=document.querySelector(`.vqn[data-k="${k}"]`);if(n)n.textContent='Πάτα το μικρόφωνο του πληκτρολογίου για υπαγόρευση και μετά ➤.';return}
     if(s.on&&VQ.rec){try{VQ.rec.stop()}catch(_){}return}
