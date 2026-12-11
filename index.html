@@ -267,6 +267,9 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 .avBig .avEye,.avBig circle[fill="#fff"]{display:none}
 .avBig .avStar{display:block;animation:avSpin 1s linear infinite}
 .avBig .avMouth{animation:avTalk .15s ease-in-out infinite alternate}
+#avB{transition:bottom .3s cubic-bezier(.3,1.3,.5,1)}
+body:has(#moreSh:not([hidden])) #avB{bottom:calc(env(safe-area-inset-bottom) + 186px)}
+body:has(#avB:not([hidden])) main{padding-bottom:110px}
 </style>
 </head>
 <body>
