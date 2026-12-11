@@ -36,7 +36,8 @@ jobs:
           while :; do
             t0=$(date +%s)
             node bot/run.mjs || echo "run failed"
-            ( cd bot-data && git add -A && { git commit -q -m "bot run $(date -u +%FT%TZ)" && git push -q origin HEAD:bot-data || true; } )
+            # guard.yml also pushes guard.json to bot-data: rebase on it before pushing, else every later push is rejected and the run's data is lost
+            ( cd bot-data && git add -A && { git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
             gap=60
             next=$(( t0 + gap ))
             [ $next -ge $end ] && break

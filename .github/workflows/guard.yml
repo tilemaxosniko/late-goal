@@ -56,7 +56,7 @@ jobs:
             [ -z "$SLOT" ] && SLOT="έλεγχος"; [ -z "$K" ] && K="$d-x"
             MORNING=$M SLOT="$SLOT" node bot/guard.mjs
             if [ "$M" = 1 ]; then node -e "const f='bot-data/guard.json',fs=require('fs');const s=JSON.parse(fs.readFileSync(f));s.mday='$K';fs.writeFileSync(f,JSON.stringify(s))"; fi
-            cd bot-data && git config user.name "late-goal-guard" && git config user.email "late-goal-bot@users.noreply.github.com" && git add guard.json && { git commit -q -m "guard $(date -u +%FT%TZ)" && git push -q origin HEAD:bot-data || true; }
+            cd bot-data && git config user.name "late-goal-guard" && git config user.email "late-goal-bot@users.noreply.github.com" && git add guard.json && { git commit -q -m "guard $(date -u +%FT%TZ)" && for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; }
           ) || echo "check $i failed"
           MI=0
           if [ "$i" -lt "$N" ]; then sleep 900; fi
