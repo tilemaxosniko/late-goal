@@ -67,12 +67,14 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
         const b={id:now+placed.length+1600,t:now,fid:f.id,ko:f.ko,h:f.hn,a:f.an,lg:f.lgn,line:1.5,odd:so,api:+o.odd.toFixed(3),nb:o.nb,stake:s,p:+q.p.toFixed(4),edge:+edge.toFixed(4),min:-Math.round(m),res:null};B6.push(b);placed.push(b)}}}}
   // HALF-TIME decision (v164): at HT, model = pre-game + 1st-half state; bet live Over (goals+1.5) full match = 2H Over 1.5
   let evH=0;if(tab&&Array.isArray(ht))for(const x of ht){if(!ids.has(x.lg))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const H2=c.h2||(c.h2={n:0});
-    if(H2.done||H2.n>=12)continue;H2.n++;if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
-    const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
+    const m2=x.m||45;if(H2.done)continue;if(m2>45){H2.n2=(H2.n2||0)+1;if(H2.n2>8)continue}else{if(H2.n>=12)continue;H2.n++}if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
+    // 46'-50' (user, 2026-12-11: markets are often locked at HT): same HT state, probability scaled for the minutes already gone (Poisson, 2H ≈ 48')
+    if(m2>45){const P2=l=>1-Math.exp(-l)*(1+l);let lo=0.01,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(P2(md)<q.p)lo=md;else hi=md}q.p=P2(lo*Math.max(0.5,(48-(m2-45))/48))}
+    const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{m:m2,p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
     if(!ln||!x.ok)continue;H2.odd=ln[1];H2.der=lo.der;H2.done=1;{const lp=learnP(LM,{h2:H2});if(lp!=null)H2.ps=+lp.toFixed(4)}
     if(open6&&!B6.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2),edge=q.p*so-1;H2.edge=+edge.toFixed(4);
       if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
-        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:45,res:null};B6.push(b);placed.push(b)}}}}
+        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:m2,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
   const early=B6.filter(b=>!b.res&&b.ph==='HT'&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
   const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
@@ -98,7 +100,7 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
   const HC=Object.values(z.cand).filter(c=>c.h2&&c.h2.p!=null&&(c.res==='W'||c.res==='L')),HW=HC.filter(c=>c.h2.odd);
   const flH=A=>{const w=A.filter(c=>c.res==='W').length,p=A.reduce((s,c)=>s+(c.res==='W'?c.h2.odd*SPT_F-1:-1),0);return{w,l:A.length-w,pl:+p.toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
   const fl=A=>{const w=A.filter(c=>c.res==='W').length,l=A.length-w,p=A.reduce((s,c)=>s+(c.res==='W'?c.odd*SPT_F-1:-1),0);return{w,l,pl:+p.toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
-  const strats=[Object.assign({name:'Κύρια',desc:'από v165: στο ημίχρονο κάθε ματς με απόδοση Sporttip ≥1.50, 2% του ταμείου'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
+  const strats=[Object.assign({name:'Κύρια',desc:'από v165: στο ημίχρονο (ή 46′-50′ αν το σκορ δεν άλλαξε) κάθε ματς με απόδοση Sporttip ≥1.50, 2% του ταμείου'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
     Object.assign({name:'Πριν τη σέντρα (καταγραφή)',desc:'€1 όταν το μοντέλο πριν τη σέντρα έβλεπε value ≥5%'},fl(wo.filter(c=>c.p*c.odd*SPT_F-1>=EDGE))),
     Object.assign({name:'Ημίχρονο €1 value ≥5%',desc:'€1 στο ημίχρονο όταν value ≥5%'},flH(HW.filter(c=>c.h2.edge!=null&&c.h2.edge>=EDGE&&c.h2.edge<=0.4))),
     Object.assign({name:'😱 Φαβορί χάνει €1',desc:'€1 στο ημίχρονο μόνο όταν το φαβορί χάνει'},flH(HW.filter(c=>c.h2.fav==='trail'))),
