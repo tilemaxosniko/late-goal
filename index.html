@@ -251,6 +251,22 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 @keyframes avGin{from{transform:translateY(20px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes avGout{to{transform:translateY(10px) scale(.8);opacity:0}}
 .avCf{position:fixed;z-index:10;pointer-events:none;border-radius:2px}
+.avShow{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(30,50,20,.55),rgba(0,0,0,.8));animation:avShIn .35s ease-out both}
+.avShow.out{animation:avShOut .5s ease-in both}
+@keyframes avShIn{from{opacity:0}to{opacity:1}}@keyframes avShOut{to{opacity:0}}
+.avShow .shF{position:absolute;inset:0;background:radial-gradient(circle at 50% 22%,rgba(182,255,26,.9),rgba(255,122,26,.4) 40%,transparent 70%);opacity:0}
+.avShow .shN{position:absolute;left:50%;top:9%;width:78vw;max-width:340px;transform:translateX(-50%);opacity:0}
+.avShow .shB{position:absolute;font-size:42px;left:0;top:0;opacity:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.avShow .shBot{position:absolute;width:150px;height:150px;left:50%;top:58%;margin:-75px 0 0 -75px;border-radius:50%;border:4px solid transparent;background:radial-gradient(circle at 35% 30%,#2f4a2a,#0b1712) padding-box,conic-gradient(from 200deg,#b6ff1a,#ff7a1a,#b6ff1a,#ff7a1a,#b6ff1a) border-box;box-shadow:0 0 40px 12px rgba(182,255,26,.45),0 0 70px 20px rgba(255,122,26,.3)}
+.avShow .shBot svg{width:100%;height:100%}
+.avShow .shT{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:76px;font-weight:900;font-style:italic;letter-spacing:2px;line-height:1}
+.avShow .shT i{display:inline-block;font-style:italic;background:linear-gradient(180deg,#d8ff4a,#b6ff1a 45%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b1712) drop-shadow(0 0 18px rgba(255,122,26,.6));opacity:0}
+.avShow .shS{position:absolute;left:0;right:0;top:calc(58% + 92px);text-align:center;color:#fff;font-size:21px;font-weight:700;opacity:0}
+.avShow .shS small{display:block;font-size:15px;font-weight:500;color:#c8f53b;margin-top:4px}
+.avShow .shK{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:13px}
+.avBig .avEye,.avBig circle[fill="#fff"]{display:none}
+.avBig .avStar{display:block;animation:avSpin 1s linear infinite}
+.avBig .avMouth{animation:avTalk .15s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -615,7 +631,7 @@ function renderSettings(){
   const L=S.leagues?.list||[];
   $('view').innerHTML=`<div class="card"><label for="k">API key (API-Football)</label><input id="k" type="password" autocomplete="off" value="${esc(key)}" placeholder="το key από το dashboard">
 <p class="note">Το key μένει μόνο σε αυτή τη συσκευή. Γράψε <b>demo</b> για δοκιμή με ψεύτικα δεδομένα.</p>
-<label for="ak">Anthropic API key (για τον 🤖 Footy)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🤖 Footy (πλωτό ρομπότ): ${LS.get('avOff',false)?'κρυμμένος · πάτα για εμφάνιση':'ορατός · πάτα για απόκρυψη'}</button>
+<label for="ak">Anthropic API key (για τον 🤖 Footy)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🤖 Footy (πλωτό ρομπότ): ${LS.get('avOff',false)?'κρυμμένος · πάτα για εμφάνιση':'ορατός · πάτα για απόκρυψη'}</button><button type="button" id="avTst" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);margin:4px 0 4px 6px">🎉 Δοκίμασε το εφέ γκολ</button>
 <p class="note">Από το console.anthropic.com → API Keys. Μένει μόνο σε αυτή τη συσκευή και πηγαίνει μόνο στο api.anthropic.com. Βάλε όριο εξόδων στο console.</p>
 <label for="s2">Καθυστερήσεις 2ου ημιχρόνου (λεπτά)</label><input id="s2" type="number" min="0" max="15" value="${st2}">
 <label for="me">Ειδοποίηση value όταν το πλεονέκτημα είναι τουλάχιστον (%)</label><input id="me" type="number" min="0" max="50" value="${minEdge}">
@@ -627,7 +643,7 @@ function renderSettings(){
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
-  {const t=$('avTg');if(t)t.onclick=()=>{LS.set('avOff',!LS.get('avOff',false));try{AV.vis&&AV.vis()}catch(_){}renderSettings()}}
+  {const t=$('avTst');if(t)t.onclick=()=>{try{avTest()}catch(_){}}}{const t=$('avTg');if(t)t.onclick=()=>{LS.set('avOff',!LS.get('avOff',false));try{AV.vis&&AV.vis()}catch(_){}renderSettings()}}
   $('save').onclick=async()=>{key=$('k').value.trim();st2=Math.max(0,Math.min(15,parseInt($('s2').value)||6));LS.set('key',key);LS.set('st2',st2);LS.set('akey',$('ak').value.trim());minEdge=Math.max(0,Math.min(50,parseFloat($('me').value)||0));sound=$('snd').checked;LS.set('minEdge',minEdge);LS.set('sound',sound);if(sound)beep();S.leagues=null;tab='live';await cycle(true)};
   $('ntf').onclick=async()=>{if(!window.Notification){setErr('Ο browser δεν υποστηρίζει ειδοποιήσεις. Σε iPhone: πρόσθεσε την εφαρμογή στην αρχική οθόνη πρώτα.');return}await Notification.requestPermission();renderSettings()};
   $('relg').onclick=async()=>{await safe(()=>loadLeagues(true));render()};
@@ -667,7 +683,7 @@ async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.gsc=null;D.g
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
   await safe(async()=>{
-    const r=await api('/fixtures?id='+D.id);if(r[0])D.fx=r[0];
+    const r=await api('/fixtures?id='+D.id);if(r[0])D.fx=r[0];try{if(D.fx&&typeof avGoalScan==='function')avGoalScan([D.fx])}catch(_){}
     const fx=D.fx;if(!fx)return;
     const lg=fx.league;
     const isLive=!['NS','TBD','FT','AET','PEN','PST','CANC'].includes(fx.fixture.status.short);
@@ -1961,20 +1977,53 @@ function avMic(){vqUnlock();const SR=vqSR(),inp=document.getElementById('avTx');
   r.onerror=e=>{err=e.error==='not-allowed'||e.error==='service-not-allowed'?'Δώσε άδεια μικροφώνου στο Safari (Ρυθμίσεις → Safari → Μικρόφωνο).':e.error==='no-speech'?'Δεν άκουσα τίποτα, δοκίμασε ξανά.':'Η αναγνώριση φωνής δεν δούλεψε ('+e.error+').'};
   r.onend=()=>{AV.on=false;AV.rec=null;mb.classList.remove('on');mb.textContent='🎙';if(err){AV.msgs.push({r:'e',t:err});avSet('idle');avDraw()}else if(txt.trim()){inp.value='';avAsk(txt)}else avSet('idle')};
   AV.on=true;mb.classList.add('on');mb.textContent='⏹';avSet('listen');try{r.start()}catch(_){AV.on=false;mb.classList.remove('on');mb.textContent='🎙';avSet('idle')}}
-// v158 (user): Footy celebrates every new goal in a live match (visual only, no sound/vibration); tap bubble → match
-function avGoalScan(live){if(!AV.ready)return;const M=AV.sc||(AV.sc={}),first=!AV.scInit;AV.scInit=true;
+// v159 (user): «σενάριο» γκολ. Μεγάλη παράσταση (ανοιχτό ματς ή ★ αγαπημένο): ο Footy πετάγεται στο κέντρο, σουτάρει, η μπάλα σκάει στα δίχτυα, «ΓΚΟΛ!» γράμμα-γράμμα, κανόνια κομφετί, χορός με μάτια-αστέρια, επιστροφή στη γωνία. Για τα άλλα ματς: μικρή γιορτή στη γωνία. Μόνο οπτικό. Πάτημα = παράλειψη.
+const AV_NET=`<svg viewBox="0 0 200 90"><g stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none"><path d="M14 8 L30 26 M186 8 L170 26 M30 26 H170"/><path d="M34 8 L46 26 V88"/><path d="M54 8 L63 26 V88"/><path d="M74 8 L79 26 V88"/><path d="M94 8 L95 26 V88"/><path d="M114 8 L111 26 V88"/><path d="M134 8 L128 26 V88"/><path d="M154 8 L144 26 V88"/><path d="M174 8 L160 26 V88"/><path d="M30 38 H170"/><path d="M30 50 H170"/><path d="M30 62 H170"/><path d="M30 74 H170"/><path d="M30 86 H170"/></g><path d="M8 88 V6 H192 V88" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;
+function avConf(x0,y0,dir,n,host){const C=['#b6ff1a','#ff7a1a','#ffd21a','#fff','#9be81a','#ff6a00'],rnd=(a,b)=>a+Math.random()*(b-a);
+  for(let k=0;k<n;k++){const e=document.createElement('i');e.className='avCf';e.style.zIndex=21;const an=dir+rnd(-.45,.45),sp=rnd(innerHeight*.35,innerHeight*.75),dx=Math.cos(an)*sp,dy=Math.sin(an)*sp;
+    e.style.cssText+=`;left:${x0}px;top:${y0}px;width:${k%3?8:10}px;height:${k%3?13:10}px;background:${C[k%C.length]};${k%3?'':'border-radius:50%'}`;(host||document.body).appendChild(e);
+    e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rnd(180,540)}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.08}px,${dy+rnd(200,380)}px) rotate(${rnd(540,1000)}deg)`,opacity:0}],{duration:rnd(2400,3800),delay:rnd(0,250),easing:'cubic-bezier(.12,.75,.4,1)',fill:'both'}).onfinish=()=>e.remove()}}
+function avShow(fx,side,done){const b=document.getElementById('avB');const W=innerWidth,H=innerHeight;
+  const tm=side==='h'?fx.teams.home.name:fx.teams.away.name,mn=fx.fixture.status?.elapsed,sc=`${fx.goals.home??0}-${fx.goals.away??0}`;
+  const o=document.createElement('div');o.className='avShow';o.innerHTML=`<div class="shF"></div><div class="shN">${AV_NET}</div><div class="shT">${[...'ΓΚΟΛ!'].map(c=>`<i>${c}</i>`).join('')}</div><div class="shS">${esc(tm)}<small>${esc(fx.teams.home.name)} ${sc} ${esc(fx.teams.away.name)}${mn?` · ${mn}'`:''}</small></div><div class="shBot">${AV_SVG}</div><span class="shB">⚽</span><div class="shK">πάτα για συνέχεια</div>`;
+  document.body.appendChild(o);if(b)b.style.visibility='hidden';
+  const q=c=>o.querySelector(c),bot=q('.shBot'),ball=q('.shB'),net=q('.shN'),fl=q('.shF'),S=[];const at=(ms,f)=>S.push(setTimeout(f,ms));
+  // 1. Footy πετάγεται από τη γωνία στο κέντρο
+  const R=b?b.getBoundingClientRect():{left:W-90,top:H-170,width:76,height:76},fx0=R.left+R.width/2-W/2,fy0=R.top+R.height/2-H*.58;
+  bot.animate([{transform:`translate(${fx0}px,${fy0}px) scale(.5)`},{transform:`translate(${fx0*.4}px,${fy0*.4-120}px) scale(1.1) rotate(-20deg)`,offset:.55},{transform:'translate(0,0) scale(1) rotate(0)'}],{duration:700,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'both'});
+  // 2. τα δίχτυα εμφανίζονται, ο Footy σουτάρει
+  at(450,()=>net.animate([{opacity:0,transform:'translateX(-50%) translateY(-20px)'},{opacity:1,transform:'translateX(-50%)'}],{duration:350,fill:'both'}));
+  at(800,()=>{bot.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg) translateY(6px)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}],{duration:400,easing:'ease-out'});
+    const nb=net.getBoundingClientRect(),bx=W/2,by=H*.58-60,tx=nb.left+nb.width*(.25+Math.random()*.5),ty=nb.top+nb.height*.55;
+    ball.animate([{transform:`translate(${bx-21}px,${by-21}px) scale(1) rotate(0)`,opacity:1},{transform:`translate(${(bx+tx)/2-21}px,${Math.min(by,ty)-140}px) scale(.85) rotate(400deg)`,offset:.5},{transform:`translate(${tx-21}px,${ty-21}px) scale(.6) rotate(800deg)`,opacity:1},{transform:`translate(${tx-21}px,${ty-6}px) scale(.55) rotate(860deg)`,opacity:1}],{duration:650,easing:'cubic-bezier(.3,.6,.6,1)',fill:'both'})});
+  // 3. ΔΙΧΤΥΑ! φλας, κούνημα, γράμματα, κανόνια
+  at(1450,()=>{net.querySelector('svg').animate([{transform:'scale(1,1)'},{transform:'scale(1.04,1.18) translateY(4px)'},{transform:'scale(.99,.95)'},{transform:'scale(1,1)'}],{duration:600,easing:'ease-out'});
+    fl.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:900});o.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'translate(0,0)'}],{duration:400});
+    avConf(0,H,-Math.PI/3,55,o);avConf(W,H,-Math.PI*2/3,55,o);
+    bot.classList.add('avBig');bot.animate([{transform:'scale(1)'},{transform:'scale(1.25) translateY(-30px)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'})});
+  o.querySelectorAll('.shT i').forEach((e,k)=>at(1550+k*120,()=>e.animate([{opacity:0,transform:'translateY(40px) scale(.3) rotate(-15deg)'},{opacity:1,transform:'translateY(-14px) scale(1.25) rotate(6deg)',offset:.6},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'both'})));
+  at(2300,()=>q('.shS').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:400,fill:'both'}));
+  // 4. ο Footy χορεύει
+  at(2500,()=>bot.animate([{transform:'rotate(0) translateY(0)'},{transform:'rotate(-14deg) translateY(-22px)'},{transform:'rotate(0) translateY(0)'},{transform:'rotate(14deg) translateY(-22px)'},{transform:'rotate(0) translateY(0)'},{transform:'rotate(360deg) translateY(-30px) scale(1.15)',offset:.85},{transform:'rotate(360deg) translateY(0) scale(1)'}],{duration:2200,easing:'ease-in-out'}));
+  at(3300,()=>{avConf(W*.15,H*.95,-Math.PI/2.4,35,o);avConf(W*.85,H*.95,-Math.PI/1.7,35,o)});
+  // 5. επιστροφή στη γωνία
+  const end=()=>{S.forEach(clearTimeout);if(o.dataset.end)return;o.dataset.end=1;bot.animate([{transform:'none'},{transform:`translate(${fx0}px,${fy0}px) scale(.5)`}],{duration:450,easing:'ease-in',fill:'both'});o.classList.add('out');
+    setTimeout(()=>{o.remove();if(b)b.style.visibility='';done&&done()},480)};
+  at(5600,end);o.onclick=end}
+function avGoalScan(live,only){if(!AV.ready)return;const M=AV.sc||(AV.sc={}),first=!AV.scInit;AV.scInit=true;
   for(const fx of live||[]){const id=fx.fixture.id,h=fx.goals.home||0,a=fx.goals.away||0,o=M[id];M[id]={h,a};if(first||!o)continue;
     if(h>o.h)AV.gq.push({fx,side:'h'});if(a>o.a)AV.gq.push({fx,side:'a'})}
-  avGoalNext()}
-function avGoalNext(){if(AV.gbusy||!AV.gq.length)return;const b=document.getElementById('avB');if(!b||b.hidden){AV.gq=[];return}
-  const {fx,side}=AV.gq.shift();AV.gbusy=true;const st=AV.st;b.className='goal';
+  if(AV.gq.length>3)AV.gq=AV.gq.slice(-3);avGoalNext()}
+function avGoalNext(){if(AV.gbusy||!AV.gq.length)return;const b=document.getElementById('avB');if(!b||LS.get('avOff',false)){AV.gq=[];return}
+  const {fx,side}=AV.gq.shift();AV.gbusy=true;
+  const big=(D&&D.fx&&tab==='det'&&D.fx.fixture.id===fx.fixture.id)||isFav(fx.fixture.id)||fx.big;
+  const small=()=>{b.className='goal';
   const tm=side==='h'?fx.teams.home.name:fx.teams.away.name,mn=fx.fixture.status?.elapsed;
   const g=document.createElement('div');g.id='avG';g.innerHTML=`<b>⚽ ΓΚΟΛ!</b><span>${esc(tm)} · ${fx.goals.home??0}-${fx.goals.away??0}${mn?` · ${mn}'`:''}</span>`;g.onclick=()=>{g.remove();openMatch(fx.fixture.id)};document.body.appendChild(g);
-  const R=b.getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,C=['#b6ff1a','#ff7a1a','#ffd21a','#fff','#9be81a','#ff6a00'],rnd=(x,y)=>x+Math.random()*(y-x);
-  for(let k=0;k<60;k++){const e=document.createElement('i');e.className='avCf';const an=rnd(Math.PI*.9,Math.PI*2.1),sp=rnd(50,170),dx=Math.cos(an)*sp,dy=Math.sin(an)*sp-rnd(30,90);
-    e.style.cssText=`left:${cx}px;top:${cy}px;width:${k%3?7:9}px;height:${k%3?11:9}px;background:${C[k%C.length]};${k%3?'':'border-radius:50%'}`;document.body.appendChild(e);
-    e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rnd(180,540)}deg)`,opacity:1,offset:.4},{transform:`translate(${dx*1.1}px,${dy+rnd(120,220)}px) rotate(${rnd(540,900)}deg)`,opacity:0}],{duration:rnd(1800,3200),delay:(k%4)*180,easing:'cubic-bezier(.15,.7,.4,1)',fill:'both'}).onfinish=()=>e.remove()}
-  setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),400);b.className='';AV.gbusy=false;avSet(AV.st==='idle'?'idle':AV.st);setTimeout(avGoalNext,500)},6000)}
+  const R=b.getBoundingClientRect();if(!big)avConf(R.left+R.width/2,R.top+R.height/2,-Math.PI*.62,45);
+  setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),400);b.className='';AV.gbusy=false;avSet(AV.st==='idle'?'idle':AV.st);setTimeout(avGoalNext,500)},big?4000:6000)};
+  if(big)avShow(fx,side,small);else small()}
+function avTest(){const f=(D&&D.fx&&D.fx.teams)?D.fx:{fixture:{id:0,status:{elapsed:78}},goals:{home:2,away:1},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}}};AV.gq.push({fx:{...f,big:true},side:'h'});avGoalNext()}
 function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG+'<span id="avBadge" hidden></span>';document.body.appendChild(b);AV.ready=true;setInterval(avMood,3000);
   const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
   const vis=()=>{b.hidden=!!LS.get('avOff',false)||!s.hidden};vis();
