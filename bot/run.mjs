@@ -124,7 +124,7 @@ async function underdog(fx){const id=fx.fixture.id,MW=LS.get('mw')||{};let c=MW[
 function fgSide(f){const gh=(f.goals&&f.goals.home)||0,ga=(f.goals&&f.goals.away)||0;if(gh+ga===0)return null;if(ga===0)return 'h';if(gh===0)return 'a';
   const E=((f.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||''))).sort((x,y)=>((x.time&&x.time.elapsed)||0)+((x.time&&x.time.extra)||0)/100-((y.time&&y.time.elapsed)||0)-((y.time&&y.time.extra)||0)/100);
   const e=E[0];if(!e||!e.team)return 'x';let s=e.team.id===f.teams.home.id?'h':'a';if(/own/i.test(e.detail||''))s=s==='h'?'a':'h';return s}
-async function zone45(open){const B4=LS.get('bets4',[]),B5=LS.get('bets5',[]),p4=[],p5=[];
+async function zone45(open){const B4=LS.get('bets4',[]),B5=LS.get('bets5',[]),p4=[],p5=[];try{clvUpd(B4,false);clvUpd(B5,false)}catch(_){}
   const plx=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bankOf=A=>100+A.reduce((a,b)=>a+plx(b),0),openOf=A=>A.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
   const settle=(b,f)=>{const sh=f.fixture.status.short;if(['PST','CANC','ABD','AWD','WO'].includes(sh)){b.res='V';return}
     if(['FT','AET','PEN'].includes(sh)){const ft=f.score&&f.score.fulltime,h=ft&&ft.home!=null?ft.home:(f.goals.home||0),a=ft&&ft.away!=null?ft.away:(f.goals.away||0);b.res=(h+a)>b.line?'W':'L';b.fs=h+'-'+a;return}
@@ -269,6 +269,7 @@ try{const rc=r.rec||{rows:[],results:[]};if(rc.err)console.log('recorder error',
   console.log('rec rows='+rc.rows.length+' results='+rc.results.length)}catch(e){console.log('rec write failed',e.message)}
 try{if(!meta.entT||Date.now()-meta.entT>36e5){meta.entry=entryStats();meta.entT=Date.now()}}catch(e){console.log('entry stats failed',e.message)}
 try{if(!meta.devT||Date.now()-meta.devT>36e5){meta.devil=devilStats();meta.devT=Date.now()}}catch(e){console.log('devil stats failed',e.message)}
+try{if(!meta.clvT||Date.now()-meta.clvT>36e5){meta.clvB=clvBase();meta.clvT=Date.now()}}catch(e){console.log('clv base failed',e.message)}
 try{if(!meta.prdT||Date.now()-meta.prdT>36e5){meta.pred=predStats();meta.prdT=Date.now()}}catch(e){console.log('pred stats failed',e.message)}
 try{if(!meta.fgxT||Date.now()-meta.fgxT>36e5){meta.fgx=fgxStats();meta.fgxT=Date.now()}}catch(e){console.log('fgx stats failed',e.message)}
 delete store.key;store.__meta=JSON.stringify(meta);
@@ -308,6 +309,23 @@ function predStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return
   return{t:Date.now(),ou:fin(OU),late:fin(LT),hlate:fin(HL),nLive:Object.keys(P).length,nHist:seen.size}}
 // 😈 Record-only tests (user, 2026-12-10), from the live archive, €1 per match, first moment that qualifies:
 // ⏰ «Χαμένα λεπτά» Over goals+0.5 at 80'-88' (blind and with value ≥5%); 🕵️ model ≥ market + 8 pts at 65'-80'. Also with Sporttip-like odds −7%.
+// 📈 CLV baseline: every recorded moment (not only bets), same 5' time-decay correction as clvOf → shows the method's own drift; net CLV = bets − baseline.
+// 2H 65'-80' Over goals+0.5 (zones 1/4) and 1H 17'-30' Over 1st half (zone 2); also by model value bucket (does model value predict the market's move?).
+function clvBase(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const by={};
+  for(const f of fs.readdirSync(RD)){if(f.startsWith('results-'))continue;for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
+    if(x.k==='s'&&(x.st==='2H'||x.st==='1H'))(by[x.id]=by[x.id]||[]).push(x)}}
+  const pick=(L,line)=>{let o=null;for(const [hc,q] of L||[])if(Math.abs(hc-line)<0.01&&q>1.01)o=Math.max(o||0,q);return o};
+  const A={h2:[],h1:[],v:[[],[],[],[]]};
+  for(const id in by){const L=by[id].sort((a,b)=>a.t-b.t);
+    for(let i=0;i<L.length;i++){const r=L[i],h1=r.st==='1H';if(h1?!(r.m>=17&&r.m<=30&&r.g[0]+r.g[1]===0):!(r.m>=65&&r.m<=80))continue;
+      const line=r.g[0]+r.g[1]+0.5,o=pick(h1?r.o1:r.ov,line),p=h1?r.p1:r.pr;if(!o||o<1.4||o>4||!p)continue;
+      let b=null;for(let j=i+1;j<L.length;j++){const d=L[j].m-r.m;if(d>6||L[j].st!==r.st)break;if(d>=4&&L[j].g[0]===r.g[0]&&L[j].g[1]===r.g[1]){b=L[j];break}}if(!b)continue;
+      const o2=pick(h1?b.o1:b.ov,line),p2=h1?b.p1:b.pr;if(!o2||!p2)continue;const c=(o/o2)/(p2/p)-1;if(Math.abs(c)>0.5)continue;
+      (h1?A.h1:A.h2).push({id,c});if(!h1){const e=p*o-1;A.v[e<0?0:e<0.05?1:e<0.15?2:3].push({id,c})}}}
+  // standard error clustered by match (moments of one match are not independent)
+  const st=L=>{const n=L.length;if(!n)return{n:0};const mu=L.reduce((a,z)=>a+z.c,0)/n,M={};for(const z of L)(M[z.id]=M[z.id]||[]).push(z.c-mu);const k=Object.keys(M).length;
+    const v=Object.values(M).reduce((a,q)=>a+Math.pow(q.reduce((x,y)=>x+y,0),2),0)/(n*n);return{n,m:k,mean:+mu.toFixed(4),se:+Math.sqrt(v*k/Math.max(1,k-1)).toFixed(4)}};
+  return{t:Date.now(),h2:st(A.h2),h1:st(A.h1),v:A.v.map(st)}}
 function devilStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},rows=[];
   for(const f of fs.readdirSync(RD)){for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
     if(x.k==='r'||f.startsWith('results-')){if(['FT','AET','PEN'].includes(x.st)&&x.ft&&x.ft[0]!=null)R[x.id]=x}else if(x.k==='s'&&x.st==='2H'&&x.m>=65&&x.m<=88&&x.ov&&x.pr!=null)rows.push(x)}}
@@ -336,7 +354,7 @@ fs.writeFileSync(path.join(DATA,'bets.json'),JSON.stringify({updated:Date.now(),
   z3:{start:meta.start3,end:end3,open:open3,bank:+z3.bank.toFixed(2),wins:z3.bets.filter(b=>b.res==='W').length,losses:z3.bets.filter(b=>b.res==='L').length,pending:z3.bets.filter(b=>!b.res).length,staked:+z3.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
     bets:z3.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,k:b.k,pick:b.pick,odd:b.odd,stake:b.stake,p:+(+b.p).toFixed(3),ptot:b.ptot==null?null:+(+b.ptot).toFixed(3),edge:+(+b.edge).toFixed(3),fb:b.fb==null?null:+(+b.fb).toFixed(3),fgl:b.fgl??null,min:b.min,half:b.half,res:b.res||null,fs:b.fs||null})),strats:strats3,an:an3,report:report3},
   ...Object.fromEntries([['z4',z4,strats4,an4],['z5',z5,strats5,an5]].map(([k,Z,S2,A])=>[k,{start:meta.start45,end:end45,open:open45,bank:+Z.bank.toFixed(2),wins:Z.bets.filter(b=>b.res==='W').length,losses:Z.bets.filter(b=>b.res==='L').length,pending:Z.bets.filter(b=>!b.res).length,staked:+Z.bets.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),
-    bets:Z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,api:b.api,stake:b.stake,p:+(+b.p).toFixed(3),pm:b.pm==null?null:+(+b.pm).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,res:b.res||null,fs:b.fs||null})),strats:S2,an:A}])),
-  adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,entry:meta.entry||null,devil:meta.devil||null,pred:meta.pred||null,fgx:meta.fgx||null,pchk:(r.rec&&r.rec.pchk)||null,
+    bets:Z.bets.map(b=>({t:b.t,h:b.h,a:b.a,lg:b.lg,line:b.line,odd:b.odd,api:b.api,stake:b.stake,p:+(+b.p).toFixed(3),pm:b.pm==null?null:+(+b.pm).toFixed(3),edge:+(+b.edge).toFixed(3),min:b.min,sc:b.sc,c5:b.c5??null,cp:b.cp??null,res:b.res||null,fs:b.fs||null})),strats:S2,an:A}])),
+  adT:(r.rec&&r.rec.adT)||null,stp:(r.rec&&r.rec.stp)||null,entry:meta.entry||null,devil:meta.devil||null,clvB:meta.clvB||null,pred:meta.pred||null,fgx:meta.fgx||null,pchk:(r.rec&&r.rec.pchk)||null,
   markets:Object.keys(JSON.parse(store.mkAll||'{}')).slice(0,150)},null,1));
 console.log(`z4 placed=${z4.placed.length} bank=${z4.bank.toFixed(2)} · z5 placed=${z5.placed.length} bank=${z5.bank.toFixed(2)}`);console.log(`z3 placed=${z3.placed.length} z3bank=${z3.bank.toFixed(2)} z3bets=${z3.bets.length}`);console.log(`z2 placed=${z.placed.length} z2bank=${z.bank.toFixed(2)} z2bets=${z.bets.length}`);console.log(`live=${r.live} placed=${r.placed.length} bank=${r.bank.toFixed(2)} bets=${B.length} apiLeft=${r.used??'?'}`);try{fs.writeFileSync('/tmp/lg-fast',r.fast?'1':'0')}catch(_){}console.log('fast='+(r.fast?1:0));
