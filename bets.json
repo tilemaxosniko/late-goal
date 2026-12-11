@@ -1,5 +1,5 @@
 {
- "updated": 1797021191643,
+ "updated": 1797021251356,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -3765,10 +3765,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 83.12,
+  "bank": 80.12,
   "wins": 6,
   "losses": 1,
-  "pending": 14,
+  "pending": 16,
   "staked": 13.5,
   "bets": [
    {
@@ -4355,6 +4355,60 @@
     "edge": -0.1995,
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797021252576,
+    "t": 1797021250876,
+    "fid": 1609165,
+    "ko": 1797017400000,
+    "h": "Crotone",
+    "a": "Scafatese",
+    "lg": "Italy · Serie C - Girone C",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 2.14,
+    "api": 2.3,
+    "stake": 1.5,
+    "p": 0.4559,
+    "pp": 0.5013,
+    "der": 0,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0245,
+    "min": 46,
+    "res": null,
+    "chk": 1797021250876
+   },
+   {
+    "id": 1797021252577,
+    "t": 1797021250876,
+    "fid": 1609169,
+    "ko": 1797017400000,
+    "h": "Salernitana",
+    "a": "Audace Cerignola",
+    "lg": "Italy · Serie C - Girone C",
+    "ph": "HT",
+    "sc": "1-0",
+    "line": 2.5,
+    "odd": 1.81,
+    "api": 1.95,
+    "stake": 1.5,
+    "p": 0.4526,
+    "pp": 0.4577,
+    "der": 0,
+    "fav": "trail",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1808,
+    "min": 46,
+    "res": null,
+    "chk": 1797021250876
    }
   ],
   "cand": {
