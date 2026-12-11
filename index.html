@@ -1304,18 +1304,18 @@ function pulseHist(fx){const id=fx.fixture.id,loc=(S.snap[id]||[]).map(s=>({m:s.
   const cur=minOf(fx.fixture.status),curHf=st==='1H'?1:2;for(const b of L){if(b.h==null)continue;const span=b.hf===curHf&&cur<b.k+5&&cur>=b.k?Math.max(1,cur-b.k):5;b.span=span;const r=(b.h+b.a)/span/GI_NORM;b.idx=Math.round(100*(1-Math.exp(-0.6*r)))}
   return{L,rec:((S.prec[id]||{}).rows||[]).length,loc:loc.length}}
 function pulseChart(fx){let q=null;try{pulseRecGet(fx)}catch(_){}try{q=pulseHist(fx)}catch(_){}if(!q||!q.L.some(b=>b.h!=null))return'';
-  const L=q.L,W=320,HH=128,mid=64,n=L.length,gap=8,bw=(W-12-gap)/Math.max(n,19),mx=Math.max(4,...L.filter(b=>b.h!=null).map(b=>Math.max(b.h,b.a)));
+  const L=q.L,W=320,HH=146,mid=75,n=L.length,gap=8,bw=(W-12-gap)/Math.max(n,19),mx=Math.max(4,...L.filter(b=>b.h!=null).map(b=>Math.max(b.h,b.a)));
   const col=b=>b.idx>=65?'#ff8a3d':b.idx>=35?'#ffc94d':'#6f8577';let x=6,s='',xs=[];
-  for(let i=0;i<n;i++){const b=L[i];if(i>0&&b.hf===2&&L[i-1].hf===1){s+=`<line x1="${x+gap/2-1}" y1="13" x2="${x+gap/2-1}" y2="${HH-14}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><text x="${x+gap/2-1}" y="9" fill="#9fb3a5" font-size="8" text-anchor="middle">HT</text>`;x+=gap}
-    xs.push([b.hf,b.k,x]);if(b.h!=null){const op=b.ok?1:.45,hh=Math.max(1,b.h/mx*(mid-14)),ha=Math.max(1,b.a/mx*(mid-14)),c=col(b);
+  for(let i=0;i<n;i++){const b=L[i];if(i>0&&b.hf===2&&L[i-1].hf===1){s+=`<line x1="${x+gap/2-1}" y1="14" x2="${x+gap/2-1}" y2="${HH-14}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>`;x+=gap}
+    xs.push([b.hf,b.k,x]);if(b.h!=null){const op=b.ok?1:.45,hh=Math.max(1,b.h/mx*(mid-26)),ha=Math.max(1,b.a/mx*(mid-26)),c=col(b);
       s+=`<rect x="${x+1}" y="${mid-hh}" width="${bw-2}" height="${hh}" rx="2" fill="${c}" opacity="${op}"/><rect x="${x+1}" y="${mid}" width="${bw-2}" height="${ha}" rx="2" fill="${c}" opacity="${op*.6}"/>`}
     else s+=`<rect x="${x+1}" y="${mid-1}" width="${bw-2}" height="2" fill="rgba(255,255,255,.12)"/>`;
-    if(b.k%15===0)s+=`<text x="${x}" y="${HH-4}" fill="#9fb3a5" font-size="9">${b.k}'</text>`;x+=bw}
+    if(b.k%15===0)s+=`<text x="${x}" y="${HH-4}" fill="#9fb3a5" font-size="9">${b.k}'</text><text x="${x}" y="9" fill="#9fb3a5" font-size="9">${b.k}'</text>`;x+=bw}
   const xOf=(m,hf)=>{for(const [h,k,X] of xs)if(h===hf&&m>k&&m<=k+5)return X+bw/2;const last=xs.filter(z=>z[0]===hf).pop();return last&&m>last[1]?last[2]+bw/2:null};
   const ev=fx.events||S.xg[fx.fixture.id]?.events||[];
   for(const e of ev){const isG=e.type==='Goal'&&!/missed/i.test(e.detail||''),isR=e.type==='Card'&&/red|second/i.test(e.detail||'');if(!isG&&!isR)continue;
     const el=e.time?.elapsed||0,m=el+(e.time?.extra||0),hf=el<=45?1:2,X=xOf(m,hf);if(X==null)continue;const home=e.team?.id===fx.teams.home.id;
-    s+=`<text x="${X}" y="${home?11:HH-17}" font-size="10" text-anchor="middle">${isG?'⚽':'🟥'}</text>`}
+    s+=`<text x="${X}" y="${home?23:HH-17}" font-size="10" text-anchor="middle">${isG?'⚽':'🟥'}</text>`}
   s+=`<line x1="4" y1="${mid}" x2="${W-4}" y2="${mid}" stroke="rgba(255,255,255,.25)"/>`;
   return`<div class="pch"><div class="pchh"><span>📈 Όλο το ματς ανά 5'</span><small>▲ ${esc(fx.teams.home.name)} · ▼ ${esc(fx.teams.away.name)}</small></div><svg viewBox="0 0 ${W} ${HH}" width="100%" preserveAspectRatio="none" style="display:block;height:${HH}px">${s}</svg>
 <p class="note" style="margin:2px 0 0">Ύψος = πόντοι επίθεσης της ομάδας σε κάθε 5λεπτο. Χρώμα: 🔥 πορτοκαλί ζωντανό, 🌡 κίτρινο μέτριο, γκρι ψόφιο. Θαμπή μπάρα = μέσος όρος, γιατί εκεί δεν υπήρχαν στοιχεία λεπτό προς λεπτό.</p></div>`}
