@@ -210,7 +210,7 @@ let z6=null;{const b6=new Map(JSON.parse(store.bets6||'[]').map(b=>[b.id,b.res||
   if(z6){const T6='🌗 Β\' ημίχρονο',ko=t=>new Date(t).toLocaleTimeString('el-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     for(const b of z6.placed)await push(`🤖 [${T6}] Over 1.5 β' ημιχρόνου @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.ph==='HT'?`Ημίχρονο ${b.sc} · Over ${b.line} όλου του ματς`:`Σέντρα ${ko(b.ko)} · πριν το ματς`}\nΠοσό ${eu(b.stake)} · μοντέλο ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}% (απόδοση API ${b.api}, ${b.nb} στοιχηματικές)\nΤαμείο ${T6}: ${eu(z6.bank)}`,['soccer']);
     for(const b of z6.bets)if(b.res&&b6.has(b.id)&&!b6.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
-      await push(`[${T6}] ${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · ημίχρονο/τελικό '+b.fs:''}${b.g2!=null?' · γκολ β\' ημιχρόνου: '+b.g2:''}\nOver 1.5 β' ημιχρόνου @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${T6}: ${eu(z6.bank)}`,[won?'white_check_mark':'x'])}}}
+      await push(`[${T6}] ${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?(b.early?' · ημίχρονο / τώρα ':' · ημίχρονο/τελικό ')+b.fs:''}${b.early?'\n⚡ Κερδήθηκε πριν τη λήξη (μπήκε το γκολ)':''}${b.g2!=null?' · γκολ β\' ημιχρόνου: '+b.g2:''}\nOver 1.5 β' ημιχρόνου @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${T6}: ${eu(z6.bank)}`,[won?'white_check_mark':'x'])}}}
 // ---- shadow strategies, analysis, nightly summary, final report
 const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);

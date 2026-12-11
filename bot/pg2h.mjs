@@ -74,11 +74,14 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
       if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
         const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:45,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
-  const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
+  const early=B6.filter(b=>!b.res&&b.ph==='HT'&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
+  const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
   if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,ht=f.score&&f.score.halftime,ft=f.score&&f.score.fulltime;let r=null,g2=null;
       if(['FT','AET','PEN'].includes(st)&&ht&&ft&&ht.home!=null&&ft.home!=null){g2=(ft.home+ft.away)-(ht.home+ht.away);r=g2>=2?'W':'L'}else if(['PST','CANC','ABD','AWD','WO'].includes(st))r='V';
       const c=C6[f.fixture.id];if(c){c.chk=now;if(r){c.res=r;c.g2=g2;c.fs=ft&&ft.home!=null?`${ht.home}-${ht.away} / ${ft.home}-${ft.away}`:null}}
-      for(const b of B6)if(b.fid===f.fixture.id&&!b.res&&r){b.res=r;b.g2=g2;b.fs=c&&c.fs||null}}}catch(e){console.log('z6 settle',e.message)}
+      for(const b of B6)if(b.fid===f.fixture.id&&!b.res&&r){b.res=r;b.g2=g2;b.fs=c&&c.fs||null}
+      // early win (user, 2026-12-11): HT bet on Over line is won as soon as live goals pass the line, no need to wait for full time
+      const gl=f.goals;if(!r&&gl&&gl.home!=null&&gl.away!=null)for(const b of B6)if(b.fid===f.fixture.id&&!b.res&&b.ph==='HT'&&gl.home+gl.away>b.line){const h0=(b.sc||'0-0').split('-').map(Number);b.res='W';b.early=1;b.g2=gl.home+gl.away-h0[0]-h0[1];b.fs=`${b.sc} / ${gl.home}-${gl.away} (${f.fixture.status.elapsed||''}')`}}}catch(e){console.log('z6 settle',e.message)}
   // keep candidates 30 days
   for(const k in C6)if(C6[k].ko&&now-C6[k].ko>30*864e5)delete C6[k];
   store.bets6=JSON.stringify(B6);store.cand6=JSON.stringify(C6);store.pg6fx=JSON.stringify(FX);store.pg6mk=JSON.stringify(MK);
