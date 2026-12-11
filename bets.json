@@ -1,5 +1,5 @@
 {
- "updated": 1796996664365,
+ "updated": 1796996724701,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -3146,7 +3146,7 @@
   "staked": 0,
   "bets": [],
   "cand": {
-   "n": 0,
+   "n": 1,
    "settled": 0,
    "withOdds": 0,
    "hit": null,
@@ -3209,7 +3209,20 @@
     "roi": null
    }
   },
-  "markets": []
+  "markets": [
+   "Second Half Winner",
+   "Goals Over/Under - Second Half",
+   "Correct Score - Second Half",
+   "Both Teams To Score - Second Half",
+   "Second Half Exact Goals Number",
+   "Odd/Even - Second Half",
+   "Double Chance - Second Half",
+   "Asian Handicap (2nd Half)",
+   "Home Team Total Goals(2nd Half)",
+   "Away Team Total Goals(2nd Half)",
+   "European Handicap (2nd Half)",
+   "Draw No Bet (2nd Half)"
+  ]
  },
  "adT": {
   "rows": [
