@@ -39,6 +39,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu}){const now=Date.n
   let ev=0;if(tab)for(const f of FX.L){const m=(f.ko-now)/6e4;if(m<10||m>65)continue;const c=C6[f.id]||{tries:0,last:0};if(c.done||c.tries>=6||now-c.last<9.5*6e4||ev>=15)continue;
     const q=prob(M,tab,f.lg,f.h,f.a);c.tries++;c.last=now;Object.assign(c,{ko:f.ko,lg:f.lgn,h:f.hn,a:f.an});if(!q){c.done=1;c.p=null;C6[f.id]=c;continue}
     ev++;let o={odd:null,nb:0,names:[]};try{o=o15(await api('/odds?fixture='+f.id))}catch(e){console.log('z6 odds',e.message)}
+    if(!c.ap)try{const P=(await api('/predictions?fixture='+f.id))[0];const pr=(P&&P.predictions)||{},q=pr.percent||{},n=x=>x==null?null:parseFloat(String(x));c.ap={ou:pr.under_over==null?null:String(pr.under_over),gh:pr.goals?pr.goals.home:null,ga:pr.goals?pr.goals.away:null,ph:n(q.home),pa:n(q.away)}}catch(e){c.ap={err:1}}
     for(const n of o.names)MK[n]=(MK[n]||0)+1;c.p=+q.p.toFixed(4);if(o.odd){c.odd=+o.odd.toFixed(3);c.best=o.best;c.nb=o.nb;c.done=1}
     else if(c.tries>=6)c.done=1;C6[f.id]=c;
     if(o.odd&&open6&&!B6.some(b=>b.fid===f.id)){const so=+(o.odd*SPT_F).toFixed(2),edge=q.p*so-1;
@@ -64,8 +65,10 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
   const fl=A=>{const w=A.filter(c=>c.res==='W').length,l=A.length-w,p=A.reduce((s,c)=>s+(c.res==='W'?c.odd*SPT_F-1:-1),0);return{w,l,pl:+p.toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
   const strats=[Object.assign({name:'Κύρια',desc:'¼ Kelly, value ≥5% στην απόδοση Sporttip'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
     Object.assign({name:'€1 σε όλα ≥55%',desc:'κάθε ματς με μοντέλο ≥55%, απόδοση Sporttip'},fl(wo.filter(c=>c.p>=.55))),Object.assign({name:'€1 σε όλα',desc:'κάθε ματς με απόδοση, τυφλά'},fl(wo))];
+  const apG={};for(const c of C){const k=c.ap&&c.ap.ou?c.ap.ou:'καμία';const g=apG[k]||(apG[k]={k,n:0,w:0,p:0});g.n++;g.w+=c.res==='W'?1:0;g.p+=c.p}
+  const api=Object.values(apG).map(g=>({k:g.k,n:g.n,act:+(g.w/g.n).toFixed(3),p:+(g.p/g.n).toFixed(3)})).sort((a,b)=>b.n-a.n);
   return{strats,start:meta.start6,end:z.end6,open:z.open6,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,
     staked:+B.filter(b=>b.res==='W'||b.res==='L').reduce((a,b)=>a+b.stake,0).toFixed(2),bets:B.slice(-300),
     cand:{n:Object.values(z.cand).filter(c=>c.p!=null).length,settled:C.length,withOdds:wo.length,hit:C.length?+(C.filter(c=>c.res==='W').length/C.length).toFixed(3):null,
       brierModel:br(wo,c=>c.p),brierMarket:br(wo,mk),bins,
-      top:flat(wo.filter(c=>c.p*c.odd*SPT_F-1>=EDGE)),all:flat(wo),hi55:flat(wo.filter(c=>c.p>=.55))},markets:Object.keys(z.mk).slice(0,40)}}
+      top:flat(wo.filter(c=>c.p*c.odd*SPT_F-1>=EDGE)),all:flat(wo),hi55:flat(wo.filter(c=>c.p>=.55)),api},markets:Object.keys(z.mk).slice(0,40)}}
