@@ -1722,6 +1722,29 @@ function botSecX(k,ttl,desc){if(!BOT||!BOT[k]||!BOT[k].start)return'';const keep
 function botSec4(){return botSecX('z4',"🤖 👯 Ο Δίδυμος · το δικό σου σύστημα","Παίζει εικονικά ακριβώς ό,τι θα σου έλεγε το Ταμείο: ½ Kelly μικτής πιθανότητας (50% μοντέλο + 50% αγορά), μόνο 65'–80', value ≥15% στην απόδοση Sporttip (API −7%), απόδοση 1.40–4.00, ταβάνι 20%")}
 function botSec5(){return botSecX('z5',"🤖 🎯 Κυνηγός · διαφορά 1 γκολ","Παίζει εικονικά σταθερό €1 σε Over (γκολ ως το τέλος) σε κάθε ματς που στο 80'–88' έχει διαφορά ακριβώς 1 γκολ, απόδοση 1.40–4.00. Ελέγχει αν το μοτίβο που βρήκε η εκπαίδευση του ρομπότ βγάζει κέρδος")}
 function botSec2(){if(!BOT||!BOT.z2||!BOT.z2.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z2,{updated:keep.updated,startBank:100,cap:keep.cap,z:1,ttl:"🤖 Εικονικό τεστ 17'-30'",zt:"μόνο 17'–30': 0-0 → Over 0.5 1ου ημιχρόνου, 1-0/0-1 με το αουτσάιντερ μπροστά → Over 1.5"});return botSec()}finally{BOT=keep}}
+// v147 🏆 robot league: every robot + shadow strategy + 😈 tests, ROI, CLV (net), luck check
+const lbPhi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+function lbSec(){botLoad();if(!BOT||!BOT.updated)return'';const CB=BOT.clvB||{},R=[];
+  const clvN=(L,b)=>{const v=(L||[]).map(clvOf).filter(x=>x!=null);if(v.length<5)return null;return v.reduce((a,c)=>a+c,0)/v.length-(b&&b.n?b.mean:0)};
+  const Z=[['🤖 65′–80′',BOT,CB.h2],['🤖 17′–30′',BOT.z2,CB.h1],['⚽ Πρώτο γκολ',BOT.z3,null],['👯 Δίδυμος',BOT.z4,CB.h2],['🎯 Κυνηγός',BOT.z5,CB.h2]];
+  for(const [zn,o,b] of Z){if(!o||!o.strats)continue;o.strats.forEach((s,i)=>{const n=s.w+s.l;if(!n)return;const p=s.w/n,roi=s.roi/100,odd=p>0?(1+roi)/p:2;
+    R.push({k:zn,s:s.name,d:s.desc,n,p,roi,pl:s.pl,odd,clv:i===0&&b!==null?clvN(zn==='🤖 17′–30′'?(o.bets||[]).filter(x=>x.t>=CLV_FIX):o.bets,b):null})})}
+  const D=BOT.devil,DL=[['z80','⏰ 80′–88′ τυφλά'],['z80v','⏰ 80′–88′ με value'],['mk8','🕵 μοντέλο ≥ αγορά +8'],['all65_80','📏 όλα 65′–80′ τυφλά']];
+  if(D)for(const [k,l] of DL){const x=D[k];if(!x||!x.n)continue;R.push({k:'😈 Τεστ',s:l,d:'€1 σε κάθε αγώνα, απόδοση API',n:x.n,p:x.hit,roi:x.roi/100,pl:+(x.roi/100*x.n).toFixed(2),odd:x.odd,clv:null})}
+  const my=(typeof BETS!=='undefined'?BETS:[]).filter(b=>b.res==='W'||b.res==='L');if(my.length){const st=my.reduce((a,b)=>a+b.stake,0),pl=my.reduce((a,b)=>a+(b.res==='W'?b.stake*(b.odd-1):-b.stake),0),w=my.filter(b=>b.res==='W').length,p=w/my.length,roi=st?pl/st:0;
+    R.push({k:'👤 Εσύ',s:'πραγματικά στοιχήματα',d:'από το Ταμείο σου',n:my.length,p,roi,pl,odd:p>0?(1+roi)/p:2,clv:clvN(BETS,CB.h2),me:1})}
+  for(const r of R){const se=r.odd*Math.sqrt(Math.max(r.p*(1-r.p),0.01)/r.n);r.z=r.roi/se;r.luck=r.roi>0?1-lbPhi(r.z):null}
+  const ok=R.filter(r=>r.n>=10).sort((a,b)=>b.roi-a.roi),few=R.filter(r=>r.n<10).sort((a,b)=>b.n-a.n);if(!ok.length&&!few.length)return'';
+  const pc=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%',col=x=>x>0.004?'#1db954':x<-0.004?'var(--acc)':'var(--ink)',md=['🥇','🥈','🥉'];
+  const verdict=r=>r.n<30?`⏳ ${r.n}/30`:r.roi<=0?'📉 χάνει':r.luck<0.05?'💪 μάλλον αληθινό':r.luck<0.2?'🤔 ίσως':'🎲 μπορεί τύχη';
+  const row=(r,i)=>`<tr${r.me?' style="background:rgba(200,245,59,.10)"':''}><td class="n" style="font-size:17px">${i<3&&r.roi>0?md[i]:i+1}</td><td><b style="font-size:13px">${r.k}</b><br><span style="font-size:13px">${esc(r.s)}</span></td><td class="n">${r.n}</td><td class="n" style="color:${col(r.roi)}"><b>${pc(r.roi)}</b><br><span class="note">${r.pl>=0?'+':''}€${Math.abs(r.pl)<100?r.pl.toFixed(1):Math.round(r.pl)}</span></td><td class="n" style="color:${r.clv==null?'var(--mut)':col(r.clv)}">${r.clv==null?'–':pc(r.clv)}</td><td style="font-size:12px">${verdict(r)}${r.luck!=null&&r.n>=30?`<br><span class="note">τύχη ${Math.round(r.luck*100)}%</span>`:''}</td></tr>`;
+  const all=S.lbAll,list=all?ok:ok.slice(0,8);
+  let h=`<div class="sec"><h3>🏆 Πρωτάθλημα ρομπότ</h3><p class="note" style="margin:0 0 6px">Όλα τα ρομπότ και οι σκιώδεις στρατηγικές τους σε μία κατάταξη, με ROI (κέρδος ανά € που παίχτηκε). «Τύχη» = πόσο πιθανό είναι να βγει τόσο καλό αποτέλεσμα κατά τύχη χωρίς κανένα πλεονέκτημα. CLV = καθαρό, πέρα από τη βάση της αγοράς (μόνο για την κύρια στρατηγική).</p>
+<table><tr><th class="n">#</th><th>Ρομπότ · στρατηγική</th><th class="n">n</th><th class="n">ROI</th><th class="n">CLV</th><th>Ετυμηγορία</th></tr>${list.map(row).join('')}</table>`;
+  if(ok.length>8)h+=`<button id="lbAll" style="margin-top:6px;font-size:14px;padding:6px 14px;border-radius:10px;background:transparent;color:#c8f53b;border:1px solid rgba(200,245,59,.5)">${all?'Λιγότερα':'Όλη η κατάταξη ('+ok.length+')'}</button>`;
+  if(few.length)h+=`<p class="note">Με λιγότερα από 10 στοιχήματα (εκτός κατάταξης): ${few.map(r=>`${r.k} ${esc(r.s)} (${r.n})`).join(' · ')}.</p>`;
+  const top=ok.find(r=>r.n>=30&&r.roi>0&&r.luck<0.05);h+=`<p class="note"><b>${top?`Πρώτος με σιγουριά: ${top.k} · ${esc(top.s)}.`:'Κανένα ρομπότ δεν έχει ακόμα κέρδος που να μην εξηγείται από τύχη.'}</b> Οι «Sporttip −7%» δείχνουν τι θα έβγαζες στην πράξη.</p></div>`;
+  return h}
 function botSec(){botLoad();const head=`<div class="sec"><h3>${BOT&&BOT.ttl||'🤖 Εικονικό τεστ 65\'-80\''}</h3>`;
   if(!BOT||!BOT.updated)return head+`<p class="note">Το ρομπότ δεν έχει τρέξει ακόμα. Ξεκινά μόλις μπει το API key στο GitHub (Settings → Secrets → Actions → API_FOOTBALL_KEY).</p></div>`;
   const pl=BOT.bank-BOT.startBank,col=pl>0.004?'#1db954':pl<-0.004?'var(--acc)':'var(--ink)',d=t=>new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'});
@@ -1767,7 +1790,7 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
 <button class="btn" id="bCsv" style="background:var(--card);color:var(--ink);box-shadow:none">Εξαγωγή σε CSV</button>
 <button class="btn" id="bClr" style="background:transparent;color:var(--acc);box-shadow:none;border:1px solid var(--acc)">${bkReset?'Σίγουρα; Πάτα ξανά για διαγραφή όλων':'Μηδενισμός ταμείου και στοιχημάτων'}</button></details></div>
 <p class="note" style="text-align:center;padding:0 10px">Παίζεις μόνο χρήματα που αντέχεις να χάσεις. Αν το παιχνίδι πάψει να είναι διασκέδαση, βάλε όριο κατάθεσης στο site ή μίλα με κάποιον (στην Ελβετία: sos-spielsucht.ch).</p>`;
-  $('view').innerHTML=botSec4()+botSec5()+botSec()+botSec2()+botSec3()+h;
+  $('view').innerHTML=lbSec()+botSec4()+botSec5()+botSec()+botSec2()+botSec3()+h;{const x=$('lbAll');if(x)x.onclick=()=>{S.lbAll=!S.lbAll;render()}}
   $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
   $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
   $('view').querySelectorAll('[data-bm]').forEach(x=>x.onclick=()=>{BK.mode=x.dataset.bm;bkSave();render()});
