@@ -40,7 +40,16 @@ console.log({ok,bad,fixed});
 // alert only on new problems (state in bot-data via env STATE file), plus the morning summary
 import fs from 'node:fs';const SF=process.env.STATE||'guard.json';let st={};try{st=JSON.parse(fs.readFileSync(SF,'utf8'))}catch(_){}
 const key=bad.join('|');
+// incident log (7 days) for the full morning report
+st.log=(st.log||[]).filter(x=>Date.now()-x.t<7*864e5);st.n=(st.n||[]).filter(t=>Date.now()-t<864e5);st.n.push(Date.now());
+if(bad.length&&key!==st.key)st.log.push({t:Date.now(),bad,fixed});
+if(!bad.length&&st.key&&st.log.length&&!st.log[st.log.length-1].end)st.log[st.log.length-1].end=Date.now();
 if(bad.length&&(key!==st.key||Date.now()-(st.t||0)>3*3600e3)){await push('🩺 Φύλακας: πρόβλημα',bad.join('\n')+(fixed.length?'\n→ '+fixed.join(', '):''),['warning']);st.t=Date.now()}
 if(!bad.length&&st.key)await push('🩺 Φύλακας: λύθηκε','Όλα δουλεύουν ξανά.\n'+ok.join('\n'),['white_check_mark']);
-if(MORNING)await push(bad.length?'🩺 Πρωινός έλεγχος: θέλει προσοχή':'🩺 Πρωινός έλεγχος: ✅ όλα ΟΚ',(bad.length?bad.join('\n')+'\n':'')+ok.join('\n'),[bad.length?'warning':'white_check_mark']);
+if(MORNING){const hm=t=>new Date(t).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'});
+  const day=st.log.filter(x=>Date.now()-x.t<864e5),wk=st.log.length;
+  let msg='ΤΩΡΑ: '+(bad.length?'⚠️\n'+bad.join('\n'):'✅ όλα δουλεύουν')+'\n'+ok.join('\n');
+  msg+=`\n\nΤΕΛΕΥΤΑΙΟ 24ΩΡΟ: ${st.n.length} έλεγχοι · `+(day.length?`${day.length} σφάλματα:\n`+day.slice(-8).map(x=>`• ${hm(x.t)}${x.end?'–'+hm(x.end):' (ακόμα)'} ${x.bad.join(' / ')}${x.fixed&&x.fixed.length?' → '+x.fixed.join(', '):''}`).join('\n'):'κανένα σφάλμα');
+  msg+=`\nΤελευταίες 7 μέρες: ${wk} σφάλματα.`;
+  await push(bad.length||day.length?'🩺 Αναφορά 05:00: θέλει προσοχή':'🩺 Αναφορά 05:00: ✅ όλα ΟΚ',msg,[bad.length||day.length?'warning':'white_check_mark'])}
 st.key=key;st.last=Date.now();st.ok=ok;st.bad=bad;fs.writeFileSync(SF,JSON.stringify(st));
