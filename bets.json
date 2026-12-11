@@ -1,5 +1,5 @@
 {
- "updated": 1797011335570,
+ "updated": 1797011395956,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -3376,12 +3376,39 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 100,
+  "bank": 98,
   "wins": 0,
   "losses": 0,
-  "pending": 0,
+  "pending": 1,
   "staked": 0,
-  "bets": [],
+  "bets": [
+   {
+    "id": 1797011397405,
+    "t": 1797011395705,
+    "fid": 1584494,
+    "ko": 1797008400000,
+    "h": "Çorum FK",
+    "a": "Amed",
+    "lg": "Turkey · Süper Lig",
+    "ph": "HT",
+    "sc": "0-2",
+    "line": 3.5,
+    "odd": 1.7,
+    "api": 1.825,
+    "stake": 2,
+    "p": 0.5531,
+    "pp": 0.5113,
+    "der": 0,
+    "fav": null,
+    "l2": [
+     237,
+     268
+    ],
+    "edge": -0.0597,
+    "min": 45,
+    "res": null
+   }
+  ],
   "cand": {
    "n": 13,
    "settled": 1,
@@ -3454,7 +3481,7 @@
     }
    ],
    "ht": {
-    "n": 0,
+    "n": 3,
     "settled": 0,
     "withOdds": 0,
     "hit": null,
