@@ -1,5 +1,5 @@
 {
- "updated": 1797020325201,
+ "updated": 1797020382742,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -3719,10 +3719,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 79.86,
+  "bank": 78.36,
   "wins": 3,
   "losses": 1,
-  "pending": 13,
+  "pending": 14,
   "staked": 8,
   "bets": [
    {
@@ -4193,6 +4193,33 @@
     "edge": -0.1243,
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797020384015,
+    "t": 1797020382315,
+    "fid": 1555098,
+    "ko": 1797016500000,
+    "h": "Stade Lausanne-Ouchy",
+    "a": "FC Aarau",
+    "lg": "Switzerland · Challenge League",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.91,
+    "api": 2.05,
+    "stake": 1.5,
+    "p": 0.4924,
+    "pp": 0.5391,
+    "der": 0,
+    "fav": null,
+    "l2": [
+     0,
+     157
+    ],
+    "edge": -0.0594,
+    "min": 46,
+    "res": null,
+    "chk": 1797020382315
    }
   ],
   "cand": {
@@ -4273,7 +4300,7 @@
     }
    ],
    "ht": {
-    "n": 33,
+    "n": 35,
     "settled": 11,
     "withOdds": 2,
     "hit": 0.545,
