@@ -1,5 +1,5 @@
 {
- "updated": 1797007392027,
+ "updated": 1797007420976,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -3190,6 +3190,14 @@
     "roi": 0
    },
    {
+    "name": "🧠 Μαθητής €1",
+    "desc": "€1 όταν το μοντέλο που μαθαίνει από τα live ημίχρονα βλέπει value ≥5% (από 300 ματς)",
+    "w": 0,
+    "l": 0,
+    "pl": 0,
+    "roi": 0
+   },
+   {
     "name": "Ημίχρονο €1 σε όλα",
     "desc": "κάθε ματς στο ημίχρονο με απόδοση, τυφλά",
     "w": 0,
@@ -3334,7 +3342,43 @@
    "Away Team Total Goals(2nd Half)",
    "European Handicap (2nd Half)",
    "Draw No Bet (2nd Half)"
-  ]
+  ],
+  "train": {
+   "t": 1797007420380,
+   "n": 66156,
+   "models": {
+    "pre": {
+     "old": 0.24667,
+     "new": 0.24752,
+     "use": false,
+     "saved": null,
+     "fair": false,
+     "test": 5898
+    },
+    "ht": {
+     "old": 0.24589,
+     "new": 0.24679,
+     "use": false,
+     "saved": null,
+     "fair": false,
+     "test": 5898
+    }
+   },
+   "ms": 2685,
+   "cur": {
+    "pre": "2026-12-11",
+    "preSrc": "αρχικό",
+    "ht": "2026-12-11",
+    "htSrc": "αρχικό"
+   }
+  },
+  "learn": {
+   "n": 0,
+   "need": 300,
+   "ready": false,
+   "check": null,
+   "err": null
+  }
  },
  "adT": {
   "rows": [
