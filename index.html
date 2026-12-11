@@ -1070,6 +1070,9 @@ function askAllCtx(){const pct=x=>x==null?null:Math.round(x*1000)/10;const out=[
       γκολ_ως_τη_λήξη_μοντέλο:pct(P),real_index:pct(RI),top300:(()=>{try{return !!t3(f)}catch(_){return false}})(),
       live_απόδοση:v?{αγορά:`Over ${v.line}`,απόδοση:v.odd,value_pct:pct(v.edge),ύποπτο:!!v.sus,προτεινόμενο_ποσό:sg&&sg.ok?sg.stake:0,κανόνες_που_μπλοκάρουν:sg?sg.why:[]}:null})}
   return{ώρα:new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),ταμείο:+bank().toFixed(2),ελάχιστο_value_pct:minEdge,αγώνες:out}}
+function aiDay(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'})}
+function aiAdd(c){const d=aiDay();let o=LS.get('aiCost',null);if(!o||o.d!==d)o={d,c:0,n:0};o.c+=c||0;o.n++;LS.set('aiCost',o);return o}
+function aiToday(){const o=LS.get('aiCost',null);return o&&o.d===aiDay()?o:{c:0,n:0}}
 async function askClaude(fx,q){const ak=LS.get('akey','');if(!ak)throw new Error('Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.');
   const ctx=fx?askCtx(fx):askAllCtx();
   const ask=q?`\n\nΕρώτηση του χρήστη (με φωνή): «${q}»\nΑπάντησε σε αυτή.`:'\n\nΤι προτείνεις τώρα;';
@@ -1079,7 +1082,7 @@ async function askClaude(fx,q){const ak=LS.get('akey','');if(!ak)throw new Error
   if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':res.status===429?'Πολλές ερωτήσεις, δοκίμασε σε λίγο.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
   if(j.stop_reason==='refusal')throw new Error('Το μοντέλο δεν απάντησε σε αυτή την ερώτηση.');
   const t=(j.content||[]).find(b=>b.type==='text');if(!t)throw new Error('Κενή απάντηση'+(j.stop_reason==='max_tokens'?' (όριο μήκους)':''));
-  const a=JSON.parse(t.text),u=j.usage||{};const cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;
+  const a=JSON.parse(t.text),u=j.usage||{};const cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;aiAdd(cost);
   if(!fx){const o2={...a,q,t:Date.now(),cost,model:j.model||AI_MODEL};LS.set('askAll',o2);return o2}
   const out={...a,q:q||'',t:Date.now(),min:ctx.λεπτό,score:ctx.σκορ,cost,model:j.model||AI_MODEL};
   S.ask=S.ask||LS.get('ask',{});S.ask[fx.fixture.id]=out;
@@ -1913,8 +1916,8 @@ const AV_SCHEMA={type:'object',properties:{say:{type:'string'}},required:['say']
 function avFx(){return tab==='det'&&D&&D.fx?D.fx:null}
 function avSet(s){AV.st=s;const b=document.getElementById('avB');if(b)b.className=s==='idle'?'':s;const m=document.querySelector('#avS .avMini');if(m)m.setAttribute('class','avMini '+(s==='idle'?'':s));const h=document.getElementById('avHint');if(h)h.textContent=s==='listen'?'σε ακούω…':s==='think'?'σκέφτομαι…':s==='talk'?'μιλάω…':'πάτα το μικρόφωνο ή γράψε'}
 function avDraw(){const L=document.querySelector('#avS .avL');if(!L)return;const fx=avFx();
-  const c=document.getElementById('avCtx');if(c)c.textContent=fx?`για: ${fx.teams.home.name} – ${fx.teams.away.name}`:'για: όλα τα live';
-  L.innerHTML=AV.msgs.length?AV.msgs.map(m=>`<div class="avM ${m.r}">${esc(m.t)}</div>`).join(''):`<div class="avM b">Γεια! Είμαι ο Footy. Ρώτα με π.χ. «υπάρχει value τώρα;» ή «θα μπει γκολ σε αυτό το ματς;».</div>`;L.scrollTop=L.scrollHeight}
+  const c=document.getElementById('avCtx');if(c)c.textContent=fx?`για: ${fx.teams.home.name} – ${fx.teams.away.name}`:'για: όλα τα live';const T=aiToday(),dt=document.getElementById('avDay');if(dt)dt.textContent=`σήμερα: $${T.c.toFixed(2)} · ${T.n} ερωτ.`;
+  L.innerHTML=AV.msgs.length?AV.msgs.map(m=>`<div class="avM ${m.r}">${esc(m.t)}${m.c!=null?`<div style="font-size:11.5px;color:var(--mut);margin-top:4px;text-align:right">κόστος ~$${m.c.toFixed(3)}</div>`:''}</div>`).join(''):`<div class="avM b">Γεια! Είμαι ο Footy. Ρώτα με π.χ. «υπάρχει value τώρα;» ή «θα μπει γκολ σε αυτό το ματς;».</div>`;L.scrollTop=L.scrollHeight}
 function avSpeak(t){if(!t)return;try{const SS=speechSynthesis;if(SS.speaking||SS.pending)SS.cancel();SS.resume();const vs=SS.getVoices().filter(v=>/^el/i.test(v.lang)),vo=vs.find(v=>/premium|enhanced/i.test(v.name))||vs[0];
   const parts=String(t).match(/[^.!;?]+[.!;?]*/g)||[t];let n=0;setTimeout(()=>{for(const x of parts){const q=x.trim();if(!q)continue;n++;const u=new SpeechSynthesisUtterance(q);u.lang='el-GR';if(vo)u.voice=vo;u.rate=1.04;u.onstart=()=>avSet('talk');u.onend=u.onerror=()=>{if(--n<=0&&!SS.speaking)avSet('idle')};SS.speak(u)}},150);
   setTimeout(()=>{if(AV.st!=='talk'&&!SS.speaking&&AV.st!=='listen')avSet('idle')},3000)}catch(_){avSet('idle')}}
@@ -1927,7 +1930,7 @@ async function avAsk(q){q=(q||'').trim();if(!q||AV.busy)return;const ak=LS.get('
     const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model:AI_MODEL,max_tokens:4000,fallbacks:'default',output_config:{effort:'low',format:{type:'json_schema',schema:AV_SCHEMA}},system:AV_SYS,messages:msgs})});
     const j=await res.json().catch(()=>null);if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
-    const t=(j.content||[]).find(b=>b.type==='text');const a=JSON.parse(t.text);AV.msgs.push({r:'b',t:a.say});AV.busy=false;LS.set('avChat',AV.msgs.slice(-20));avDraw();avSpeak(a.say)}
+    const t=(j.content||[]).find(b=>b.type==='text');const a=JSON.parse(t.text),u=j.usage||{},cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;aiAdd(cost);AV.msgs.push({r:'b',t:a.say,c:cost});AV.busy=false;LS.set('avChat',AV.msgs.slice(-20));avDraw();avSpeak(a.say)}
   catch(e){AV.busy=false;AV.msgs.push({r:'e',t:e.message||'Κάτι πήγε στραβά.'});avSet('idle');avDraw()}}
 function avMic(){vqUnlock();const SR=vqSR(),inp=document.getElementById('avTx');if(!SR){inp.focus();AV.msgs.push({r:'e',t:'Πάτα το μικρόφωνο του πληκτρολογίου για υπαγόρευση και μετά ➤.'});avDraw();return}
   if(AV.on&&AV.rec){try{AV.rec.stop()}catch(_){}return}try{speechSynthesis.cancel()}catch(_){}
@@ -1937,7 +1940,7 @@ function avMic(){vqUnlock();const SR=vqSR(),inp=document.getElementById('avTx');
   r.onend=()=>{AV.on=false;AV.rec=null;mb.classList.remove('on');mb.textContent='🎙';if(err){AV.msgs.push({r:'e',t:err});avSet('idle');avDraw()}else if(txt.trim()){inp.value='';avAsk(txt)}else avSet('idle')};
   AV.on=true;mb.classList.add('on');mb.textContent='⏹';avSet('listen');try{r.start()}catch(_){AV.on=false;mb.classList.remove('on');mb.textContent='🎙';avSet('idle')}}
 function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG;document.body.appendChild(b);
-  const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
+  const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
   const vis=()=>{b.hidden=!!LS.get('avOff',false)||!s.hidden};vis();
   b.onclick=()=>{vqUnlock();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
   document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
