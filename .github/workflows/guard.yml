@@ -1,5 +1,5 @@
 name: Guard (🩺 Φύλακας)
-# Every 15': checks robot, app version, code syntax, API-Football quota, Monday jobs. Restarts a stuck robot, ntfy only on problems + 05:00 full report.
+# Every 15': checks robot, app version, code syntax, API-Football quota, Monday jobs. Restarts a stuck robot, ntfy only on problems + full reports 05:00 and 17:00.
 on:
   schedule:
     - cron: '*/15 * * * *'
@@ -38,9 +38,13 @@ jobs:
           STATE: bot-data/guard.json
           TZ: Europe/Zurich
         run: |
-          # morning report: the first run after 05:00 Zurich time each day (or a manual run with morning=1)
-          M="${{ github.event.inputs.morning }}"; d=$(date +%F); h=$(date +%H)
-          if [ "$M" != 1 ] && [ "$h" -ge 5 ]; then last=$(node -e "try{const s=require('./bot-data/guard.json');console.log(s.mday||'')}catch(_){console.log('')}"); [ "$last" != "$d" ] && M=1; fi
-          MORNING=$M node bot/guard.mjs
-          if [ "$M" = 1 ]; then node -e "const f='bot-data/guard.json',fs=require('fs');const s=JSON.parse(fs.readFileSync(f));s.mday='$d';fs.writeFileSync(f,JSON.stringify(s))"; fi
+          # full reports: first run after 05:00 and after 17:00 Zurich time (or a manual run with morning=1)
+          M="${{ github.event.inputs.morning }}"; d=$(date +%F); h=$(date +%H); SLOT=""
+          if [ "$h" -ge 17 ]; then SLOT="17:00"; K="$d-pm"; elif [ "$h" -ge 5 ]; then SLOT="05:00"; K="$d-am"; fi
+          last=$(node -e "try{const s=require('./bot-data/guard.json');console.log(s.mday||'')}catch(_){console.log('')}")
+          [ "$last" = "$d" ] && last="$d-am"
+          if [ "$M" != 1 ] && [ -n "$SLOT" ] && [ "$last" != "$K" ]; then M=1; fi
+          [ -z "$SLOT" ] && SLOT="έλεγχος"; [ -z "$K" ] && K="$d-x"
+          MORNING=$M SLOT="$SLOT" node bot/guard.mjs
+          if [ "$M" = 1 ]; then node -e "const f='bot-data/guard.json',fs=require('fs');const s=JSON.parse(fs.readFileSync(f));s.mday='$K';fs.writeFileSync(f,JSON.stringify(s))"; fi
           cd bot-data && git config user.name "late-goal-guard" && git config user.email "late-goal-bot@users.noreply.github.com" && git add guard.json && { git commit -q -m "guard $(date -u +%FT%TZ)" && git push -q origin HEAD:bot-data || true; }
