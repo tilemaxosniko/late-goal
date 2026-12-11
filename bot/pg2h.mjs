@@ -3,7 +3,7 @@
 // trained on the 70k archive (bot/pg2h-model.json, analysis/o15-2h-pregame-test.py). Team table rebuilt weekly from bot-data/hist.
 import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';
 const API='https://v3.football.api-sports.io';
-const PRE_BET=false,SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.05,MINO=1.4,MAXO=4,DAYS6=14;
+const PRE_BET=false,HT_ALL=true,HT_MIN=1.5,HT_PCT=0.02,SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.05,MINO=1.4,MAXO=4,DAYS6=14;
 const sh=(s,n,p,k)=>(s+p*k)/(n+k);
 export function build(DATA){const HD=path.join(DATA,'hist');if(!fs.existsSync(HD))return null;const rows=[];
   for(const f of fs.readdirSync(HD))if(f.endsWith('.jsonl.gz')){let txt;try{txt=zlib.gunzipSync(fs.readFileSync(path.join(HD,f))).toString()}catch(_){continue}
@@ -55,7 +55,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
     const gs=x.g[0]+x.g[1],line=gs+1.5,ln=(x.ov||[]).find(v=>Math.abs(v[0]-line)<0.01);Object.assign(H2,{p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17)});
     if(!ln||!x.ok)continue;H2.odd=ln[1];H2.done=1;
     if(open6&&!B6.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2),edge=q.p*so-1;H2.edge=+edge.toFixed(4);
-      if(edge>=EDGE&&edge<=0.4&&so>=MINO&&so<=MAXO){const bank=bankOf(B6);if(bank>0){const k=Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
+      if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
         const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,edge:+edge.toFixed(4),min:45,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
   const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
@@ -77,7 +77,7 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
   const HC=Object.values(z.cand).filter(c=>c.h2&&c.h2.p!=null&&(c.res==='W'||c.res==='L')),HW=HC.filter(c=>c.h2.odd);
   const flH=A=>{const w=A.filter(c=>c.res==='W').length,p=A.reduce((s,c)=>s+(c.res==='W'?c.h2.odd*SPT_F-1:-1),0);return{w,l:A.length-w,pl:+p.toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
   const fl=A=>{const w=A.filter(c=>c.res==='W').length,l=A.length-w,p=A.reduce((s,c)=>s+(c.res==='W'?c.odd*SPT_F-1:-1),0);return{w,l,pl:+p.toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
-  const strats=[Object.assign({name:'Κύρια',desc:'¼ Kelly, value ≥5% στην απόδοση Sporttip (από v164 στο ημίχρονο)'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
+  const strats=[Object.assign({name:'Κύρια',desc:'από v165: στο ημίχρονο κάθε ματς με απόδοση Sporttip ≥1.50, 2% του ταμείου'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
     Object.assign({name:'Πριν τη σέντρα (καταγραφή)',desc:'€1 όταν το μοντέλο πριν τη σέντρα έβλεπε value ≥5%'},fl(wo.filter(c=>c.p*c.odd*SPT_F-1>=EDGE))),
     Object.assign({name:'Ημίχρονο €1 value ≥5%',desc:'€1 στο ημίχρονο όταν value ≥5%'},flH(HW.filter(c=>c.h2.edge!=null&&c.h2.edge>=EDGE&&c.h2.edge<=0.4))),
     Object.assign({name:'Ημίχρονο €1 σε όλα',desc:'κάθε ματς στο ημίχρονο με απόδοση, τυφλά'},flH(HW)),
