@@ -200,6 +200,37 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 .lcon{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(200,245,59,.35);background:rgba(200,245,59,.06)}.lch{font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--lime);text-align:center;margin-bottom:8px}.lcr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lcr>div{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}.lcr>div:last-child{text-align:right}.lcr b{color:var(--ink);font-weight:600;font-size:14px}.lcon em{font:500 22px var(--num);font-style:normal;margin-left:4px}.lv1{color:#34d17f}.lv2{color:var(--amb)}.lv3{color:#ff6b5e}.lct{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--ink)}.lct em{font-size:28px}.lct small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .plh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.pli{font:400 46px var(--num);line-height:1}.plt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mut)}.plt b{font-size:16px}.pbs{display:flex;gap:5px;height:46px;align-items:flex-end}.pb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:18px}.pb i{display:block;width:12px;border-radius:3px;background:var(--lime)}.pb small{font-size:9.5px;color:var(--mut);margin-top:2px}
 .pfs{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px}.pf{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.04)}.pf b{font:500 17px var(--num)}.pfp b{color:#34d17f}.pfn b{color:#ff6b5e}.pfa b{color:var(--ink)}
+/* v151 🤖 Footy avatar */
+#avB{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:9;width:64px;height:64px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#2b3d33,#0b1712);box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 2px rgba(200,245,59,.55);animation:avBob 3.2s ease-in-out infinite}
+#avB svg{width:100%;height:100%}
+#avB.listen{box-shadow:0 0 0 3px #e5484d,0 0 24px 6px rgba(229,72,77,.55);animation:avPulse 1s ease-in-out infinite}
+#avB.think{box-shadow:0 0 0 3px #ffc400,0 0 22px 4px rgba(255,196,0,.45)}
+#avB.talk{box-shadow:0 0 0 3px #c8f53b,0 0 26px 6px rgba(200,245,59,.5)}
+.avEye{animation:avBlink 4.5s infinite;transform-origin:center;transform-box:fill-box}
+.think .avEye{animation:avLook 1.1s ease-in-out infinite alternate}
+.avMouth{transform-origin:center;transform-box:fill-box}
+.talk .avMouth{animation:avTalk .22s ease-in-out infinite alternate}
+.avAnt{animation:avGlow 2s ease-in-out infinite}
+@keyframes avBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes avPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes avBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes avLook{from{transform:translateX(-2.5px)}to{transform:translateX(2.5px)}}
+@keyframes avTalk{from{transform:scaleY(.35)}to{transform:scaleY(1.5)}}
+@keyframes avGlow{0%,100%{opacity:.55}50%{opacity:1}}
+#avS{position:fixed;left:0;right:0;bottom:0;z-index:10;height:72vh;display:flex;flex-direction:column;background:rgba(8,20,14,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(200,245,59,.35);border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+#avS[hidden]{display:none}
+#avS .avH{display:flex;align-items:center;gap:10px}
+#avS .avH .avMini{width:44px;height:44px;flex:none}
+#avS .avL{flex:1;overflow-y:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.avM{max-width:84%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.4}
+.avM.u{align-self:flex-end;background:rgba(200,245,59,.16);border:1px solid rgba(200,245,59,.35)}
+.avM.b{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.avM.e{align-self:center;color:var(--acc);font-size:13px}
+#avS .avIn{display:flex;gap:8px;align-items:center}
+#avS .avIn input{flex:1;margin:0}
+#avMic{width:58px;height:58px;border-radius:50%;border:0;font-size:24px;background:#c8f53b;color:#0b1712;flex:none}
+#avMic.on{background:#e5484d;color:#fff;animation:avPulse 1s infinite}
+#avGo{width:46px;height:46px;border-radius:12px;border:0;background:rgba(200,245,59,.2);color:#c8f53b;font-size:20px;flex:none}
 </style>
 </head>
 <body>
@@ -564,7 +595,7 @@ function renderSettings(){
   const L=S.leagues?.list||[];
   $('view').innerHTML=`<div class="card"><label for="k">API key (API-Football)</label><input id="k" type="password" autocomplete="off" value="${esc(key)}" placeholder="το key από το dashboard">
 <p class="note">Το key μένει μόνο σε αυτή τη συσκευή. Γράψε <b>demo</b> για δοκιμή με ψεύτικα δεδομένα.</p>
-<label for="ak">Anthropic API key (για το «Ρώτα τον Claude»)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…">
+<label for="ak">Anthropic API key (για το «Ρώτα τον Claude»)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🤖 Footy (πλωτό ρομπότ): ${LS.get('avOff',false)?'κρυμμένος · πάτα για εμφάνιση':'ορατός · πάτα για απόκρυψη'}</button>
 <p class="note">Από το console.anthropic.com → API Keys. Μένει μόνο σε αυτή τη συσκευή και πηγαίνει μόνο στο api.anthropic.com. Βάλε όριο εξόδων στο console.</p>
 <label for="s2">Καθυστερήσεις 2ου ημιχρόνου (λεπτά)</label><input id="s2" type="number" min="0" max="15" value="${st2}">
 <label for="me">Ειδοποίηση value όταν το πλεονέκτημα είναι τουλάχιστον (%)</label><input id="me" type="number" min="0" max="50" value="${minEdge}">
@@ -576,6 +607,7 @@ function renderSettings(){
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
+  {const t=$('avTg');if(t)t.onclick=()=>{LS.set('avOff',!LS.get('avOff',false));try{AV.vis&&AV.vis()}catch(_){}renderSettings()}}
   $('save').onclick=async()=>{key=$('k').value.trim();st2=Math.max(0,Math.min(15,parseInt($('s2').value)||6));LS.set('key',key);LS.set('st2',st2);LS.set('akey',$('ak').value.trim());minEdge=Math.max(0,Math.min(50,parseFloat($('me').value)||0));sound=$('snd').checked;LS.set('minEdge',minEdge);LS.set('sound',sound);if(sound)beep();S.leagues=null;tab='live';await cycle(true)};
   $('ntf').onclick=async()=>{if(!window.Notification){setErr('Ο browser δεν υποστηρίζει ειδοποιήσεις. Σε iPhone: πρόσθεσε την εφαρμογή στην αρχική οθόνη πρώτα.');return}await Notification.requestPermission();renderSettings()};
   $('relg').onclick=async()=>{await safe(()=>loadLeagues(true));render()};
@@ -1873,6 +1905,45 @@ try{(function(){const b=$('fsb'),d=document,el=d.documentElement;if(!el||!b||!b.
 try{(function(){const e=$('ver');if(!e||!('textContent' in e))return;const put=n=>{if(n)e.textContent='v'+n};
   const fromSw=()=>fetch('sw.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const m=/lategoal-v(\d+)/.exec(t||'');if(m)put(m[1])}).catch(()=>{});
   if(window.caches&&caches.keys)caches.keys().then(K=>{const v=K.map(k=>(/^lategoal-v(\d+)$/.exec(k)||[])[1]).filter(Boolean).map(Number).sort((a,b)=>b-a)[0];if(v)put(v);else fromSw()}).catch(fromSw);else fromSw()})()}catch(_){}
+// v151 🤖 Footy: floating avatar over the whole app; tap → voice/text chat with Claude about the open match (or all live), answers spoken
+const AV={st:'idle',msgs:LS.get('avChat',[]).slice(-20),busy:false,rec:null,on:false};
+const AV_SVG=`<svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="9" x2="32" y2="16" stroke="#9fb3a8" stroke-width="2.5"/><circle class="avAnt" cx="32" cy="7" r="4" fill="#c8f53b"/><rect x="12" y="16" width="40" height="34" rx="13" fill="#e9f2ec"/><rect x="16" y="21" width="32" height="20" rx="9" fill="#0b1712"/><ellipse class="avEye" cx="25" cy="31" rx="3.6" ry="4.4" fill="#c8f53b"/><ellipse class="avEye" cx="39" cy="31" rx="3.6" ry="4.4" fill="#c8f53b"/><rect class="avMouth" x="27" y="44" width="10" height="2.6" rx="1.3" fill="#0b1712"/><rect x="7" y="27" width="5" height="12" rx="2.5" fill="#9fb3a8"/><rect x="52" y="27" width="5" height="12" rx="2.5" fill="#9fb3a8"/></svg>`;
+const AV_SYS=`Είσαι ο Footy, ο φωνητικός βοηθός μέσα σε μια ιδιωτική εφαρμογή πρόβλεψης αργών γκολ (Late Goal). Μιλάς ελληνικά, φιλικά και σύντομα, γιατί η απάντηση διαβάζεται φωναχτά: 1-4 προτάσεις, χωρίς λίστες, σύμβολα ή emoji, αριθμούς με λέξεις όπου βοηθά. Χρησιμοποίησε μόνο τα δεδομένα που σου δίνονται (μοντέλο, Real Index, αποδόσεις, value). Value σημαίνει πιθανότητα μοντέλου επί απόδοση μείον ένα. Ο χρήστης παίζει στο Sporttip με περίπου 7% χαμηλότερες αποδόσεις από το API. Ποτέ μην υπόσχεσαι κέρδος, μην προτείνεις κυνήγι χασούρας και πες καθαρά όταν δεν υπάρχει value. Αν η ερώτηση δεν αφορά ποδόσφαιρο ή την εφαρμογή, απάντα σύντομα και ευγενικά.`;
+const AV_SCHEMA={type:'object',properties:{say:{type:'string'}},required:['say'],additionalProperties:false};
+function avFx(){return tab==='det'&&D&&D.fx?D.fx:null}
+function avSet(s){AV.st=s;const b=document.getElementById('avB');if(b)b.className=s==='idle'?'':s;const m=document.querySelector('#avS .avMini');if(m)m.setAttribute('class','avMini '+(s==='idle'?'':s));const h=document.getElementById('avHint');if(h)h.textContent=s==='listen'?'σε ακούω…':s==='think'?'σκέφτομαι…':s==='talk'?'μιλάω…':'πάτα το μικρόφωνο ή γράψε'}
+function avDraw(){const L=document.querySelector('#avS .avL');if(!L)return;const fx=avFx();
+  const c=document.getElementById('avCtx');if(c)c.textContent=fx?`για: ${fx.teams.home.name} – ${fx.teams.away.name}`:'για: όλα τα live';
+  L.innerHTML=AV.msgs.length?AV.msgs.map(m=>`<div class="avM ${m.r}">${esc(m.t)}</div>`).join(''):`<div class="avM b">Γεια! Είμαι ο Footy. Ρώτα με π.χ. «υπάρχει value τώρα;» ή «θα μπει γκολ σε αυτό το ματς;».</div>`;L.scrollTop=L.scrollHeight}
+function avSpeak(t){if(!t)return;try{const SS=speechSynthesis;if(SS.speaking||SS.pending)SS.cancel();SS.resume();const vs=SS.getVoices().filter(v=>/^el/i.test(v.lang)),vo=vs.find(v=>/premium|enhanced/i.test(v.name))||vs[0];
+  const parts=String(t).match(/[^.!;?]+[.!;?]*/g)||[t];let n=0;setTimeout(()=>{for(const x of parts){const q=x.trim();if(!q)continue;n++;const u=new SpeechSynthesisUtterance(q);u.lang='el-GR';if(vo)u.voice=vo;u.rate=1.04;u.onstart=()=>avSet('talk');u.onend=u.onerror=()=>{if(--n<=0&&!SS.speaking)avSet('idle')};SS.speak(u)}},150);
+  setTimeout(()=>{if(AV.st!=='talk'&&!SS.speaking&&AV.st!=='listen')avSet('idle')},3000)}catch(_){avSet('idle')}}
+async function avAsk(q){q=(q||'').trim();if(!q||AV.busy)return;const ak=LS.get('akey','');AV.msgs.push({r:'u',t:q});
+  if(!ak){AV.msgs.push({r:'e',t:'Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.'});avDraw();return}
+  AV.busy=true;avSet('think');avDraw();const fx=avFx();
+  try{const ctx=fx?askCtx(fx):askAllCtx();const hist=AV.msgs.filter(m=>m.r!=='e').slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+    while(hist.length&&hist[0].role!=='user')hist.shift();
+    const msgs=[...hist,{role:'user',content:(fx?'Ανοιχτός αγώνας τώρα (JSON):\n':'Live αγώνες τώρα (JSON):\n')+JSON.stringify(ctx)+`\n\nΟ χρήστης λέει: «${q}»`}];
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:AI_MODEL,max_tokens:4000,fallbacks:'default',output_config:{effort:'low',format:{type:'json_schema',schema:AV_SCHEMA}},system:AV_SYS,messages:msgs})});
+    const j=await res.json().catch(()=>null);if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
+    const t=(j.content||[]).find(b=>b.type==='text');const a=JSON.parse(t.text);AV.msgs.push({r:'b',t:a.say});AV.busy=false;LS.set('avChat',AV.msgs.slice(-20));avDraw();avSpeak(a.say)}
+  catch(e){AV.busy=false;AV.msgs.push({r:'e',t:e.message||'Κάτι πήγε στραβά.'});avSet('idle');avDraw()}}
+function avMic(){vqUnlock();const SR=vqSR(),inp=document.getElementById('avTx');if(!SR){inp.focus();AV.msgs.push({r:'e',t:'Πάτα το μικρόφωνο του πληκτρολογίου για υπαγόρευση και μετά ➤.'});avDraw();return}
+  if(AV.on&&AV.rec){try{AV.rec.stop()}catch(_){}return}try{speechSynthesis.cancel()}catch(_){}
+  const r=new SR();AV.rec=r;r.lang='el-GR';r.interimResults=true;r.continuous=false;let txt='',err='';const mb=document.getElementById('avMic');
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;txt=t;inp.value=t};
+  r.onerror=e=>{err=e.error==='not-allowed'||e.error==='service-not-allowed'?'Δώσε άδεια μικροφώνου στο Safari (Ρυθμίσεις → Safari → Μικρόφωνο).':e.error==='no-speech'?'Δεν άκουσα τίποτα, δοκίμασε ξανά.':'Η αναγνώριση φωνής δεν δούλεψε ('+e.error+').'};
+  r.onend=()=>{AV.on=false;AV.rec=null;mb.classList.remove('on');mb.textContent='🎙';if(err){AV.msgs.push({r:'e',t:err});avSet('idle');avDraw()}else if(txt.trim()){inp.value='';avAsk(txt)}else avSet('idle')};
+  AV.on=true;mb.classList.add('on');mb.textContent='⏹';avSet('listen');try{r.start()}catch(_){AV.on=false;mb.classList.remove('on');mb.textContent='🎙';avSet('idle')}}
+function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG;document.body.appendChild(b);
+  const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
+  const vis=()=>{b.hidden=!!LS.get('avOff',false)||!s.hidden};vis();
+  b.onclick=()=>{vqUnlock();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
+  document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
+  const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  AV.vis=vis}
+try{avInit()}catch(_){}
 t3Load();fgLoad();render();schedule();cycle(true);
 }
 </script>
