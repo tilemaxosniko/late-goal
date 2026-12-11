@@ -558,7 +558,7 @@ function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}
   const adb=adN?`<div class="adbar"><button id="adf" class="${S.adf?'on':''}">⚡ Επίθεση vs άμυνα (${adN})${adT?` · 🔥 ${adT}`:''}</button><span class="note">${S.adf?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
   if(S.t3f)show=show.filter(x=>t3(x.f)).sort((a,b)=>t3(b.f).n-t3(a.f).n);
   const t3b=t3N?`<div class="adbar"><button id="t3f" class="t3b ${S.t3f?'on':''}">🔥 Μόνο ματς top 300 (${t3N})${t3X?` · 🔥🔥 ${t3X}`:''}</button><span class="note">${S.t3f?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
-  v.innerHTML=ban+adb+t3b+show.map(x=>card(x.f,tab==='live')).join('');const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()};
+  v.innerHTML=(tab==='live'?askAllSec():'')+ban+adb+t3b+show.map(x=>card(x.f,tab==='live')).join('');if(tab==='live')vqBind('all',null);const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()};
 }
 function renderSettings(){
   const L=S.leagues?.list||[];
@@ -1024,28 +1024,70 @@ function askCtx(fx){const st=fx.fixture.status,r=predict(fx,true),q=realIdx(fx),
   return o}
 const ASK_SYS=`Είσαι προσεκτικός αναλυτής ποδοσφαιρικών στοιχημάτων για ένα ιδιωτικό εργαλείο. Ο χρήστης ρωτάει αν αξίζει τώρα στοίχημα σε τουλάχιστον ένα ακόμα γκολ ως τη λήξη (live Over σημερινά γκολ+0.5).
 Σου δίνονται τα δεδομένα του αγώνα από την εφαρμογή (πιθανότητες μοντέλου, Real Index, δείκτης πίεσης, απόδοση, στατιστικά, αλλαγές, απουσίες, διαιτητής, ταμείο). Κρίνε με βάση αυτά: αν η απόδοση δίνει πραγματική αξία απέναντι στην πιθανότητα, αν τα στοιχεία συμφωνούν μεταξύ τους, και τι λείπει.
-Κανόνες: Γράψε στα ελληνικά, απλά και σύντομα (2-4 λόγοι, μία πρόταση ο καθένας). Μην επινοείς στοιχεία που δεν υπάρχουν στα δεδομένα. Αν δεν υπάρχει live απόδοση ή τα στοιχεία είναι λίγα, προτίμησε «Περίμενε» ή «Μην παίξεις». Αν κάποιος κανόνας του ταμείου μπλοκάρει το στοίχημα, η απόφαση είναι «Μην παίξεις». Το ποσό δεν ξεπερνά ποτέ το προτεινόμενο ποσό του ταμείου και είναι 0 όταν δεν προτείνεις να παίξει. Κανένα μοντέλο δεν εγγυάται αποτέλεσμα.`;
-const ASK_SCHEMA={type:'object',properties:{decision:{type:'string',enum:['Παίξε','Μην παίξεις','Περίμενε']},reasons:{type:'array',items:{type:'string'}},stake:{type:'number'},watch:{type:'string'},risk:{type:'string'}},required:['decision','reasons','stake','watch','risk'],additionalProperties:false};
-async function askClaude(fx){const ak=LS.get('akey','');if(!ak)throw new Error('Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.');
-  const ctx=askCtx(fx);
+Κανόνες: Γράψε στα ελληνικά, απλά και σύντομα (2-4 λόγοι, μία πρόταση ο καθένας). Μην επινοείς στοιχεία που δεν υπάρχουν στα δεδομένα. Αν δεν υπάρχει live απόδοση ή τα στοιχεία είναι λίγα, προτίμησε «Περίμενε» ή «Μην παίξεις». Αν κάποιος κανόνας του ταμείου μπλοκάρει το στοίχημα, η απόφαση είναι «Μην παίξεις». Το ποσό δεν ξεπερνά ποτέ το προτεινόμενο ποσό του ταμείου και είναι 0 όταν δεν προτείνεις να παίξει. Κανένα μοντέλο δεν εγγυάται αποτέλεσμα.
+Αν ο χρήστης κάνει δική του ερώτηση (με φωνή), απάντησέ την πρώτα, με βάση μόνο τα δεδομένα· το decision μένει η γνώμη σου για το Over.
+Στο πεδίο say γράψε την απάντηση για να διαβαστεί φωναχτά: 1-3 σύντομες προτάσεις σε φυσικό προφορικό λόγο, χωρίς emoji, σύμβολα ή λίστες, με τα ονόματα των ομάδων όπως προφέρονται στα ελληνικά.`;
+const ASK_SCHEMA={type:'object',properties:{decision:{type:'string',enum:['Παίξε','Μην παίξεις','Περίμενε']},reasons:{type:'array',items:{type:'string'}},stake:{type:'number'},watch:{type:'string'},risk:{type:'string'},say:{type:'string'}},required:['decision','reasons','stake','watch','risk','say'],additionalProperties:false};
+const ASK_ALL_SYS=`Είσαι προσεκτικός αναλυτής ποδοσφαιρικών στοιχημάτων για ένα ιδιωτικό εργαλείο. Σου δίνονται όλοι οι live αγώνες τώρα από την εφαρμογή: λεπτό, σκορ, πιθανότητα γκολ ως τη λήξη (μοντέλο και Real Index), live απόδοση Over γκολ+0.5 με πλεονέκτημα (value) και το προτεινόμενο ποσό του ταμείου.
+Απάντησε στην ερώτηση του χρήστη στα ελληνικά, απλά και σύντομα, μόνο με βάση τα δεδομένα. Μην επινοείς στοιχεία. Value υπάρχει μόνο όπου τα δεδομένα δείχνουν πλεονέκτημα και ο κανόνας του ταμείου δεν μπλοκάρει· αλλιώς πες ότι τώρα δεν υπάρχει. Το ποσό δεν ξεπερνά ποτέ το προτεινόμενο ποσό του ταμείου. Κανένα μοντέλο δεν εγγυάται αποτέλεσμα.
+Στο picks βάλε μόνο τους αγώνες που αφορούν την ερώτηση (έως 5). Στο say γράψε την απάντηση για να διαβαστεί φωναχτά: 1-4 σύντομες προτάσεις, φυσικός προφορικός λόγος, χωρίς emoji, σύμβολα ή λίστες.`;
+const ASK_ALL_SCHEMA={type:'object',properties:{say:{type:'string'},picks:{type:'array',items:{type:'object',properties:{match:{type:'string'},decision:{type:'string',enum:['Παίξε','Μην παίξεις','Περίμενε']},stake:{type:'number'},why:{type:'string'}},required:['match','decision','stake','why'],additionalProperties:false}}},required:['say','picks'],additionalProperties:false};
+function askAllCtx(){const pct=x=>x==null?null:Math.round(x*1000)/10;const out=[];
+  for(const f of (S.live||[]).slice(0,40)){const st=f.fixture.status;let P=null,RI=null,v=null,sg=null;try{P=predictRest(f)}catch(_){}try{const q=realIdx(f);RI=q?q.P:null}catch(_){}try{v=valueOf(f);if(v)sg=suggest(f,v)}catch(_){}
+    out.push({αγώνας:`${f.teams.home.name} - ${f.teams.away.name}`,λίγκα:`${f.league.country} ${f.league.name}`,λεπτό:st.short==='HT'?'ημίχρονο':(st.elapsed||0)+(st.extra?'+'+st.extra:''),σκορ:`${f.goals.home??0}-${f.goals.away??0}`,
+      γκολ_ως_τη_λήξη_μοντέλο:pct(P),real_index:pct(RI),top300:(()=>{try{return !!t3(f)}catch(_){return false}})(),
+      live_απόδοση:v?{αγορά:`Over ${v.line}`,απόδοση:v.odd,value_pct:pct(v.edge),ύποπτο:!!v.sus,προτεινόμενο_ποσό:sg&&sg.ok?sg.stake:0,κανόνες_που_μπλοκάρουν:sg?sg.why:[]}:null})}
+  return{ώρα:new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),ταμείο:+bank().toFixed(2),ελάχιστο_value_pct:minEdge,αγώνες:out}}
+async function askClaude(fx,q){const ak=LS.get('akey','');if(!ak)throw new Error('Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.');
+  const ctx=fx?askCtx(fx):askAllCtx();
+  const ask=q?`\n\nΕρώτηση του χρήστη (με φωνή): «${q}»\nΑπάντησε σε αυτή.`:'\n\nΤι προτείνεις τώρα;';
   const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:AI_MODEL,max_tokens:16000,fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:ASK_SCHEMA}},system:ASK_SYS,messages:[{role:'user',content:'Δεδομένα αγώνα (JSON):\n'+JSON.stringify(ctx)+'\n\nΤι προτείνεις τώρα;'}]})});
+    body:JSON.stringify({model:AI_MODEL,max_tokens:16000,fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:fx?ASK_SCHEMA:ASK_ALL_SCHEMA}},system:fx?ASK_SYS:ASK_ALL_SYS,messages:[{role:'user',content:(fx?'Δεδομένα αγώνα (JSON):\n':'Live αγώνες τώρα (JSON):\n')+JSON.stringify(ctx)+ask}]})});
   const j=await res.json().catch(()=>null);
   if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':res.status===429?'Πολλές ερωτήσεις, δοκίμασε σε λίγο.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
   if(j.stop_reason==='refusal')throw new Error('Το μοντέλο δεν απάντησε σε αυτή την ερώτηση.');
   const t=(j.content||[]).find(b=>b.type==='text');if(!t)throw new Error('Κενή απάντηση'+(j.stop_reason==='max_tokens'?' (όριο μήκους)':''));
   const a=JSON.parse(t.text),u=j.usage||{};const cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;
-  const out={...a,t:Date.now(),min:ctx.λεπτό,score:ctx.σκορ,cost,model:j.model||AI_MODEL};
+  if(!fx){const o2={...a,q,t:Date.now(),cost,model:j.model||AI_MODEL};LS.set('askAll',o2);return o2}
+  const out={...a,q:q||'',t:Date.now(),min:ctx.λεπτό,score:ctx.σκορ,cost,model:j.model||AI_MODEL};
   S.ask=S.ask||LS.get('ask',{});S.ask[fx.fixture.id]=out;
   const ks=Object.keys(S.ask).sort((x,y)=>S.ask[y].t-S.ask[x].t);const keep={};for(const k of ks.slice(0,60))keep[k]=S.ask[k];S.ask=keep;LS.set('ask',S.ask);return out}
 function askSec(fx){S.ask=S.ask||LS.get('ask',{});const a=S.ask[fx.fixture.id],has=!!LS.get('akey','');
   const col={'Παίξε':'#1db954','Μην παίξεις':'var(--acc)','Περίμενε':'#ffc94d'};
-  return`${a?`<div style="border:1px solid ${col[a.decision]||'var(--line)'};border-radius:14px;padding:10px 12px;margin-bottom:10px"><div style="font:400 26px var(--num);color:${col[a.decision]||'var(--ink)'}">${esc(a.decision)}${a.stake>0?` · €${(+a.stake).toFixed(2)}`:''}</div>
+  return`${a?`<div style="border:1px solid ${col[a.decision]||'var(--line)'};border-radius:14px;padding:10px 12px;margin-bottom:10px">${a.q?`<p class="note" style="margin:0 0 6px">🎙 «${esc(a.q)}»</p>`:''}${a.say&&a.q?`<p style="margin:0 0 8px">${esc(a.say)}</p>`:''}<div style="font:400 26px var(--num);color:${col[a.decision]||'var(--ink)'}">${esc(a.decision)}${a.stake>0?` · €${(+a.stake).toFixed(2)}`:''}</div>
 <ul style="margin:6px 0;padding-left:18px">${(a.reasons||[]).map(x=>`<li style="margin:3px 0">${esc(x)}</li>`).join('')}</ul>${a.watch?`<p style="margin:4px 0"><b>Τι να προσέξεις:</b> ${esc(a.watch)}</p>`:''}${a.risk?`<p class="note" style="margin:4px 0">Ρίσκο: ${esc(a.risk)}</p>`:''}
-<p class="note" style="margin:6px 0 0">Στο ${esc(String(a.min))}' με σκορ ${esc(a.score)} · ${new Date(a.t).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})} · κόστος ~$${a.cost.toFixed(3)}</p></div>`:''}
-<button class="btn" id="askC" ${has?'':'disabled'}>🤖 ${a?'Ρώτα ξανά':'Ρώτα τον Claude'}</button><p class="note" id="askM" style="margin:6px 0 0">${has?'Στέλνει τα στοιχεία αυτής της σελίδας στο Claude Opus 5.5 με το δικό σου key. Περίπου 2-4 λεπτά του ευρώ ανά ερώτηση. Είναι γνώμη, όχι εγγύηση.':'Βάλε το Anthropic API key στις Ρυθμίσεις για να ενεργοποιηθεί.'}</p>`}
-function bindAsk(fx){const b=$('askC');if(!b)return;b.onclick=async()=>{b.disabled=true;b.textContent='🤖 Σκέφτεται…';$('askM').textContent='Συνήθως 5-30 δευτερόλεπτα.';
+<p class="note" style="margin:6px 0 0">Στο ${esc(String(a.min))}' με σκορ ${esc(a.score)} · ${new Date(a.t).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})} · κόστος ~$${a.cost.toFixed(3)}${a.say?` · <a href="#" class="vsay" data-k="m" style="color:var(--ink)">🔊 άκου</a>`:''}</p></div>`:''}
+${has?vqUI('m'):''}<button class="btn" id="askC" ${has?'':'disabled'}>🤖 ${a?'Ρώτα ξανά':'Ρώτα τον Claude'}</button><p class="note" id="askM" style="margin:6px 0 0">${has?'Στέλνει τα στοιχεία αυτής της σελίδας στο Claude Opus 5.5 με το δικό σου key. Περίπου 2-4 λεπτά του ευρώ ανά ερώτηση. Είναι γνώμη, όχι εγγύηση.':'Βάλε το Anthropic API key στις Ρυθμίσεις για να ενεργοποιηθεί.'}</p>`}
+function bindAsk(fx){vqBind('m',fx);const b=$('askC');if(!b)return;b.onclick=async()=>{b.disabled=true;b.textContent='🤖 Σκέφτεται…';$('askM').textContent='Συνήθως 5-30 δευτερόλεπτα.';
   try{await askClaude(fx);render()}catch(e){b.disabled=false;b.textContent='🤖 Ρώτα τον Claude';$('askM').innerHTML=`<span style="color:var(--acc)">${esc(e.message)}</span>`}}}
+// ---- 🎙 Voice question: speech → text (Safari SpeechRecognition, else keyboard dictation in the box), answer read aloud (speechSynthesis el-GR). Only while the app is open.
+const VQ={st:{},rec:null};
+function vqSR(){try{return window.SpeechRecognition||window.webkitSpeechRecognition||null}catch(_){return null}}
+function vqOn(){return LS.get('vsay',true)}
+function vqUnlock(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}}
+function vqSay(t){if(!t||!vqOn())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='el-GR';const vs=speechSynthesis.getVoices().filter(v=>/^el/i.test(v.lang));if(vs.length)u.voice=vs.find(v=>/premium|enhanced/i.test(v.name))||vs[0];u.rate=1.02;speechSynthesis.speak(u)}catch(_){}}
+function vqUI(k){const s=VQ.st[k]||{},sr=!!vqSR();
+  return`<div class="vq" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><button class="btn vqm" data-k="${k}" style="width:auto;min-width:52px;margin:0;padding:10px 14px;${s.on?'background:#e5484d;color:#fff':''}" aria-label="Ερώτηση με φωνή">${s.on?'⏹':'🎙'}</button><input class="vqi" data-k="${k}" type="text" enterkeyhint="send" placeholder="${s.on?'Σε ακούω…':sr?'Πάτα 🎙 και ρώτα…':'Γράψε ή υπαγόρευσε την ερώτηση…'}" value="${esc(s.txt||'')}" style="flex:1;margin:0"><button class="btn vqs" data-k="${k}" style="width:auto;margin:0;padding:10px 14px" ${s.busy?'disabled':''}>${s.busy?'…':'➤'}</button></div>
+<p class="note vqn" data-k="${k}" style="margin:-2px 0 8px">${s.err?`<span style="color:var(--acc)">${esc(s.err)}</span>`:s.busy?'🤖 Σκέφτεται… συνήθως 5-30 δευτερόλεπτα.':`Ρώτα ό,τι θες για ${k==='m'?'αυτό το ματς':'τα live ματς'}, π.χ. «${k==='m'?'αξίζει το Over τώρα;':'ποια ματς έχουν value τώρα;'}». Η απάντηση διαβάζεται φωναχτά <a href="#" class="vqt" style="color:var(--ink)">${vqOn()?'🔊 ναι':'🔇 όχι'}</a>`}</p>`}
+async function vqSend(k,fx){const s=VQ.st[k]=VQ.st[k]||{};const q=(s.txt||'').trim();if(!q||s.busy)return;s.busy=true;s.err='';render();
+  try{const a=await askClaude(fx,q);s.txt='';s.busy=false;render();vqSay(a.say)}catch(e){s.busy=false;s.err=e.message;render()}}
+function vqBind(k,fx){try{const s=VQ.st[k]=VQ.st[k]||{};const inp=document.querySelector(`.vqi[data-k="${k}"]`);if(!inp)return;
+  inp.oninput=()=>{s.txt=inp.value};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();vqUnlock();vqSend(k,fx)}};
+  const sb=document.querySelector(`.vqs[data-k="${k}"]`);if(sb)sb.onclick=()=>{vqUnlock();vqSend(k,fx)};
+  const tg=document.querySelector(`.vqn[data-k="${k}"] .vqt`);if(tg)tg.onclick=e=>{e.preventDefault();LS.set('vsay',!vqOn());if(!vqOn())try{speechSynthesis.cancel()}catch(_){}render()};
+  for(const a of document.querySelectorAll(`.vsay[data-k="${k}"]`))a.onclick=e=>{e.preventDefault();const t=k==='m'?(S.ask||{})[fx&&fx.fixture.id]?.say:LS.get('askAll',null)?.say;const was=vqOn();if(!was)LS.set('vsay',true);vqSay(t);if(!was)LS.set('vsay',false)};
+  const mb=document.querySelector(`.vqm[data-k="${k}"]`);if(!mb)return;
+  mb.onclick=()=>{vqUnlock();const SR=vqSR();if(!SR){inp.focus();s.err='';const n=document.querySelector(`.vqn[data-k="${k}"]`);if(n)n.textContent='Πάτα το μικρόφωνο του πληκτρολογίου για υπαγόρευση και μετά ➤.';return}
+    if(s.on&&VQ.rec){try{VQ.rec.stop()}catch(_){}return}
+    try{speechSynthesis.cancel()}catch(_){}
+    const r=new SR();VQ.rec=r;r.lang='el-GR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin='';
+    r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t}s.txt=t;const x=document.querySelector(`.vqi[data-k="${k}"]`);if(x)x.value=t};
+    r.onerror=e=>{s.on=false;s.err=e.error==='not-allowed'||e.error==='service-not-allowed'?'Δώσε άδεια μικροφώνου στο Safari (Ρυθμίσεις → Safari → Μικρόφωνο).':e.error==='no-speech'?'Δεν άκουσα τίποτα, δοκίμασε ξανά.':'Η αναγνώριση φωνής δεν δούλεψε ('+e.error+'). Γράψε ή υπαγόρευσε με το πληκτρολόγιο.';render()};
+    r.onend=()=>{const was=s.on;s.on=false;VQ.rec=null;if(was&&(s.txt||'').trim()&&!s.err)vqSend(k,fx);else render()};
+    s.on=true;s.err='';s.txt='';render();try{r.start()}catch(e){s.on=false;s.err='Η αναγνώριση φωνής δεν ξεκίνησε.';render()}}}catch(_){}}
+function askAllSec(){const has=!!LS.get('akey','');if(!has||!(S.live||[]).length)return'';const a=LS.get('askAll',null),col={'Παίξε':'#1db954','Μην παίξεις':'var(--acc)','Περίμενε':'#ffc94d'};
+  const fresh=a&&Date.now()-a.t<20*60e3;
+  return`<div class="card" style="margin-bottom:10px"><b>🎙 Ρώτα τον Claude για τα live</b>${fresh?`<div style="margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px">${a.q?`<p class="note" style="margin:0 0 6px">🎙 «${esc(a.q)}»</p>`:''}<p style="margin:0 0 6px">${esc(a.say)}</p>${(a.picks||[]).map(p=>`<div style="margin:4px 0"><b style="color:${col[p.decision]||'var(--ink)'}">${esc(p.decision)}${p.stake>0?` · €${(+p.stake).toFixed(2)}`:''}</b> · ${esc(p.match)}<div class="note">${esc(p.why)}</div></div>`).join('')}<p class="note" style="margin:6px 0 0">${new Date(a.t).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})} · κόστος ~$${(a.cost||0).toFixed(3)} · <a href="#" class="vsay" data-k="all" style="color:var(--ink)">🔊 άκου</a></p></div>`:'<div style="height:8px"></div>'}${vqUI('all')}</div>`}
 function gaTxt(fx,side){const tm=side==='h'?fx.teams.home:fx.teams.away;const T=S.teams[tm.id+'_'+fx.league.id+'_'+fx.league.season];if(!T)return'';
   const sc=side==='h'?T.fh:T.fa,cc=side==='h'?T.ah:T.aa;if(sc==null&&cc==null)return'';const n=x=>x==null?'–':(+x).toFixed(1);
   return`<div class="gat"><span class="gs"><small>Σκοράρει</small> ${n(sc)}</span><span class="gc"><small>Δέχεται</small> ${n(cc)}</span><div class="note">μ.ό. ${side==='h'?'εντός':'εκτός'} έδρας</div></div>`}
