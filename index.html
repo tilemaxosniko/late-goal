@@ -2087,11 +2087,41 @@ function avGoalNext(){if(AV.gbusy||!AV.gq.length)return;const b=document.getElem
   setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),400);b.className='';AV.gbusy=false;avSet(AV.st==='idle'?'idle':AV.st);setTimeout(avGoalNext,500)},big?4000:6000)};
   if(big)avShow(fx,side,small);else small()}
 function avTest(){const f=(D&&D.fx&&D.fx.teams)?D.fx:{fixture:{id:0,status:{elapsed:78}},goals:{home:2,away:1},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}}};AV.gq.push({fx:{...f,big:true},side:'h'});avGoalNext()}
+// 🪟 v172: Footy in Picture-in-Picture (user, 2026-12-11): canvas → video stream → PiP window that floats over other apps (experimental on iPhone)
+const PIP={on:false,v:null,c:null,t:null,last:{},goal:null};
+function pipFx(){const f=avFx();if(f&&['1H','HT','2H','ET'].includes(f.fixture.status.short))return f;const L=(S.live||[]).filter(x=>['1H','HT','2H','ET'].includes(x.fixture.status.short));return L.find(x=>isFav(x.fixture.id))||L[0]||f||null}
+function pipDraw(){const c=PIP.c;if(!c)return;const g=c.getContext('2d'),W=c.width,H=c.height,fx=pipFx(),now=Date.now();g.fillStyle='#0b1410';g.fillRect(0,0,W,H);
+  let lvl=-1,idx=null;try{const p=fx&&pulse15(fx);if(p&&!p.wait){lvl=p.lvl;idx=p.idx}}catch(_){}
+  const ring=['#8ea597','#ffc94d','#ff8a3d'][lvl]||'#b6ff1a',bob=Math.sin(now/400)*4,cx=70,cy=H/2+bob;
+  if(fx){const id=fx.fixture.id,sc=(fx.goals.home??0)+'-'+(fx.goals.away??0);if(PIP.last[id]&&PIP.last[id]!==sc)PIP.goal={t:now,id};PIP.last[id]=sc}
+  const gl=PIP.goal&&now-PIP.goal.t<10000;
+  g.lineWidth=7;g.strokeStyle=gl?'#ffd400':ring;g.beginPath();g.arc(cx,cy,48,0,7);g.stroke();g.fillStyle='#e9f5ec';g.beginPath();g.arc(cx,cy,40,0,7);g.fill();
+  g.fillStyle='#1c2b22';g.beginPath();g.roundRect?g.roundRect(cx-30,cy-20,60,34,12):g.rect(cx-30,cy-20,60,34);g.fill();
+  const blink=(now%4000)<150;g.fillStyle=gl?'#ffd400':'#b6ff1a';for(const dx of[-13,13]){g.beginPath();blink?g.rect(cx+dx-8,cy-4,16,3):g.arc(cx+dx,cy-3,gl?9:7,0,7);g.fill()}
+  g.fillStyle='#ff7a1a';g.fillRect(cx-9,cy+20,18,4);g.fillStyle='#ff7a1a';g.beginPath();g.arc(cx,cy-58,5,0,7);g.fill();g.strokeStyle='#ff7a1a';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy-53);g.lineTo(cx,cy-46);g.stroke();
+  const x0=140;g.textBaseline='alphabetic';
+  if(!fx){g.fillStyle='#e9f5ec';g.font='600 22px Inter,system-ui';g.fillText('Κανένα live ματς',x0,H/2+8);return}
+  const st=fx.fixture.status,min=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'",cut=t=>t.length>13?t.slice(0,12)+'…':t;
+  g.font='600 20px Inter,system-ui';g.fillStyle='#e9f5ec';g.fillText(cut(fx.teams.home.name),x0,46);g.fillText(cut(fx.teams.away.name),x0,76);
+  g.font='800 30px Inter,system-ui';g.fillStyle=gl?'#ffd400':'#fff';g.textAlign='right';g.fillText(String(fx.goals.home??0),W-70,48);g.fillText(String(fx.goals.away??0),W-70,78);
+  g.font='700 22px Inter,system-ui';g.fillStyle='#ffc94d';g.fillText(min,W-12,62);g.textAlign='left';
+  if(gl){g.font='900 34px Inter,system-ui';g.fillStyle='#ffd400';g.fillText('⚽ ΓΚΟΛ!',x0,128)}else{let ri=null;try{const q=realIdx(fx);ri=q&&q.P}catch(_){}
+    g.font='600 17px Inter,system-ui';g.fillStyle=ring;g.fillText(idx!=null?(['💤','🌡','🔥'][lvl]+' '+idx):'💤 –',x0,122);if(ri!=null){g.fillStyle=pcol(ri);g.fillText('Real Index '+pc(ri),x0+90,122)}}
+  g.font='500 13px Inter,system-ui';g.fillStyle='#8ea597';g.fillText('Footy · '+new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),x0,H-14)}
+async function pipStart(){const msg=t=>{const h=document.getElementById('avHint');if(h)h.textContent=t};
+  try{if(PIP.on){try{document.pictureInPictureElement?await document.exitPictureInPicture():PIP.v&&PIP.v.webkitSetPresentationMode&&PIP.v.webkitSetPresentationMode('inline')}catch(_){}return}
+    if(!PIP.c){PIP.c=document.createElement('canvas');PIP.c.width=400;PIP.c.height=170}pipDraw();
+    if(!PIP.c.captureStream){msg('🪟 Αυτό το κινητό δεν υποστηρίζει ζωντανό παράθυρο (captureStream).');return}
+    if(!PIP.v){const v=PIP.v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);v.srcObject=PIP.c.captureStream(4);
+      const off=()=>{PIP.on=false;clearInterval(PIP.t);PIP.t=null};v.addEventListener('leavepictureinpicture',off);v.addEventListener('webkitpresentationmodechanged',()=>{if(v.webkitPresentationMode!=='picture-in-picture')off()})}
+    if(!PIP.t)PIP.t=setInterval(pipDraw,250);await PIP.v.play();
+    if(PIP.v.requestPictureInPicture&&document.pictureInPictureEnabled!==false)await PIP.v.requestPictureInPicture();else if(PIP.v.webkitSupportsPresentationMode&&PIP.v.webkitSupportsPresentationMode('picture-in-picture'))PIP.v.webkitSetPresentationMode('picture-in-picture');else{msg('🪟 Το Picture-in-Picture δεν υποστηρίζεται εδώ.');return}
+    PIP.on=true;msg('🪟 Footy σε παράθυρο: πήγαινε σε άλλη εφαρμογή και σπρώξ\' το στη γωνία.')}catch(e){msg('🪟 Δεν άνοιξε: '+(e&&e.message||e))}}
 function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG+'<span id="avBadge" hidden></span>';document.body.appendChild(b);AV.ready=true;setInterval(avMood,3000);
-  const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
+  const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avPip" class="pill" style="border:0;color:var(--ink)" aria-label="Footy σε παράθυρο">🪟</button><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
   const vis=()=>{b.hidden=!!LS.get('avOff',false)||!s.hidden};vis();
   b.onclick=()=>{vqUnlock();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
-  document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
+  document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;document.getElementById('avPip').onclick=()=>{pipStart()};
   const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
   AV.vis=vis}
 try{avInit()}catch(_){}
