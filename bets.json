@@ -1,5 +1,5 @@
 {
- "updated": 1796961400711,
+ "updated": 1796961460201,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -2904,19 +2904,37 @@
   "bank": 100,
   "wins": 0,
   "losses": 0,
-  "pending": 0,
+  "pending": 1,
   "staked": 0,
-  "bets": [],
+  "bets": [
+   {
+    "t": 1796961459949,
+    "h": "Cruz Azul",
+    "a": "Guadalajara Chivas",
+    "lg": "Mexico · Liga MX",
+    "line": 3.5,
+    "odd": 2.6,
+    "api": 2.6,
+    "stake": 1,
+    "p": 0.331,
+    "pm": null,
+    "edge": -0.139,
+    "min": 84,
+    "sc": "2-1",
+    "res": null,
+    "fs": null
+   }
+  ],
   "strats": [
    {
     "name": "Κύρια",
     "desc": "σταθερό €1 σε κάθε ματς με διαφορά 1 γκολ στο 80'-88'",
     "bank": 100,
     "pl": 0,
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 0,
     "roi": 0
    },
@@ -2925,10 +2943,10 @@
     "desc": "ίδια στοιχήματα, €1, με 7% χαμηλότερη απόδοση",
     "bank": 100,
     "pl": 0,
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pend": 0,
+    "pend": 1,
     "staked": 0,
     "roi": 0
    },
