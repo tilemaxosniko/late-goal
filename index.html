@@ -945,7 +945,7 @@ function clvUpd(arr,h1){const now=Date.now();let ch=false;for(const b of arr){if
   if(`${fx.goals.home??0}-${fx.goals.away??0}`!==b.sc){b.c5=0;ch=true;continue}if(h1&&fx.fixture.status.short!=='1H')continue;
   const odd=mainOver(S.lodds[fx.fixture.id],b.line,h1);if(!odd)continue;let cp;try{cp=h1?LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any:predictRest(fx)}catch(_){continue}
   b.c5=odd;b.cp=+cp.toFixed(4);ch=true}return ch}
-const clvOf=b=>b&&b.c5>0&&b.cp>0&&b.p>0?(b.odd/b.c5)/(b.cp/b.p)-1:null;
+const clvOf=b=>b&&b.c5>0&&b.cp>0&&b.p>0?((b.api||b.odd)/b.c5)/(b.cp/b.p)-1:null;
 function clvTxt(arr){const v=arr.map(clvOf).filter(x=>x!=null);if(!v.length)return'';const m=v.reduce((a,b)=>a+b,0)/v.length;
   return`<p class="note" style="margin:6px 0 0">📈 CLV 5′: <b style="color:${m>0.004?'#1db954':m<-0.004?'var(--acc)':'var(--ink)'}">${m>=0?'+':''}${(m*100).toFixed(1)}%</b> σε ${v.length} στοιχήματα (θετικό = η αγορά κινήθηκε προς το μέρος σου, πέρα από τον χρόνο που περνά)</p>`}
 // ---- Weather at kick-off (Open-Meteo, no key)
@@ -1501,6 +1501,23 @@ function adBt(){botLoad();const A=BOT&&BOT.adT;const pc2=x=>x==null?'–':Math.r
     return`<tr><td>${l}</td><td class="n">${n}</td><td class="n">${n?pc2(r.pb):'–'}</td><td class="n">${n?pc2(r.ri):'–'}</td><td class="n" style="${d!=null&&n>=30?`color:${d>0.05?'#1db954':d<-0.05?'#ff6b5e':'inherit'}`:''}">${n?pc2(r.act):'–'}</td></tr>`}).join('');
   return sec('⚡ Επίθεση vs άμυνα · γκολ μετά το 70\'',`<table class="bbt"><tr><th>Αγώνες</th><th class="n">n</th><th class="n">Βασικό</th><th class="n">Real Index</th><th class="n">Πραγματικό</th></tr>${rows}</table>
 <p class="note">Το ρομπότ κρατάει κάθε αγώνα όταν φτάνει στο 70' (ως το 76'): τι έδιναν το βασικό μοντέλο και το Real Index για γκολ ως τη λήξη, και μετά τον αγώνα αν ήρθε γκολ. Γεμίζει ακόμα κι αν η εφαρμογή είναι κλειστή. Αν το «Πραγματικό» στα ⚡/🔥⚡ είναι σταθερά πάνω από τις προβλέψεις (με 30+ αγώνες γίνεται πράσινο), αξίζει να μπει στο Real Index.${A&&A.ai&&A.ai.n?`<br><b>🤖 AI στο 70' (${A.ai.n} αγώνες), Brier (μικρότερο = καλύτερο):</b> βασικό ${A.ai.pb} · Real Index ${A.ai.ri} · AI ${A.ai.ai}`:''}${A&&A.pend?` Σε αναμονή αποτελέσματος: ${A.pend}.`:''}${A&&A.since?` Από ${new Date(A.since).toLocaleDateString('el-CH')}.`:' Ξεκινάει με την επόμενη ενημέρωση του ρομπότ.'}</p>`)}
+// v146 📈 CLV: do our bets beat the market? net = bets' CLV − CLV of all similar moments (time-decay bias of the method)
+const CLV_FIX=Date.UTC(2026,11,9,7,30);
+function clvBt(){botLoad();const T='📈 CLV: νικάμε την αγορά;';if(!BOT)return'';const CB=BOT.clvB||{},pc=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+  const st=L=>{const v=L.map(clvOf).filter(x=>x!=null);const n=v.length;if(!n)return{n:0};const m=v.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/Math.max(1,n-1));return{n,m,se:sd/Math.sqrt(n)}};
+  const R=[['🤖 65′–80′',BOT.bets||[],CB.h2],['🤖 17′–30′',((BOT.z2&&BOT.z2.bets)||[]).filter(b=>b.t>=CLV_FIX),CB.h1],['👯 Δίδυμος',(BOT.z4&&BOT.z4.bets)||[],CB.h2],['🎯 Κυνηγός',(BOT.z5&&BOT.z5.bets)||[],CB.h2],['👤 Εσύ',(typeof BETS!=='undefined'?BETS:[]).filter(b=>!b.h1),CB.h2]];
+  let gi=0;const rows=R.map(([k,L,b])=>{gi+=L.filter(x=>x.c5===0).length;const s=st(L);if(!s.n)return`<tr><td>${k}</td><td class="n">0</td><td class="n" colspan="3" style="color:var(--mut)">–</td><td style="font-size:12px;color:var(--mut)">χωρίς δεδομένα ακόμα</td></tr>`;
+    const bm=b&&b.n?b.mean:0,net=s.m-bm,se=Math.sqrt(s.se*s.se+(b&&b.se?b.se*b.se:0)),lo=net-1.96*se,hi=net+1.96*se;
+    const v=s.n<30?`⏳ λίγα (${s.n}/30)`:lo>0?'✅ νικάει την αγορά':hi<0?'❌ η αγορά το ξέρει καλύτερα':'➖ αβέβαιο';
+    return`<tr><td>${k}</td><td class="n">${s.n}</td><td class="n">${pc(s.m)}</td><td class="n" style="color:var(--mut)">${b&&b.n?pc(bm):'–'}</td><td class="n" style="color:${net>0.004?'#1db954':net<-0.004?'var(--acc)':'var(--ink)'}"><b>${pc(net)}</b><br><span class="note">±${(1.96*se*100).toFixed(1)}</span></td><td style="font-size:12px">${v}</td></tr>`}).join('');
+  let h=`<p class="note" style="margin:0 0 6px">Κάθε στοίχημα συγκρίνεται με την απόδοση της ίδιας γραμμής 5′ αργότερα (αν δεν μπήκε γκολ), διορθωμένη για τον χρόνο που περνά. Αν η αγορά κινείται <b>προς το μέρος μας</b> πιο συχνά απ' ό,τι σε μια τυχαία στιγμή, βλέπουμε κάτι πριν από αυτήν: αυτό είναι το πιο γρήγορο σημάδι πραγματικού πλεονεκτήματος, πολύ πριν φανεί στο κέρδος.</p>
+<table><tr><th>Ποιος</th><th class="n">n</th><th class="n">CLV</th><th class="n">Βάση</th><th class="n">Καθαρό</th><th>Ετυμηγορία</th></tr>${rows}</table>
+<p class="note">Βάση = ο μέσος όρος σε όλες τις παρόμοιες στιγμές${CB.h2&&CB.h2.n?` (${CB.h2.n} στιγμές σε ${CB.h2.m} αγώνες 65′–80′${CB.h1&&CB.h1.n?`, ${CB.h1.n} στο 17′–30′`:''})`:''}: η μέθοδος βγάζει λίγο θετικό ακόμα και στα τυφλά, γι' αυτό μετράει μόνο το <b>Καθαρό</b>. ±95% = περιθώριο τύχης. ${gi?`${gi} στοιχήματα δεν μετράνε γιατί μπήκε γκολ μέσα στα 5′.`:''} Στο 17′–30′ μετράνε μόνο τα στοιχήματα μετά τη διόρθωση της 9/12.</p>`;
+  const V=CB.v;if(V&&V.some(x=>x.n)){const lab=['αρνητικό','0–5%','5–15%','15%+'];
+    h+=`<h4 style="margin:14px 0 4px">Ξέρει το μοντέλο πού θα πάει η αγορά;</h4><p class="note" style="margin:0 0 4px">Όλες οι στιγμές 65′–80′ ανά value του μοντέλου. Αν το value είναι αληθινό, όσο μεγαλύτερο τόσο περισσότερο πρέπει να κινείται η αγορά προς το μέρος του.</p>
+<table><tr><th>Value μοντέλου</th><th class="n">Στιγμές</th><th class="n">Αγώνες</th><th class="n">Κίνηση αγοράς</th><th class="n">vs βάση</th></tr>${V.map((x,i)=>x.n?`<tr><td>${lab[i]}</td><td class="n">${x.n}</td><td class="n">${x.m}</td><td class="n">${pc(x.mean)}<br><span class="note">±${(1.96*x.se*100).toFixed(1)}</span></td><td class="n" style="color:${x.mean-CB.h2.mean>0.004?'#1db954':x.mean-CB.h2.mean<-0.004?'var(--acc)':'var(--ink)'}">${pc(x.mean-CB.h2.mean)}</td></tr>`:`<tr><td>${lab[i]}</td><td class="n">0</td><td class="n" colspan="3">–</td></tr>`).join('')}</table>`;
+    const d=V[3].n&&V[0].n?V[3].mean-V[0].mean:null;if(d!=null)h+=`<p class="note">${d>0.01?'✅ Στο μεγάλο value η αγορά πάει πιο πολύ προς το μοντέλο: καλό σημάδι.':d<-0.01?'❌ Στο μεγάλο value η αγορά πάει λιγότερο προς το μοντέλο: το «value» είναι μάλλον λάθος του μοντέλου.':'➖ Δεν φαίνεται διαφορά ανάμεσα σε μικρό και μεγάλο value ακόμα: το «value» του μοντέλου δεν προβλέπει την κίνηση της αγοράς.'} Ενημερώνεται κάθε ώρα από το ρομπότ.</p>`}
+  return sec(T,h)}
 function botBreak(){botLoad();if(!BOT||!BOT.bets)return sec('🤖 Ρομπότ: ανάλυση αποτελεσμάτων','<p class="note" style="margin:0">Δεν έχουν φορτώσει ακόμα τα δεδομένα του ρομπότ.</p>');
   const z1=(BOT.bets||[]).map(b=>({...b,z:1,ko:b.t-((b.min||0)+15)*6e4})),z2=((BOT.z2&&BOT.z2.bets)||[]).map(b=>({...b,z:2,ko:b.t-(b.min||0)*6e4}));
   const all=(BBZ==='z1'?z1:BBZ==='z2'?z2:z1.concat(z2)).filter(b=>b.res==='W'||b.res==='L');
@@ -1552,7 +1569,7 @@ ${BT.msg?`<p class="note">${esc(BT.msg)}</p>`:''}${BT.data.length&&BT.at&&!BT.ru
     const lg={};for(const r of rows)(lg[r.lg]=lg[r.lg]||[]).push(r);
     h+=sec('Ανά λίγκα',`<table><tr><th>Λίγκα</th><th class="n">Αγ.</th><th class="n">Πρόβλ.</th><th class="n">Πραγμ.</th></tr>${Object.entries(lg).sort((a,b)=>b[1].length-a[1].length).map(([k,r])=>{const a=agg(r);return`<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${pct(a.mp)}</td><td class="n">${pct(a.my)}</td></tr>`}).join('')}</table><p class="note">Με λίγους αγώνες ανά λίγκα οι διαφορές είναι κυρίως τύχη. Δες τις λίγκες με 20+ αγώνες.</p>`);
   }else if(!BT.running){h+='<div class="empty">Πάτα «Τρέξε» για να ξεκινήσει ο έλεγχος. Για 7 μέρες χρειάζονται περίπου 300-600 κλήσεις API.</div>'}
-  v.innerHTML=h+hLive+botBreak()+trainBt()+entBt()+fgxBt()+expBt()+adBt()+stpBt();
+  v.innerHTML=h+hLive+botBreak()+clvBt()+trainBt()+entBt()+fgxBt()+expBt()+adBt()+stpBt();
   document.querySelectorAll('[data-bbz]').forEach(b=>b.onclick=()=>{BBZ=b.dataset.bbz;LS.set('bbz',BBZ);render()});document.querySelectorAll('[data-bbg]').forEach(b=>b.onclick=()=>{BBG=b.dataset.bbg;LS.set('bbg',BBG);render()});
   if($('calA'))$('calA').onclick=()=>{S.cal=BT.newCal;LS.set('cal',S.cal);BT.msg='✅ Η νέα βαθμονόμηση εφαρμόστηκε ('+S.cal.map(x=>'×'+x.toFixed(2)).join(' / ')+').';render();scrollTo(0,0)};
   if($('calR'))$('calR').onclick=()=>{S.cal=null;try{localStorage.removeItem('cal')}catch(_){};render()};
