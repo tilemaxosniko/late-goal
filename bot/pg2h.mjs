@@ -15,7 +15,11 @@ export function build(DATA){const HD=path.join(DATA,'hist');if(!fs.existsSync(HD
     for(const [id,fo,ag,home,tf,ta] of [[h,gh2,ga2,1,ft[0],ft[1]],[a,ga2,gh2,0,ft[1],ft[0]]]){const d=tm(id);d.n++;d.f2+=fo;d.a2+=ag;d.o2+=o;d.f+=tf;d.a+=ta;d.last.push(g);if(d.last.length>6)d.last.shift();
       if(home){d.hn++;d.hf2+=fo;d.ha2+=ag}else{d.an++;d.af2+=fo;d.aa2+=ag}}
     const l=L[lg]||(L[lg]={n:0,g2:0,o2:0,g:0});l.n++;l.g2+=g;l.o2+=o;l.g+=ft[0]+ft[1];G.n++;G.g2+=g;G.o2+=o}
-  return{v:1,made:Date.now(),n:rows.length,G,L,T}}
+  // 🌗 top-300 list (v170): teams with most 2H Over 1.5, last 2 years, n>=20, seen in last 200 days, shrunk (k=15) to their current league's rate
+  const nowS=Date.now()/1000,cut=nowS-2*365*864e2,rec=nowS-200*864e2,R={};
+  for(const [t,lg,h,a,ht,ft] of rows){if(t<cut)continue;const o=(ft[0]+ft[1]-ht[0]-ht[1])>=2?1:0;for(const id of [h,a]){const d=R[id]||(R[id]={n:0,o:0,last:0,lg:0});d.n++;d.o+=o;if(t>=d.last){d.last=t;d.lg=lg}}}
+  const top=Object.entries(R).filter(([k,d])=>d.n>=20&&d.last>=rec&&L[d.lg]).map(([k,d])=>{const lr=L[d.lg].o2/L[d.lg].n;return{id:+k,sh:(d.o+lr*15)/(d.n+15),n:d.n,o:+(d.o/d.n).toFixed(3)}}).sort((x,y)=>y.sh-x.sh).slice(0,300).map((x,i)=>({id:x.id,r:i+1,sh:+x.sh.toFixed(3),n:x.n,o:x.o}));
+  return{v:1,made:Date.now(),n:rows.length,G,L,T,top2h:top}}
 export function prob(M,tab,lg,h,a){const l=tab.L[lg],G=tab.G,H=tab.T[h],A=tab.T[a];if(!l||l.n<30||!H||!A||H.n<5||A.n<5)return null;
   const base2=sh(l.g2,l.n,G.g2/G.n,50),baseo=sh(l.o2,l.n,G.o2/G.n,50),hb=base2/2,lgg=l.g/l.n,avg=x=>x.reduce((s,v)=>s+v,0)/x.length;
   const f=[base2,baseo,sh(H.f2,H.n,hb,8),sh(H.a2,H.n,hb,8),sh(A.f2,A.n,hb,8),sh(A.a2,A.n,hb,8),sh(H.hf2,H.hn,hb,6),sh(H.ha2,H.hn,hb,6),sh(A.af2,A.an,hb,6),sh(A.aa2,A.an,hb,6),
@@ -45,7 +49,8 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
   if(!TR||now-TR.t>7*864e5){try{TR=retrain(DATA,M,MH);console.log('z6 retrain',JSON.stringify(TR));M=ld('pg2h-model.json','pg2h-model-live.json');MH=ld('pg2h-ht.json','pg2h-ht-live.json')}catch(e){TR={t:now,err:String(e.message||e)}}store.pg6tr=JSON.stringify(TR)}
   TR.cur={pre:M.made||null,preSrc:M.src||'αρχικό',ht:MH.made||null,htSrc:MH.src||'αρχικό'};
   const TF=path.join(DATA,'pg2h.json');let tab=null;try{tab=JSON.parse(fs.readFileSync(TF,'utf8'))}catch(_){}
-  if(!tab||now-tab.made>7*864e5){const t0=Date.now();const b=build(DATA);if(b){tab=b;fs.writeFileSync(TF,JSON.stringify(b));console.log(`pg2h table built: ${b.n} matches in ${Date.now()-t0}ms`)}}
+  if(!tab||!tab.top2h||now-tab.made>7*864e5){const t0=Date.now();const b=build(DATA);if(b){tab=b;fs.writeFileSync(TF,JSON.stringify(b));try{fs.writeFileSync(path.join(DATA,'o15h2.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top2h}))}catch(_){}console.log(`pg2h table built: ${b.n} matches in ${Date.now()-t0}ms, list ${b.top2h.length}`)}}
+  const TOP2=new Map((tab&&tab.top2h||[]).map(x=>[x.id,x.r]));
   const B6=get('bets6')||[],C6=get('cand6')||{},FX=get('pg6fx')||{t:0,L:[]},MK=get('pg6mk')||{},placed=[];
   const lg=get('leagues'),ids=new Set(((lg&&lg.list)||[]).filter(l=>!l.cup).map(l=>l.id));
   // fixtures of today + tomorrow (UTC), refreshed every 30'
@@ -63,11 +68,11 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
   // HALF-TIME decision (v164): at HT, model = pre-game + 1st-half state; bet live Over (goals+1.5) full match = 2H Over 1.5
   let evH=0;if(tab&&Array.isArray(ht))for(const x of ht){if(!ids.has(x.lg))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const H2=c.h2||(c.h2={n:0});
     if(H2.done||H2.n>=12)continue;H2.n++;if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
-    const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null});
+    const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
     if(!ln||!x.ok)continue;H2.odd=ln[1];H2.der=lo.der;H2.done=1;{const lp=learnP(LM,{h2:H2});if(lp!=null)H2.ps=+lp.toFixed(4)}
     if(open6&&!B6.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2),edge=q.p*so-1;H2.edge=+edge.toFixed(4);
       if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
-        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,edge:+edge.toFixed(4),min:45,res:null};B6.push(b);placed.push(b)}}}}
+        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:45,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
   const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
   if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,ht=f.score&&f.score.halftime,ft=f.score&&f.score.fulltime;let r=null,g2=null;
@@ -96,6 +101,7 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
     Object.assign({name:'😱 Φαβορί χάνει €1',desc:'€1 στο ημίχρονο μόνο όταν το φαβορί χάνει'},flH(HW.filter(c=>c.h2.fav==='trail'))),
     Object.assign({name:'🧮 Υπολογισμένη γραμμή €1',desc:'€1 στα ματς όπου η απόδοση 2.5/3.5 βγήκε από τις διπλανές γραμμές'},flH(HW.filter(c=>c.h2.der))),
     Object.assign({name:'🧠 Μαθητής €1',desc:'€1 όταν το μοντέλο που μαθαίνει από τα live ημίχρονα βλέπει value ≥5% (από 300 ματς)'},flH(HW.filter(c=>c.h2.ps!=null&&c.h2.ps*c.h2.odd*SPT_F-1>=EDGE))),
+    Object.assign({name:'🌗 Μόνο λίστα €1',desc:'€1 στο ημίχρονο μόνο όταν μία ή και οι δύο ομάδες είναι στη λίστα των 300 (Over 1,5 β′ ημιχρόνου)'},flH(HW.filter(c=>c.h2.l2&&(c.h2.l2[0]||c.h2.l2[1])))),
     Object.assign({name:'Ημίχρονο €1 σε όλα',desc:'κάθε ματς στο ημίχρονο με απόδοση, τυφλά'},flH(HW)),
     Object.assign({name:'€1 σε όλα ≥55%',desc:'κάθε ματς με μοντέλο ≥55% πριν τη σέντρα, απόδοση Sporttip'},fl(wo.filter(c=>c.p>=.55))),Object.assign({name:'€1 σε όλα',desc:'κάθε ματς με απόδοση πριν τη σέντρα, τυφλά'},fl(wo))];
   const htG={};for(const c of HW){const t=c.h2.g.split('-').map(Number),k=t[0]+t[1]>=3?'3+ γκολ':t[0]===t[1]?(t[0]?'ισοπαλία με γκολ':'0-0'):Math.abs(t[0]-t[1])===1?'διαφορά 1':'διαφορά 2';const g=htG[k]||(htG[k]={k,n:0,w:0,p:0,m:0});g.n++;g.w+=c.res==='W'?1:0;g.p+=c.h2.p;g.m+=Math.min(.99,1/(c.h2.odd*1.05))}
