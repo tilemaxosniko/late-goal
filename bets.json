@@ -1,5 +1,5 @@
 {
- "updated": 1797055838042,
+ "updated": 1797055896498,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -4331,10 +4331,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 94.98,
+  "bank": 92.98,
   "wins": 20,
   "losses": 13,
-  "pending": 5,
+  "pending": 6,
   "staked": 56.5,
   "bets": [
    {
@@ -5448,6 +5448,33 @@
     "min": 46,
     "res": null,
     "chk": 1797055836971
+   },
+   {
+    "id": 1797055897330,
+    "t": 1797055895630,
+    "fid": 1606811,
+    "ko": 1797051600000,
+    "h": "Oita Trinita",
+    "a": "Tegevajaro Miyazaki",
+    "lg": "Japan · J2 League",
+    "ph": "HT",
+    "sc": "1-1",
+    "line": 3.5,
+    "odd": 1.95,
+    "api": 2.1,
+    "stake": 2,
+    "p": 0.4188,
+    "pp": 0.4399,
+    "der": 0,
+    "fav": "level",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1834,
+    "min": 47,
+    "res": null,
+    "chk": 1797055895630
    }
   ],
   "cand": {
