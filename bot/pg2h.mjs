@@ -3,7 +3,7 @@
 // trained on the 70k archive (bot/pg2h-model.json, analysis/o15-2h-pregame-test.py). Team table rebuilt weekly from bot-data/hist.
 import {estOdd} from './est.mjs';import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import {retrain,learn,learnP} from './pg2h-train.mjs';import {retrain15,learn15,learnP15} from './o15f-train.mjs';
 const API='https://v3.football.api-sports.io';
-const PRE_BET=false,HT_ALL=true,HT_MIN=1.5,HT_PCT=0.02,SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.05,MINO=1.4,MAXO=4,DAYS6=14,F15={EDGE:0.05,MIN:1.2,MAX:2.5,KF:0.25,CAP:0.05,PMIN:0.80};
+const PRE_BET=false,HT_ALL=true,HT_MIN=1.5,HT_PCT=0.02,SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.05,MINO=1.4,MAXO=4,DAYS6=14,F15={EDGE:0.05,MIN:1.2,MAX:2.5,KF:0.25,CAP:0.05,PMIN:0.80,ALL:true,PCT:0.02};
 const sh=(s,n,p,k)=>(s+p*k)/(n+k);
 export function build(DATA){const HD=path.join(DATA,'hist');if(!fs.existsSync(HD))return null;const rows=[];
   for(const f of fs.readdirSync(HD))if(f.endsWith('.jsonl.gz')){let txt;try{txt=zlib.gunzipSync(fs.readFileSync(path.join(HD,f))).toString()}catch(_){continue}
@@ -77,7 +77,8 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
     ev++;let o={odd:null,nb:0,names:[]},of={odd:null,nb:0};try{const R=await api('/odds?fixture='+f.id);o=o15(R);of=o15full(R)}catch(e){console.log('z6 odds',e.message)}
     {const q15=prob15(M15,tab,f.lg,f.h,f.a),F=c.f15||(c.f15={});if(q15){F.p=+q15.p.toFixed(4);F.lr=lr15(tab,f.lg);F.l15=[TOP15.get(f.h)||0,TOP15.get(f.a)||0];if(of.odd&&!F.odd){F.odd=+of.odd.toFixed(3);F.nb=of.nb;F.t=now;const lp=learnP15(LM10,c);if(lp!=null)F.ps=+lp.toFixed(4)}}
       if(q15&&of.odd&&open10&&!B10.some(b=>b.fid===f.id)){const so=+(of.odd*SPT_F).toFixed(2),edge=q15.p*so-1;F.edge=+edge.toFixed(4);
-        if(q15.p>=F15.PMIN&&edge>=F15.EDGE&&edge<=0.4&&so>=F15.MIN&&so<=F15.MAX){const bank=bankOf(B10);if(bank>0){const k=Math.min(F15.KF*(q15.p*so-1)/(so-1),F15.CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
+        // v185 (user, 2026-12-12): ALL = bet every match with model ≥80% (odd only recorded, flat 2%); else value rule
+        if(q15.p>=F15.PMIN&&(F15.ALL?so>1.01:(edge>=F15.EDGE&&edge<=0.4&&so>=F15.MIN&&so<=F15.MAX))){const bank=bankOf(B10);if(bank>0){const k=F15.ALL?F15.PCT:Math.min(F15.KF*(q15.p*so-1)/(so-1),F15.CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
           const b={id:now+placed10.length+2600,t:now,fid:f.id,ko:f.ko,h:f.hn,a:f.an,lg:f.lgn,ph:'PRE15',sc:'0-0',line:1.5,odd:so,api:+of.odd.toFixed(3),nb:of.nb,stake:s,p:+q15.p.toFixed(4),ps:F.ps!=null?F.ps:null,l15:F.l15,edge:+edge.toFixed(4),min:-Math.round(m),res:null};B10.push(b);placed10.push(b)}}}}
     if(!c.ap)try{const P=(await api('/predictions?fixture='+f.id))[0];const pr=(P&&P.predictions)||{},q=pr.percent||{},n=x=>x==null?null:parseFloat(String(x));c.ap={ou:pr.under_over==null?null:String(pr.under_over),gh:pr.goals?pr.goals.home:null,ga:pr.goals?pr.goals.away:null,ph:n(q.home),pa:n(q.away)}}catch(e){c.ap={err:1}}
     for(const n of o.names)MK[n]=(MK[n]||0)+1;c.p=+q.p.toFixed(4);if(o.odd){c.odd=+o.odd.toFixed(3);c.best=o.best;c.nb=o.nb;c.done=1}
@@ -89,10 +90,12 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   let ev10=0;if(tab&&M15&&open10&&Array.isArray(e10))for(const x of e10){if(!ids.has(x.lg)||B10.some(b=>b.fid===x.id))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const F=c.f15||(c.f15={});
     if(F.d10||(F.n10||0)>=10)continue;F.n10=(F.n10||0)+1;if(F.p==null){const q=prob15(M15,tab,x.lg,x.h,x.a);if(!q){F.d10=1;continue}F.p=+q.p.toFixed(4);F.lr=lr15(tab,x.lg)}if(!F.l15)F.l15=[TOP15.get(x.h)||0,TOP15.get(x.a)||0];ev10++;
     const gs=x.g[0]+x.g[1];if(gs>=2){F.d10=1;continue}const P2=l=>1-Math.exp(-l)*(1+l);let lo=0.01,hi=10;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(P2(md)<F.p)lo=md;else hi=md}
-    const lr=lo*Math.max(0,93-x.m)/93,pl=gs===1?1-Math.exp(-lr):P2(lr),ln=lineOdd(x.ov,1.5);F.lm=x.m;F.lp=+pl.toFixed(4);F.st=x.st||null;F.lg2=x.g.join('-');if(!ln||!x.ok)continue;F.lodd=ln.odd;
-    const so=+(ln.odd*SPT_F).toFixed(2),edge=pl*so-1;F.ledge=+edge.toFixed(4);if(!(F.p>=F15.PMIN&&edge>=F15.EDGE&&edge<=0.4&&so>=F15.MIN&&so<=F15.MAX))continue;const bank=bankOf(B10);if(bank<=0)continue;
-    const k=Math.min(F15.KF*edge/(so-1),F15.CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);F.d10=1;F.m=x.m;
-    const b={id:now+placed10.length+2700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'E10',sc:x.g.join('-'),line:1.5,odd:so,api:ln.odd,der:ln.der||0,stake:s,p:+pl.toFixed(4),pp:F.p,l15:F.l15,edge:+edge.toFixed(4),min:x.m,res:null};B10.push(b);placed10.push(b)}
+    const lr=lo*Math.max(0,93-x.m)/93,pl=gs===1?1-Math.exp(-lr):P2(lr);let ln=lineOdd(x.ov,1.5);F.lm=x.m;F.lp=+pl.toFixed(4);F.st=x.st||null;F.lg2=x.g.join('-');
+    if(F15.ALL){if(F.p<F15.PMIN){F.d10=1;continue}if(!x.ok)continue;// odd missing: wait, and from 8′ (or the 8th try) bet on an estimated odd from the model
+      if(!ln){if(x.m<8&&F.n10<8)continue;ln={odd:+(1/(pl*1.05)).toFixed(3),der:0,est:'md'}}}else if(!ln||!x.ok)continue;F.lodd=ln.odd;
+    const so=+(ln.odd*SPT_F).toFixed(2),edge=pl*so-1;F.ledge=+edge.toFixed(4);if(F15.ALL?!(so>1.01):!(F.p>=F15.PMIN&&edge>=F15.EDGE&&edge<=0.4&&so>=F15.MIN&&so<=F15.MAX))continue;const bank=bankOf(B10);if(bank<=0)continue;
+    const k=F15.ALL?F15.PCT:Math.min(F15.KF*edge/(so-1),F15.CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);F.d10=1;F.m=x.m;
+    const b={id:now+placed10.length+2700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'E10',sc:x.g.join('-'),line:1.5,odd:so,api:ln.odd,der:ln.der||0,stake:s,p:+pl.toFixed(4),pp:F.p,l15:F.l15,est:ln.est||null,edge:+edge.toFixed(4),min:x.m,res:null};B10.push(b);placed10.push(b)}
   // HALF-TIME decision (v164): at HT, model = pre-game + 1st-half state; bet live Over (goals+1.5) full match = 2H Over 1.5
   let evH=0;if(tab&&Array.isArray(ht))for(const x of ht){if(!ids.has(x.lg))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const H2=c.h2||(c.h2={n:0});
     const m2=x.m||45;if(H2.done)continue;if(m2>45){H2.n2=(H2.n2||0)+1;if(H2.n2>8)continue}else{if(H2.n>=12)continue;H2.n++}if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
@@ -169,8 +172,11 @@ export function summary10(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.r
   const C=Object.values(z.cand||{}).filter(c=>c.f15&&c.f15.odd&&c.f15.p!=null&&(c.f15.res==='W'||c.f15.res==='L')&&(!meta.start10||c.ko>=meta.start10)).map(c=>({res:c.f15.res,odd:+(c.f15.odd*0.93).toFixed(2),p:c.f15.p,ps:c.f15.ps!=null?c.f15.ps:null,l15:c.f15.l15||[0,0]}));
   const sorted=C.slice().sort((x,y)=>y.p-x.p),top=sorted.slice(0,Math.ceil(sorted.length*0.2));
   const br=(A,f)=>A.length?+(A.reduce((s,c)=>s+Math.pow(f(c)-(c.res==='W'?1:0),2),0)/A.length).toFixed(4):null;
-  const strats=[Object.assign({name:'Κύρια',desc:'πριν τη σέντρα ή live έως το 10′, Over 1.5 όλου του ματς, μόνο ματς με μοντέλο ≥80%, value ≥5% στη Sporttip, απόδοση 1.20-2.50, ¼ Kelly έως 5%'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
-    Object.assign({name:'Value €1',desc:'ίδια στοιχήματα, σταθερό €1'},fl(dn)),
+  const strats=[Object.assign({name:'Κύρια',desc:'κάθε ματς με μοντέλο ≥80%, πριν τη σέντρα ή live έως το 10′, Over 1.5 όλου του ματς, 2% του ταμείου, απόδοση μόνο καταγράφεται (χωρίς απόδοση: εκτίμηση από το 8′)'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
+    Object.assign({name:'Όλα €1',desc:'ίδια στοιχήματα, σταθερό €1'},fl(dn)),
+    Object.assign({name:'Μόνο value ≥5% €1',desc:'από τα στοιχήματα, μόνο όσα είχαν value ≥5% και απόδοση 1.20-2.50 (ο παλιός κανόνας)'},fl(dn.filter(b=>b.edge>=0.05&&b.edge<=0.4&&b.odd>=1.2&&b.odd<=2.5))),
+    Object.assign({name:'Μόνο πραγματική απόδοση €1',desc:'απόδοση από το API'},fl(dn.filter(b=>!b.est))),
+    Object.assign({name:'📐 Μόνο με εκτίμηση €1',desc:'το API δεν έδινε απόδοση έως το 10′'},fl(dn.filter(b=>b.est))),
     Object.assign({name:'Όλα τα ματς €1',desc:'Over 1.5 σε κάθε ματς με απόδοση Sporttip ≥1.20 (χωρίς φίλτρο)'},fl(C.filter(c=>c.odd>=1.2))),
     Object.assign({name:'Top 20% μοντέλου €1',desc:'το 20% των ματς με τη μεγαλύτερη πιθανότητα του μοντέλου'},fl(top.filter(c=>c.odd>=1.2))),
     Object.assign({name:'Απόδοση 1.35+ €1',desc:'κάθε ματς με απόδοση Sporttip ≥1.35'},fl(C.filter(c=>c.odd>=1.35))),
