@@ -270,7 +270,7 @@ const AI_EDGE=0.05;
 let T3S=new Set();try{const f1=path.join(DATA,'top300.json'),j=JSON.parse(fs.readFileSync(fs.existsSync(f1)?f1:path.join(ROOT,'top300.json'),'utf8'));for(const t of j.teams)T3S.add(t[2]+'|'+t[1])}catch(e){console.log('top300 load failed',e.message)}
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
-  const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min(KF*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),CAP)),B);if(!(stake>0))continue;n++;
+  const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;if(b.res==='W'){w++;B+=stake*(q.odd-1)}else{l++;B-=stake}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0}}
 const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd})),
@@ -282,7 +282,10 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('Μόνο top 300','ίδιοι κανόνες με την Κύρια, μόνο όταν παίζει ομάδα από το top 300 γκολ 70\'-90\'',b=>isT3(b)?{p:b.p,odd:b.odd}:null),
   // v192 (user, 2026-12-12): close game = score difference 0 or 1 at the bet (archive of robot: ±1 ROI +29% vs ±2+ −11%)
   sim('Κλειστό ματς (διαφορά 0-1)','ίδιοι κανόνες με την Κύρια, μόνο όταν η διαφορά στο σκορ είναι 0 ή 1 γκολ τη στιγμή του στοιχήματος',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{p:b.p,odd:b.odd}:null}),
-  sim('Κλειστό ματς €1','διαφορά 0-1, σταθερό €1',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{flat:1,odd:b.odd}:null})];
+  sim('Κλειστό ματς €1','διαφορά 0-1, σταθερό €1',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{flat:1,odd:b.odd}:null}),
+  // v193 user: compare half Kelly (cap 10%)
+  sim('½ Kelly','ίδια στοιχήματα, μισό Kelly, όριο 10%',b=>({p:b.p,odd:b.odd,kf:0.5,cap:0.10})),
+  sim('½ Kelly · κλειστό ματς','διαφορά 0-1, μισό Kelly, όριο 10%',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{p:b.p,odd:b.odd,kf:0.5,cap:0.10}:null})];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
