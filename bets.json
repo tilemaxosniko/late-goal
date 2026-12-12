@@ -1,5 +1,5 @@
 {
- "updated": 1797087996074,
+ "updated": 1797088049277,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8400,7 +8400,7 @@
     "edge": -0.1961,
     "min": 46,
     "res": null,
-    "chk": 1797087889508
+    "chk": 1797088049086
    },
    {
     "id": 1797087891209,
@@ -8428,7 +8428,7 @@
     "edge": -0.1542,
     "min": 47,
     "res": null,
-    "chk": 1797087889508
+    "chk": 1797088049086
    },
    {
     "id": 1797087943534,
@@ -9222,12 +9222,39 @@
   "start": 1797081024325,
   "end": 1798290624325,
   "open": true,
-  "bank": 100,
+  "bank": 98,
   "wins": 0,
   "losses": 0,
-  "pending": 0,
+  "pending": 1,
   "staked": 0,
-  "bets": [],
+  "bets": [
+   {
+    "id": 1797088051786,
+    "t": 1797088049086,
+    "fid": 1562143,
+    "ko": 1797087600000,
+    "h": "Cliftonville FC",
+    "a": "Coleraine FC",
+    "lg": "Northern-Ireland · Premiership",
+    "ph": "E10",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.13,
+    "api": 1.218,
+    "der": 0,
+    "stake": 2,
+    "p": 0.7819,
+    "pp": 0.822,
+    "l15": [
+     296,
+     262
+    ],
+    "est": "md",
+    "edge": -0.1165,
+    "min": 8,
+    "res": null
+   }
+  ],
   "strats": [
    {
     "name": "Κύρια",
@@ -9235,7 +9262,7 @@
     "w": 0,
     "l": 0,
     "pl": 0,
-    "bank": 100,
+    "bank": 98,
     "roi": 0
    },
    {
@@ -9400,12 +9427,39 @@
   "start": 1797087993346,
   "end": 1798297593346,
   "open": true,
-  "bank": 100,
+  "bank": 98,
   "wins": 0,
   "losses": 0,
-  "pending": 0,
+  "pending": 1,
   "staked": 0,
-  "bets": [],
+  "bets": [
+   {
+    "id": 1797088051986,
+    "t": 1797088049086,
+    "fid": 1562143,
+    "ko": 1797087600000,
+    "h": "Cliftonville FC",
+    "a": "Coleraine FC",
+    "lg": "Northern-Ireland · Premiership",
+    "ph": "E10",
+    "sc": "0-0",
+    "line": 2.5,
+    "odd": 1.56,
+    "api": 1.674,
+    "der": 0,
+    "stake": 2,
+    "p": 0.569,
+    "pp": 0.6293,
+    "l25": [
+     0,
+     292
+    ],
+    "est": "md",
+    "edge": -0.1123,
+    "min": 8,
+    "res": null
+   }
+  ],
   "strats": [
    {
     "name": "Κύρια",
@@ -9413,7 +9467,7 @@
     "w": 0,
     "l": 0,
     "pl": 0,
-    "bank": 100,
+    "bank": 98,
     "roi": 0
    },
    {
