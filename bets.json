@@ -1,5 +1,5 @@
 {
- "updated": 1797054602136,
+ "updated": 1797054660391,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -5341,7 +5341,7 @@
     }
    ],
    "ht": {
-    "n": 48,
+    "n": 50,
     "settled": 45,
     "withOdds": 35,
     "hit": 0.533,
@@ -5519,17 +5519,17 @@
    }
   ],
   "gem": {
-   "seen": 5,
-   "nostats": 3,
-   "checked": 2,
+   "seen": 7,
+   "nostats": 4,
+   "checked": 3,
    "t1": 0,
    "passRate": {
     "sc": 1,
     "xg": 0,
     "box": 0,
     "sot": 0,
-    "cor": 0.5,
-    "act": 0.5,
+    "cor": 0.33,
+    "act": 0.67,
     "red": 1
    }
   }
