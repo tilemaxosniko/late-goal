@@ -270,6 +270,7 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB{transition:bottom .3s cubic-bezier(.3,1.3,.5,1)}
 body:has(#moreSh:not([hidden])) #avB{bottom:calc(env(safe-area-inset-bottom) + 186px)}
 body:has(#avB:not([hidden])) main{padding-bottom:110px}
+header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45;transform:scale(.97)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1753,6 +1754,8 @@ function schedule(){clearInterval(timer);timer=setInterval(()=>{if(document.visi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(tab==='det')loadDetail(false);else cycle(false)}});
 $('thrBox').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;thr=+b.dataset.t;LS.set('thr',thr);render()});
 $('tLive').onclick=()=>{tab='live';render()};
+// v178: tap the logo (flag → Goal) = go to Live and refresh now (user, 2026-12-12)
+try{const h=document.querySelector('header h1');if(h){h.style.cursor='pointer';h.setAttribute('role','button');h.setAttribute('aria-label','Ανανέωση Live');h.onclick=()=>{tab='live';try{$('moreSh').hidden=true}catch(_){}render();window.scrollTo(0,0);h.classList.remove('rfr');void h.offsetWidth;h.classList.add('rfr');cycle(false)}}}catch(_){}
 try{$('bkp').onclick=()=>{tab='bk';render();window.scrollTo(0,0)}}catch(_){}
 $('tRi').onclick=()=>{tab='ri';render()};
 $('tOv').onclick=()=>{tab='ov';render()};
