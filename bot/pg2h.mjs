@@ -1,7 +1,7 @@
 // 🌗 Pre-game robot: Over 1.5 goals in the 2nd half (user, 2026-12-11). Virtual €100, decides ~10'-65' before kick-off.
 // Model: logistic on league 2H rate + teams' 2H goals for/against (home/away, shrunk) + 2H O1.5 rate + total goals + form,
 // trained on the 70k archive (bot/pg2h-model.json, analysis/o15-2h-pregame-test.py). Team table rebuilt weekly from bot-data/hist.
-import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import {retrain,learn,learnP} from './pg2h-train.mjs';
+import {estOdd} from './est.mjs';import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import {retrain,learn,learnP} from './pg2h-train.mjs';
 const API='https://v3.football.api-sports.io';
 const PRE_BET=false,HT_ALL=true,HT_MIN=1.5,HT_PCT=0.02,SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.05,MINO=1.4,MAXO=4,DAYS6=14;
 const sh=(s,n,p,k)=>(s+p*k)/(n+k);
@@ -71,14 +71,14 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
     const m2=x.m||45;if(H2.done)continue;if(m2>45){H2.n2=(H2.n2||0)+1;if(H2.n2>8)continue}else{if(H2.n>=12)continue;H2.n++}if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
     // 46'-50' (user, 2026-12-11: markets are often locked at HT): same HT state, probability scaled for the minutes already gone (Poisson, 2H ≈ 48')
     if(m2>45){const P2=l=>1-Math.exp(-l)*(1+l);let lo=0.01,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(P2(md)<q.p)lo=md;else hi=md}q.p=P2(lo*Math.max(0.5,(48-(m2-45))/48))}
-    const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{m:m2,p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
-    if(!ln||!x.ok)continue;H2.odd=ln[1];H2.der=lo.der;H2.done=1;{const lp=learnP(LM,{h2:H2});if(lp!=null)H2.ps=+lp.toFixed(4)}
+    const gs=x.g[0]+x.g[1],line=gs+1.5;let lo=lineOdd(x.ov,line),okx=x.ok;if(!lo&&m2>=48){const eo=estOdd(x.est,line,gs);if(eo){lo={odd:eo,der:0,est:x.est.src};okx=true}}const ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{m:m2,p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
+    if(!ln||!okx)continue;H2.odd=ln[1];H2.der=lo.der;if(lo.est)H2.est=lo.est;H2.done=1;{const lp=learnP(LM,{h2:H2});if(lp!=null)H2.ps=+lp.toFixed(4)}
     // v177 🌗 Λίστα 300 (user, 2026-12-12): separate robot, same HT/46'-50' rules, only when at least one team is in the 2H Over 1.5 top-300 list
     if(open9&&(H2.l2[0]||H2.l2[1])&&!B9.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2);if(so>=HT_MIN&&so<=MAXO){const bank=bankOf(B9);if(bank>0){let s=Math.max(0.5,Math.round(bank*HT_PCT*2)/2);s=Math.min(s,bank);
-      const b={id:now+placed9.length+2000,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),der:lo.der||0,l2:H2.l2,min:m2,res:null};B9.push(b);placed9.push(b)}}}
+      const b={id:now+placed9.length+2000,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),der:lo.der||0,est:lo.est||null,l2:H2.l2,min:m2,res:null};B9.push(b);placed9.push(b)}}}
     if(open6&&!B6.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2),edge=q.p*so-1;H2.edge=+edge.toFixed(4);
       if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
-        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:m2,res:null};B6.push(b);placed.push(b)}}}}
+        const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,est:lo.est||null,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:m2,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
   const early=B6.concat(B9).filter(b=>!b.res&&b.ph==='HT'&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
   const need=[...new Set(B6.concat(B9).filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
@@ -111,6 +111,7 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
     Object.assign({name:'🧮 Υπολογισμένη γραμμή €1',desc:'€1 στα ματς όπου η απόδοση 2.5/3.5 βγήκε από τις διπλανές γραμμές'},flH(HW.filter(c=>c.h2.der))),
     Object.assign({name:'🧠 Μαθητής €1',desc:'€1 όταν το μοντέλο που μαθαίνει από τα live ημίχρονα βλέπει value ≥5% (από 300 ματς)'},flH(HW.filter(c=>c.h2.ps!=null&&c.h2.ps*c.h2.odd*SPT_F-1>=EDGE))),
     Object.assign({name:'🌗 Μόνο λίστα €1',desc:'€1 στο ημίχρονο μόνο όταν μία ή και οι δύο ομάδες είναι στη λίστα των 300 (Over 1,5 β′ ημιχρόνου)'},flH(HW.filter(c=>c.h2.l2&&(c.h2.l2[0]||c.h2.l2[1])))),
+    Object.assign({name:'📐 Ημίχρονο με εκτίμηση €1',desc:'€1 στα ματς όπου το API δεν έδινε απόδοση και την εκτίμησε το ρομπότ'},flH(HW.filter(c=>c.h2.est))),
     Object.assign({name:'Ημίχρονο €1 σε όλα',desc:'κάθε ματς στο ημίχρονο με απόδοση, τυφλά'},flH(HW)),
     Object.assign({name:'€1 σε όλα ≥55%',desc:'κάθε ματς με μοντέλο ≥55% πριν τη σέντρα, απόδοση Sporttip'},fl(wo.filter(c=>c.p>=.55))),Object.assign({name:'€1 σε όλα',desc:'κάθε ματς με απόδοση πριν τη σέντρα, τυφλά'},fl(wo))];
   const htG={};for(const c of HW){const t=c.h2.g.split('-').map(Number),k=t[0]+t[1]>=3?'3+ γκολ':t[0]===t[1]?(t[0]?'ισοπαλία με γκολ':'0-0'):Math.abs(t[0]-t[1])===1?'διαφορά 1':'διαφορά 2';const g=htG[k]||(htG[k]={k,n:0,w:0,p:0,m:0});g.n++;g.w+=c.res==='W'?1:0;g.p+=c.h2.p;g.m+=Math.min(.99,1/(c.h2.odd*1.05))}
@@ -129,5 +130,7 @@ export function summary9(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
   const strats=[Object.assign({name:'Κύρια',desc:'ημίχρονο ή 46′-50′, μία ή και οι δύο ομάδες στη λίστα των 300, 2% του ταμείου, Sporttip 1.50-4.00'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
     Object.assign({name:'Λίστα €1',desc:'ίδια στοιχήματα, σταθερό €1'},fl(dn)),
     Object.assign({name:'Και οι δύο στη λίστα €1',desc:'μόνο όταν και οι δύο ομάδες είναι στη λίστα'},fl(dn.filter(b=>b.l2&&b.l2[0]&&b.l2[1]))),
+    Object.assign({name:'Μόνο πραγματική απόδοση €1',desc:'απόδοση από το API-Football'},fl(dn.filter(b=>!b.est))),
+    Object.assign({name:'📐 Μόνο με εκτίμηση €1',desc:'το API δεν έδινε απόδοση, το ρομπότ την εκτίμησε'},fl(dn.filter(b=>b.est))),
     Object.assign({name:'Top 100 €1',desc:'μία ομάδα στις 100 πρώτες της λίστας'},fl(dn.filter(b=>b.l2&&((b.l2[0]&&b.l2[0]<=100)||(b.l2[1]&&b.l2[1]<=100)))))];
   return{start:meta.start9,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats}}
