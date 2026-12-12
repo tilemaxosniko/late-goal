@@ -1,5 +1,5 @@
 {
- "updated": 1797086488774,
+ "updated": 1797086548130,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -1358,8 +1358,8 @@
    "ri": 0.512,
    "sg": 1,
    "ai": 0.569,
-   "c5": null,
-   "cp": null,
+   "c5": 2.675,
+   "cp": 0.3881,
    "res": null
   }
  ],
@@ -4388,7 +4388,7 @@
   "bank": 98.05,
   "wins": 16,
   "losses": 23,
-  "pending": 5,
+  "pending": 7,
   "staked": 39,
   "bets": [
    {
@@ -5146,8 +5146,8 @@
     "edge": -0.049,
     "min": 80,
     "sc": "1-0",
-    "c5": null,
-    "cp": null,
+    "c5": 3,
+    "cp": 0.2806,
     "res": null,
     "fs": null
    },
@@ -5226,6 +5226,44 @@
     "cp": null,
     "res": null,
     "fs": null
+   },
+   {
+    "t": 1797086543301,
+    "h": "PAU",
+    "a": "Saint Etienne",
+    "lg": "France · Ligue 2",
+    "line": 5.5,
+    "odd": 1.975,
+    "api": 1.975,
+    "stake": 1,
+    "p": 0.511,
+    "pm": null,
+    "edge": 0.009,
+    "min": 81,
+    "sc": "3-2",
+    "c5": null,
+    "cp": null,
+    "res": null,
+    "fs": null
+   },
+   {
+    "t": 1797086543307,
+    "h": "Alanyaspor",
+    "a": "Samsunspor",
+    "lg": "Turkey · Süper Lig",
+    "line": 3.5,
+    "odd": 2.2,
+    "api": 2.2,
+    "stake": 1,
+    "p": 0.333,
+    "pm": null,
+    "edge": -0.266,
+    "min": 81,
+    "sc": "1-2",
+    "c5": null,
+    "cp": null,
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -5234,10 +5272,10 @@
     "desc": "σταθερό €1 σε κάθε ματς με διαφορά 1 γκολ στο 80'-88'",
     "bank": 98.05,
     "pl": -1.95,
-    "n": 44,
+    "n": 46,
     "w": 16,
     "l": 23,
-    "pend": 5,
+    "pend": 7,
     "staked": 39,
     "roi": -5
    },
@@ -5246,10 +5284,10 @@
     "desc": "ίδια στοιχήματα, €1, με 7% χαμηλότερη απόδοση",
     "bank": 95.46,
     "pl": -4.54,
-    "n": 44,
+    "n": 46,
     "w": 16,
     "l": 23,
-    "pend": 5,
+    "pend": 7,
     "staked": 39,
     "roi": -11.7
    },
