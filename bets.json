@@ -1,5 +1,5 @@
 {
- "updated": 1797116786369,
+ "updated": 1797116846850,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8374,10 +8374,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 64.23,
+  "bank": 62.73,
   "wins": 89,
   "losses": 99,
-  "pending": 1,
+  "pending": 2,
   "staked": 237.5,
   "bets": [
    {
@@ -14093,6 +14093,34 @@
     "early": 1,
     "g2": 2,
     "fs": "0-0 / 0-2 (69')"
+   },
+   {
+    "id": 1797116848124,
+    "t": 1797116846424,
+    "fid": 1654478,
+    "ko": 1797112800000,
+    "h": "Rosario Central",
+    "a": "River Plate",
+    "lg": "Argentina · Liga Profesional Argentina",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 2.19,
+    "api": 2.35,
+    "stake": 1.5,
+    "p": 0.3503,
+    "pp": 0.3904,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.2329,
+    "min": 46,
+    "res": null,
+    "chk": 1797116846424
    }
   ],
   "cand": {
