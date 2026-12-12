@@ -13,7 +13,7 @@ export function dataset15(DATA,K=2){const HD=path.join(DATA,'hist'),rows=[];if(!
   for(const [t,lg,h,a,ft] of rows){const g=ft[0]+ft[1],o=g>=K?1:0,l=L[lg]||(L[lg]={n:0,g:0,o:0}),H=tm(h),A=tm(a);
     if(H.n>=5&&A.n>=5&&l.n>=30){const bg=sh(l.g,l.n,G.g/G.n,50),bo=sh(l.o,l.n,G.o/G.n,50),hb=bg/2;
       const f=[bg,bo,sh(H.f,H.n,hb,8),sh(H.a,H.n,hb,8),sh(A.f,A.n,hb,8),sh(A.a,A.n,hb,8),sh(H.hf,H.hn,hb,6),sh(H.ha,H.hn,hb,6),sh(A.af,A.an,hb,6),sh(A.aa,A.an,hb,6),sh(H.o,H.n,bo,8),sh(A.o,A.n,bo,8),avg(H.lf),avg(A.lf)];
-      const lam=f[6]+f[9]+f[8]+f[7];f.push(Math.log(lam));f.push(K===3?1-Math.exp(-lam)*(1+lam+lam*lam/2):1-Math.exp(-lam)*(1+lam));X.push(f);Y.push(o);TT.push(t)}
+      const lam=f[6]+f[9]+f[8]+f[7];f.push(Math.log(lam));f.push(K===4?1-Math.exp(-lam)*(1+lam+lam*lam/2+lam**3/6):K===3?1-Math.exp(-lam)*(1+lam+lam*lam/2):1-Math.exp(-lam)*(1+lam));X.push(f);Y.push(o);TT.push(t)}
     for(const [d,fo,ag,home] of [[H,ft[0],ft[1],1],[A,ft[1],ft[0],0]]){d.n++;d.f+=fo;d.a+=ag;d.o+=o;d.lf.push(g);if(d.lf.length>6)d.lf.shift();if(home){d.hn++;d.hf+=fo;d.ha+=ag}else{d.an++;d.af+=fo;d.aa+=ag}}
     l.n++;l.g+=g;l.o+=o;G.n++;G.g+=g;G.o+=o}
   return{X,Y,T:TT}}
@@ -28,7 +28,7 @@ export function retrain15(DATA,Mold,K=2,LIVE='o15f-model-live.json'){const t0=Da
 // v186: K=3 / key 'f25' = ⚽ Over 2.5 robot (same code, goal threshold 3)
 // learner features: model logit, market logit (1/odd with ~5% margin), league Over 1.5 rate, decision minute (0 = before KO), shots/SoT/corners/xG in the first minutes
 const LF=(c,key='f15')=>{const F=c[key],s=F.st||null,q=v=>v==null?0:v,sum=k=>s?q(s.h&&s.h[k])+q(s.a&&s.a[k]):0;
-  return[lgt(cl(F.p)),lgt(cl(1/(F.odd*1.05))),F.lr!=null?F.lr:(key==='f25'?0.52:0.75),F.m||0,sum('sh'),sum('sot'),sum('cor'),sum('xg')]};
+  return[lgt(cl(F.p)),lgt(cl(1/(F.odd*1.05))),F.lr!=null?F.lr:(key==='f35'?0.29:key==='f25'?0.52:0.75),F.m||0,sum('sh'),sum('sot'),sum('cor'),sum('xg')]};
 export function learn15(C,need=200,key='f15'){const A=Object.values(C).filter(c=>c[key]&&c[key].p!=null&&c[key].odd&&(c[key].res==='W'||c[key].res==='L')).sort((x,y)=>(x.ko||0)-(y.ko||0));
   if(A.length<need)return{t:Date.now(),n:A.length,need,ready:false};
   const X=A.map(c=>LF(c,key)),Y=A.map(c=>c[key].res==='W'?1:0),k=Math.floor(A.length*0.7),Mh=fitLogit(X.slice(0,k),Y.slice(0,k),3);
