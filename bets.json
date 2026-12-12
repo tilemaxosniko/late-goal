@@ -1,5 +1,5 @@
 {
- "updated": 1797096915237,
+ "updated": 1797096972608,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -7276,10 +7276,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 53.04,
+  "bank": 52.04,
   "wins": 63,
   "losses": 81,
-  "pending": 10,
+  "pending": 11,
   "staked": 191.5,
   "bets": [
    {
@@ -11902,6 +11902,34 @@
     "min": 47,
     "res": null,
     "chk": 1797096914766
+   },
+   {
+    "id": 1797096973844,
+    "t": 1797096972144,
+    "fid": 1593385,
+    "ko": 1797093000000,
+    "h": "Levadiakos",
+    "a": "Asteras Tripolis",
+    "lg": "Greece · Super League 1",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 2.09,
+    "api": 2.25,
+    "stake": 1,
+    "p": 0.4462,
+    "pp": 0.4697,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0675,
+    "min": 48,
+    "res": null,
+    "chk": 1797096972144
    }
   ],
   "cand": {
