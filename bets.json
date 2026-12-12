@@ -1,5 +1,5 @@
 {
- "updated": 1797075982833,
+ "updated": 1797076043277,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -4696,10 +4696,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 93.76,
+  "bank": 89.76,
   "wins": 23,
   "losses": 18,
-  "pending": 3,
+  "pending": 5,
   "staked": 72.5,
   "bets": [
    {
@@ -5968,7 +5968,7 @@
     "edge": -0.1125,
     "min": 46,
     "res": null,
-    "chk": 1797075863455
+    "chk": 1797076042525
    },
    {
     "id": 1797075414195,
@@ -5996,7 +5996,61 @@
     "edge": -0.1294,
     "min": 47,
     "res": null,
-    "chk": 1797075863455
+    "chk": 1797076042525
+   },
+   {
+    "id": 1797076044225,
+    "t": 1797076042525,
+    "fid": 1565435,
+    "ko": 1797073200000,
+    "h": "Dynamo Kyiv",
+    "a": "Livyi Bereh",
+    "lg": "Ukraine · Premier League",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 2.81,
+    "api": 3.017,
+    "stake": 2,
+    "p": 0.3874,
+    "pp": 0.4544,
+    "der": 0,
+    "est": "md",
+    "fav": "level",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": 0.0886,
+    "min": 48,
+    "res": null
+   },
+   {
+    "id": 1797076044226,
+    "t": 1797076042525,
+    "fid": 1565555,
+    "ko": 1797177600000,
+    "h": "Livyi Bereh",
+    "a": "Dynamo Kyiv",
+    "lg": "Ukraine · Premier League",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 2.42,
+    "api": 2.603,
+    "stake": 2,
+    "p": 0.357,
+    "pp": null,
+    "der": 0,
+    "est": "md",
+    "fav": "level",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1362,
+    "min": 48,
+    "res": null
    }
   ],
   "cand": {
