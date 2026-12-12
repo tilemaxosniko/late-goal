@@ -1,5 +1,5 @@
 {
- "updated": 1797107712650,
+ "updated": 1797107772396,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8069,10 +8069,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 59.47,
+  "bank": 58.47,
   "wins": 82,
   "losses": 91,
-  "pending": 8,
+  "pending": 9,
   "staked": 220.5,
   "bets": [
    {
@@ -13523,6 +13523,33 @@
     "edge": -0.0642,
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797107774004,
+    "t": 1797107772304,
+    "fid": 1558706,
+    "ko": 1797104700000,
+    "h": "Zulte Waregem",
+    "a": "Standard Liege",
+    "lg": "Belgium · Jupiler Pro League",
+    "ph": "HT",
+    "sc": "3-1",
+    "line": 5.5,
+    "odd": 1.81,
+    "api": 1.95,
+    "stake": 1,
+    "p": 0.5233,
+    "pp": 0.4942,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     248,
+     0
+    ],
+    "edge": -0.0528,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
@@ -13615,7 +13642,7 @@
     }
    ],
    "ht": {
-    "n": 210,
+    "n": 211,
     "settled": 197,
     "withOdds": 183,
     "hit": 0.487,
@@ -13739,10 +13766,10 @@
   "start": 1797060488837,
   "end": 1798270088837,
   "open": true,
-  "bank": 84.2,
+  "bank": 82.7,
   "wins": 25,
   "losses": 23,
-  "pending": 4,
+  "pending": 5,
   "staked": 77.5,
   "bets": [
    {
@@ -15164,6 +15191,30 @@
     ],
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797107774304,
+    "t": 1797107772304,
+    "fid": 1558706,
+    "ko": 1797104700000,
+    "h": "Zulte Waregem",
+    "a": "Standard Liege",
+    "lg": "Belgium · Jupiler Pro League",
+    "ph": "HT",
+    "sc": "3-1",
+    "line": 5.5,
+    "odd": 1.81,
+    "api": 1.95,
+    "stake": 1.5,
+    "p": 0.5233,
+    "der": 0,
+    "est": null,
+    "l2": [
+     248,
+     0
+    ],
+    "min": 45,
+    "res": null
    }
   ],
   "strats": [
@@ -15173,7 +15224,7 @@
     "w": 25,
     "l": 23,
     "pl": -8.31,
-    "bank": 84.2,
+    "bank": 82.7,
     "roi": -10.7
    },
    {
@@ -17401,16 +17452,16 @@
    }
   ],
   "gem": {
-   "seen": 169,
+   "seen": 170,
    "nostats": 39,
-   "checked": 130,
+   "checked": 131,
    "t1": 10,
    "passRate": {
     "sc": 0.72,
-    "xg": 0.45,
+    "xg": 0.44,
     "box": 0.65,
-    "sot": 0.59,
-    "cor": 0.55,
+    "sot": 0.6,
+    "cor": 0.54,
     "act": 0.73,
     "red": 0.98
    }
