@@ -174,9 +174,9 @@ async function zone3(open3){const B3=LS.get('bets3',[]),placed=[];
   const need=[];for(const b of B3){if(b.res)continue;const fx=S.live.find(f=>f.fixture.id===b.fid);if(fx)settle(b,fx);else need.push(b.fid)}
   if(need.length)try{const R=await api('/fixtures?ids='+[...new Set(need)].slice(0,20).join('-'));for(const f of R||[])for(const b of B3)if(!b.res&&b.fid===f.fixture.id)settle(b,f)}catch(_){}
   if(open3)for(const fx of S.live){const st=fx.fixture.status;if(st.short!=='1H'&&st.short!=='2H')continue;if((fx.goals.home||0)+(fx.goals.away||0)!==0)continue;if(B3.some(b=>b.fid===fx.fixture.id))continue;
-    let v;try{v=valueNG(fx)}catch(_){continue}if(!v||!v.best||v.stale)continue;const x=v.best;
+    let v;try{v=valueNG(fx)}catch(_){continue}if(!v||!v.best||v.stale)continue;const x=v.best;if(x.edge>0.10)continue;// v189 (user, 2026-12-12): model overrates its pick ~20 pts; only value 5-10% (model close to the market)
     if(B3.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank3();if(Bk<=0)continue;
-    let s=Math.min(Bk*0.25*Math.max(0,x.edge/(x.odd-1)),Bk*0.10);s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B3.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
+    let s=Bk*0.02;s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B3.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
     const pick=x.k==='n'?'Κανένα γκολ':x.k==='h'?fx.teams.home.name:fx.teams.away.name;
     const b={id:Date.now()+placed.length+900,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,k:x.k,pick,odd:x.odd,stake:s,p:x.p,edge:x.edge,ptot:v.p.P,fb:v.p.fb||0,fgl:(()=>{if(x.k==='n')return null;const o=fgT(x.k==='h'?fx.teams.home.id:fx.teams.away.id);return o&&o.r<=300?o.r:null})(),min:st.elapsed||0,half:st.short,res:null};
     B3.push(b);placed.push(b)}
