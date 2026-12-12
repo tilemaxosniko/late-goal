@@ -52,10 +52,10 @@ export function summary7(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
     gem:{seen:all.length,nostats:nst,checked:ev.length,t1:ev.filter(c=>c.t1).length,passRate:{sc:pr('sc'),xg:pr('xg'),box:pr('box'),sot:pr('sot'),cor:pr('cor'),act:pr('act'),red:pr('red')}}}}
 // ⏱ Late Goal Gemini (user's rules, 2026-12-12): check at 70'-72', pressure in the last 15' (≈55'-70', delta of snapshots).
 // Match totals in the 15': box shots, shots on target, corners, xG rise; possession of the pressing team (more xG+box shots in the 15').
-// Tier 1 only (user removed Tier 2) (2%): draw or 1-goal gap, box ≥3, SoT ≥2, corners ≥2, possession ≥60%, xG +≥0.45. Tier 2 (4%): draw or 1-goal gap with the favourite behind,
+// Tier 1 only (user removed Tier 2) (2%): draw or 1-goal gap, box ≥2, SoT ≥2, corners ≥2, possession ≥45%, xG +≥0.34 (user loosened ~25%, 2026-12-12). Tier 2 (4%): draw or 1-goal gap with the favourite behind,
 // box ≥4, SoT ≥3, corners ≥3, possession ≥68%, xG +≥0.70. Market: Over goals+0.5 to full time, Sporttip odd ≥1.35. Near misses (4 of 5) recorded.
 import fs from 'node:fs';import path from 'node:path';import {favOf} from './pg2h.mjs';
-const LG={T1:{box:3,sot:2,cor:2,pos:60,xg:0.45},T2:{box:4,sot:3,cor:3,pos:68,xg:0.70},MIN:1.35,MAX:5};
+const LG={T1:{box:2,sot:2,cor:2,pos:45,xg:0.34},T2:{box:4,sot:3,cor:3,pos:68,xg:0.70},MIN:1.35,MAX:5};
 export function lgEval(x,fav){const c=x.cur,b=x.base;if(!c||!b||!c.h||!c.a||!b.h||!b.a)return{nobase:1};if(c.h.sot==null&&c.a.sot==null&&c.h.cor==null)return{nost:1};const sp=c.m-b.m;if(sp<12)return{nobase:1};
   const d=(s,k)=>c[s][k]!=null&&b[s][k]!=null?Math.max(0,c[s][k]-b[s][k]):null,sum=k=>{const u=d('h',k),v=d('a',k);return u==null&&v==null?null:(u||0)+(v||0)};
   const pr=((d('h','xg')||0)+(d('h','box')||0))>=((d('a','xg')||0)+(d('a','box')||0))?'h':'a';
