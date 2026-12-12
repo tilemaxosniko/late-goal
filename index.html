@@ -1854,6 +1854,10 @@ function botExtra(){if(!BOT.strats)return'';const sg=x=>(x>0.004?'+':x<-0.004?'�
   return o}
 function botSec3(){if(!BOT||!BOT.z3||!BOT.z3.start)return'';const keep=BOT;try{BOT=Object.assign({},keep.z3,{updated:keep.updated,startBank:100,cap:keep.cap,z:3,ttl:"🤖 Εικονικό τεστ ⚽ Πρώτο γκολ",zt:"ποιος σκοράρει πρώτος, live μόνο στο 0-0, απόδοση 1.40–4.00, value ≥5%"});return botSec()}finally{BOT=keep}}
 function botSecX(k,ttl,desc){if(!BOT||!BOT[k]||!BOT[k].start)return'';const keep=BOT;try{BOT=Object.assign({},keep[k],{updated:keep.updated,startBank:100,cap:keep.cap,z:0,ttl,desc});return botSec()}finally{BOT=keep}}
+// v174 ⏱ Late Goal Gemini (user's rules, bot/gem.mjs zone8)
+function botSec8(){botLoad();const Z=BOT&&BOT.z8;if(!Z||!Z.start)return'';const G=Z.lg||{},P=G.passRate||{},q=x=>x==null?'–':Math.round(x*100)+'%';
+  const extra=G.seen?`<p class="note" style="margin:4px 0 0">🔎 Μέχρι τώρα: ${G.seen} ματς στο 70′-72′, ${G.nostats||0} χωρίς στατιστικά, ${G.nobase||0} χωρίς στοιχεία 15λέπτου, ${G.checked||0} ελέγχθηκαν, ${G.t1||0} σήματα. Πόσα περνούν κάθε κριτήριο: σκορ ${q(P.sc)} · σουτ περιοχής ${q(P.box)} · στην εστία ${q(P.sot)} · κόρνερ ${q(P.cor)} · κατοχή ${q(P.pos)} · xG ${q(P.xg)}.</p>`:'';
+  return botSecX('z8',"🤖 ⏱ Late Goal Gemini","Τα δικά σου κριτήρια, Tier 1: στο 70′-72′ με ισοπαλία ή διαφορά 1 γκολ, μετράει την πίεση του τελευταίου 15λέπτου. Θέλει σουτ μέσα στην περιοχή ≥3, στην εστία ≥2, κόρνερ ≥2, αύξηση xG ≥0.45 και κατοχή ≥60% για την ομάδα που πιέζει. Over (γκολ +0.5) ως τη λήξη, απόδοση Sporttip ≥1.60, ποσό 2% του ταμείου").replace('</p>','</p>'+extra)}
 // v173 ♊ Gemini Over 1.5 2nd half (user's rules, bot/gem.mjs)
 function botSec7(){botLoad();const Z=BOT&&BOT.z7;if(!Z||!Z.start)return'';const G=Z.gem||{},P=G.passRate||{},q=x=>x==null?'–':Math.round(x*100)+'%';
   const extra=G.seen?`<p class="note" style="margin:4px 0 0">🔎 Μέχρι τώρα: ${G.seen} ματς στο 45′-50′ με το σκορ του ημιχρόνου, ${G.nostats||0} χωρίς στατιστικά στο API, ${G.checked||0} ελέγχθηκαν, ${G.t1||0} πέρασαν το Tier 1. Πόσα περνούν κάθε κριτήριο: σκορ ${q(P.sc)} · xG ${q(P.xg)} · σουτ περιοχής ${q(P.box)} · στην εστία ${q(P.sot)} · κόρνερ ${q(P.cor)} · δράση ${q(P.act)} · κόκκινες ${q(P.red)}.</p>`:'';
@@ -1886,7 +1890,7 @@ function botSec2(){if(!BOT||!BOT.z2||!BOT.z2.start)return'';const keep=BOT;try{B
 const lbPhi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
 function lbSec(){botLoad();if(!BOT||!BOT.updated)return'';const CB=BOT.clvB||{},R=[];
   const clvN=(L,b)=>{const v=(L||[]).map(clvOf).filter(x=>x!=null);if(v.length<5)return null;return v.reduce((a,c)=>a+c,0)/v.length-(b&&b.n?b.mean:0)};
-  const Z=[['🤖 65′–80′',BOT,CB.h2],['🤖 17′–30′',BOT.z2,CB.h1],['⚽ Πρώτο γκολ',BOT.z3,null],['👯 Δίδυμος',BOT.z4,CB.h2],['🎯 Κυνηγός',BOT.z5,CB.h2],['🌗 Β′ ημίχρονο',BOT.z6,null],['♊ Gemini',BOT.z7,null]];
+  const Z=[['🤖 65′–80′',BOT,CB.h2],['🤖 17′–30′',BOT.z2,CB.h1],['⚽ Πρώτο γκολ',BOT.z3,null],['👯 Δίδυμος',BOT.z4,CB.h2],['🎯 Κυνηγός',BOT.z5,CB.h2],['🌗 Β′ ημίχρονο',BOT.z6,null],['♊ Gemini',BOT.z7,null],['⏱ Late Goal Gemini',BOT.z8,null]];
   for(const [zn,o,b] of Z){if(!o||!o.strats)continue;o.strats.forEach((s,i)=>{const n=s.w+s.l;if(!n)return;const p=s.w/n,roi=s.roi/100,odd=p>0?(1+roi)/p:2;
     R.push({k:zn,s:s.name,d:s.desc,n,p,roi,pl:s.pl,odd,clv:i===0&&b!==null?clvN(zn==='🤖 17′–30′'?(o.bets||[]).filter(x=>x.t>=CLV_FIX):o.bets,b):null})})}
   const D=BOT.devil,DL=[['z80','⏰ 80′–88′ τυφλά'],['z80v','⏰ 80′–88′ με value'],['mk8','🕵 μοντέλο ≥ αγορά +8'],['all65_80','📏 όλα 65′–80′ τυφλά']];
@@ -1951,7 +1955,7 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
 <button class="btn" id="bCsv" style="background:var(--card);color:var(--ink);box-shadow:none">Εξαγωγή σε CSV</button>
 <button class="btn" id="bClr" style="background:transparent;color:var(--acc);box-shadow:none;border:1px solid var(--acc)">${bkReset?'Σίγουρα; Πάτα ξανά για διαγραφή όλων':'Μηδενισμός ταμείου και στοιχημάτων'}</button></details></div>
 <p class="note" style="text-align:center;padding:0 10px">Παίζεις μόνο χρήματα που αντέχεις να χάσεις. Αν το παιχνίδι πάψει να είναι διασκέδαση, βάλε όριο κατάθεσης στο site ή μίλα με κάποιον (στην Ελβετία: sos-spielsucht.ch).</p>`;
-  $('view').innerHTML=lbSec()+botSec7()+botSec6()+botSec4()+botSec5()+botSec()+botSec2()+botSec3()+h;{const x=$('lbAll');if(x)x.onclick=()=>{S.lbAll=!S.lbAll;render()}}
+  $('view').innerHTML=lbSec()+botSec8()+botSec7()+botSec6()+botSec4()+botSec5()+botSec()+botSec2()+botSec3()+h;{const x=$('lbAll');if(x)x.onclick=()=>{S.lbAll=!S.lbAll;render()}}
   $('view').querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{const b=BETS.find(y=>y.id==x.dataset.bs);if(!b)return;b.res=x.dataset.r||null;b.st=Date.now();if(!b.res){delete b.fs}bkSave();render()});
   $('view').querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>{if(x.dataset.sure){BETS=BETS.filter(y=>y.id!=x.dataset.bd);bkSave();render()}else{x.dataset.sure=1;x.textContent='Σίγουρα;'}});
   $('view').querySelectorAll('[data-bm]').forEach(x=>x.onclick=()=>{BK.mode=x.dataset.bm;bkSave();render()});
