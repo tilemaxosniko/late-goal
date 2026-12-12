@@ -1,5 +1,5 @@
 {
- "updated": 1797050806321,
+ "updated": 1797050867362,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -5389,18 +5389,18 @@
    }
   ],
   "gem": {
-   "seen": 0,
+   "seen": 1,
    "nostats": 0,
-   "checked": 0,
+   "checked": 1,
    "t1": 0,
    "passRate": {
-    "sc": null,
-    "xg": null,
-    "box": null,
-    "sot": null,
-    "cor": null,
-    "act": null,
-    "red": null
+    "sc": 1,
+    "xg": 0,
+    "box": 0,
+    "sot": 0,
+    "cor": 0,
+    "act": 1,
+    "red": 1
    }
   }
  },
