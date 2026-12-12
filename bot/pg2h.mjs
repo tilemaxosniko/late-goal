@@ -51,6 +51,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
   const TF=path.join(DATA,'pg2h.json');let tab=null;try{tab=JSON.parse(fs.readFileSync(TF,'utf8'))}catch(_){}
   if(!tab||!tab.top2h||now-tab.made>7*864e5){const t0=Date.now();const b=build(DATA);if(b){tab=b;fs.writeFileSync(TF,JSON.stringify(b));try{fs.writeFileSync(path.join(DATA,'o15h2.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top2h}))}catch(_){}console.log(`pg2h table built: ${b.n} matches in ${Date.now()-t0}ms, list ${b.top2h.length}`)}}
   const TOP2=new Map((tab&&tab.top2h||[]).map(x=>[x.id,x.r]));
+  const B9=get('bets9')||[],placed9=[];if(!meta.start9)meta.start9=now;const end9=meta.start9+DAYS6*864e5,open9=now<end9;
   const B6=get('bets6')||[],C6=get('cand6')||{},FX=get('pg6fx')||{t:0,L:[]},MK=get('pg6mk')||{},placed=[];
   const lg=get('leagues'),ids=new Set(((lg&&lg.list)||[]).filter(l=>!l.cup).map(l=>l.id));
   // fixtures of today + tomorrow (UTC), refreshed every 30'
@@ -72,25 +73,28 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht}){const now=Dat
     if(m2>45){const P2=l=>1-Math.exp(-l)*(1+l);let lo=0.01,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(P2(md)<q.p)lo=md;else hi=md}q.p=P2(lo*Math.max(0.5,(48-(m2-45))/48))}
     const gs=x.g[0]+x.g[1],line=gs+1.5,lo=lineOdd(x.ov,line),ln=lo?[line,lo.odd]:null,fv=favOf(tab,x.h,x.a),fd=fv?(fv==='h'?x.g[0]-x.g[1]:x.g[1]-x.g[0]):null;Object.assign(H2,{m:m2,p:+q.p.toFixed(4),g:x.g.join('-'),line,st:x.st||null,t:now,hf:q.x.slice(17),fav:fv?(fd<0?'trail':fd>0?'lead':'level'):null,l2:[TOP2.get(x.h)||0,TOP2.get(x.a)||0]});
     if(!ln||!x.ok)continue;H2.odd=ln[1];H2.der=lo.der;H2.done=1;{const lp=learnP(LM,{h2:H2});if(lp!=null)H2.ps=+lp.toFixed(4)}
+    // v177 🌗 Λίστα 300 (user, 2026-12-12): separate robot, same HT/46'-50' rules, only when at least one team is in the 2H Over 1.5 top-300 list
+    if(open9&&(H2.l2[0]||H2.l2[1])&&!B9.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2);if(so>=HT_MIN&&so<=MAXO){const bank=bankOf(B9);if(bank>0){let s=Math.max(0.5,Math.round(bank*HT_PCT*2)/2);s=Math.min(s,bank);
+      const b={id:now+placed9.length+2000,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),der:lo.der||0,l2:H2.l2,min:m2,res:null};B9.push(b);placed9.push(b)}}}
     if(open6&&!B6.some(b=>b.fid===x.id)){const so=+(ln[1]*SPT_F).toFixed(2),edge=q.p*so-1;H2.edge=+edge.toFixed(4);
       if(so>=HT_MIN&&so<=MAXO&&(HT_ALL||(edge>=EDGE&&edge<=0.4))){const bank=bankOf(B6);if(bank>0){const k=HT_ALL?HT_PCT:Math.min(KF*(q.p*so-1)/(so-1),CAP);let s=Math.max(0.5,Math.round(bank*k*2)/2);s=Math.min(s,bank);
         const b={id:now+placed.length+1700,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'HT',sc:x.g.join('-'),line,odd:so,api:ln[1],stake:s,p:+q.p.toFixed(4),pp:c.p!=null?c.p:null,der:lo.der||0,fav:H2.fav,l2:H2.l2,edge:+edge.toFixed(4),min:m2,res:null};B6.push(b);placed.push(b)}}}}
   // settle bets + candidates after full time (regular time: score.fulltime − score.halftime)
-  const early=B6.filter(b=>!b.res&&b.ph==='HT'&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
-  const need=[...new Set(B6.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
+  const early=B6.concat(B9).filter(b=>!b.res&&b.ph==='HT'&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
+  const need=[...new Set(B6.concat(B9).filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C6).filter(([k,c])=>(c.p!=null||(c.h2&&c.h2.p!=null))&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
   if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,ht=f.score&&f.score.halftime,ft=f.score&&f.score.fulltime;let r=null,g2=null;
       if(['FT','AET','PEN'].includes(st)&&ht&&ft&&ht.home!=null&&ft.home!=null){g2=(ft.home+ft.away)-(ht.home+ht.away);r=g2>=2?'W':'L'}else if(['PST','CANC','ABD','AWD','WO'].includes(st))r='V';
       const c=C6[f.fixture.id];if(c){c.chk=now;if(r){c.res=r;c.g2=g2;c.fs=ft&&ft.home!=null?`${ht.home}-${ht.away} / ${ft.home}-${ft.away}`:null}}
-      for(const b of B6)if(b.fid===f.fixture.id&&!b.res&&r){b.res=r;b.g2=g2;b.fs=c&&c.fs||null}
+      for(const b of B6.concat(B9))if(b.fid===f.fixture.id&&!b.res&&r){b.res=r;b.g2=g2;b.fs=c&&c.fs||(ft&&ft.home!=null?`${ht.home}-${ht.away} / ${ft.home}-${ft.away}`:null)}
       // early win (user, 2026-12-11): HT bet on Over line is won as soon as live goals pass the line, no need to wait for full time
-      const gl=f.goals;if(!r&&gl&&gl.home!=null&&gl.away!=null)for(const b of B6)if(b.fid===f.fixture.id&&!b.res&&b.ph==='HT'&&gl.home+gl.away>b.line){const h0=(b.sc||'0-0').split('-').map(Number);b.res='W';b.early=1;b.g2=gl.home+gl.away-h0[0]-h0[1];b.fs=`${b.sc} / ${gl.home}-${gl.away} (${f.fixture.status.elapsed||''}')`}}}catch(e){console.log('z6 settle',e.message)}
+      const gl=f.goals;if(!r&&gl&&gl.home!=null&&gl.away!=null)for(const b of B6.concat(B9))if(b.fid===f.fixture.id&&!b.res&&b.ph==='HT'&&gl.home+gl.away>b.line){const h0=(b.sc||'0-0').split('-').map(Number);b.res='W';b.early=1;b.g2=gl.home+gl.away-h0[0]-h0[1];b.fs=`${b.sc} / ${gl.home}-${gl.away} (${f.fixture.status.elapsed||''}')`}}}catch(e){console.log('z6 settle',e.message)}
   // keep candidates 30 days
   for(const k in C6)if(C6[k].ko&&now-C6[k].ko>30*864e5)delete C6[k];
-  store.bets6=JSON.stringify(B6);store.cand6=JSON.stringify(C6);store.pg6fx=JSON.stringify(FX);store.pg6mk=JSON.stringify(MK);
+  store.bets9=JSON.stringify(B9);store.bets6=JSON.stringify(B6);store.cand6=JSON.stringify(C6);store.pg6fx=JSON.stringify(FX);store.pg6mk=JSON.stringify(MK);
   console.log(`z6 calls=${calls} eval=${ev} ht=${evH} placed=${placed.length} bank=${bankOf(B6).toFixed(2)} fixtures=${FX.L.length}`);
   // live learner: refit daily once ≥300 settled half-time candidates exist
   if(!LM||now-LM.t>864e5){try{LM=learn(C6);LM.t=now}catch(e){LM={t:now,err:String(e.message||e)}}store.pg6lm=JSON.stringify(LM)}
-  return{bets:B6,placed,bank:bankOf(B6),open6,end6,cand:C6,mk:MK,tr:TR,lm:{n:LM.n,need:LM.need,ready:!!LM.ready,check:LM.check||null,err:LM.err||null}}}
+  return{z9:{bets:B9,placed:placed9,bank:bankOf(B9),open:open9,end:end9},bets:B6,placed,bank:bankOf(B6),open6,end6,cand:C6,mk:MK,tr:TR,lm:{n:LM.n,need:LM.need,ready:!!LM.ready,check:LM.check||null,err:LM.err||null}}}
 export function bankOf(B){let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s}
 export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=null&&(c.res==='W'||c.res==='L'));const wo=C.filter(c=>c.odd);
   const br=(A,f)=>A.length?+(A.reduce((s,c)=>s+(f(c)-(c.res==='W'?1:0))**2,0)/A.length).toFixed(4):null,mk=c=>Math.min(.99,1/(c.odd*1.05));
@@ -118,3 +122,12 @@ export function summary(z,meta){const C=Object.values(z.cand).filter(c=>c.p!=nul
     cand:{n:Object.values(z.cand).filter(c=>c.p!=null).length,settled:C.length,withOdds:wo.length,hit:C.length?+(C.filter(c=>c.res==='W').length/C.length).toFixed(3):null,
       brierModel:br(wo,c=>c.p),brierMarket:br(wo,mk),bins,
       top:flat(wo.filter(c=>c.p*c.odd*SPT_F-1>=EDGE)),all:flat(wo),hi55:flat(wo.filter(c=>c.p>=.55)),api,ht:{n:Object.values(z.cand).filter(c=>c.h2&&c.h2.p!=null).length,settled:HC.length,withOdds:HW.length,hit:HC.length?+(HC.filter(c=>c.res==='W').length/HC.length).toFixed(3):null,brierModel:br(HW,c=>c.h2.p),brierMarket:br(HW,c=>Math.min(.99,1/(c.h2.odd*1.05))),by:htBy,fav:['trail','lead','level'].map(k=>{const A=HW.filter(c=>c.h2.fav===k),w=A.filter(c=>c.res==='W').length;return{k,n:A.length,act:A.length?+(w/A.length).toFixed(3):null,p:A.length?+(A.reduce((s,c)=>s+c.h2.p,0)/A.length).toFixed(3):null,mk:A.length?+(A.reduce((s,c)=>s+Math.min(.99,1/(c.h2.odd*1.05)),0)/A.length).toFixed(3):null}}),der:HW.filter(c=>c.h2.der).length}},markets:Object.keys(z.mk).slice(0,40),train:z.tr||null,learn:z.lm||null}}
+
+// v177 🌗 Λίστα 300 summary
+export function summary9(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.res==='L'),st=dn.reduce((a,b)=>a+b.stake,0),pl=dn.reduce((a,b)=>a+(b.res==='W'?b.stake*(b.odd-1):-b.stake),0);
+  const fl=A=>{const w=A.filter(b=>b.res==='W').length,p=A.reduce((s,b)=>s+(b.res==='W'?b.odd-1:-1),0);return{w,l:A.length-w,pl:+p.toFixed(2),bank:+(100+p).toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
+  const strats=[Object.assign({name:'Κύρια',desc:'ημίχρονο ή 46′-50′, μία ή και οι δύο ομάδες στη λίστα των 300, 2% του ταμείου, Sporttip 1.50-4.00'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
+    Object.assign({name:'Λίστα €1',desc:'ίδια στοιχήματα, σταθερό €1'},fl(dn)),
+    Object.assign({name:'Και οι δύο στη λίστα €1',desc:'μόνο όταν και οι δύο ομάδες είναι στη λίστα'},fl(dn.filter(b=>b.l2&&b.l2[0]&&b.l2[1]))),
+    Object.assign({name:'Top 100 €1',desc:'μία ομάδα στις 100 πρώτες της λίστας'},fl(dn.filter(b=>b.l2&&((b.l2[0]&&b.l2[0]<=100)||(b.l2[1]&&b.l2[1]<=100)))))];
+  return{start:meta.start9,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats}}
