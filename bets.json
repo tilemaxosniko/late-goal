@@ -1,5 +1,5 @@
 {
- "updated": 1797053252188,
+ "updated": 1797053312229,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -5537,19 +5537,19 @@
    }
   ],
   "lg": {
-   "seen": 0,
+   "seen": 1,
    "nostats": 0,
    "nobase": 0,
-   "checked": 0,
+   "checked": 1,
    "t1": 0,
    "t2": 0,
    "passRate": {
-    "sc": null,
-    "box": null,
-    "sot": null,
-    "cor": null,
-    "pos": null,
-    "xg": null
+    "sc": 1,
+    "box": 1,
+    "sot": 1,
+    "cor": 0,
+    "pos": 1,
+    "xg": 1
    }
   }
  },
@@ -5585,7 +5585,7 @@
    "act": 0.654
   },
   "since": 1796732876125,
-  "pend": 0
+  "pend": 1
  },
  "stp": {
   "n": 177,
