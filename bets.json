@@ -1,5 +1,5 @@
 {
- "updated": 1797100650513,
+ "updated": 1797100711724,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -5413,7 +5413,7 @@
   "bank": 95.67,
   "wins": 35,
   "losses": 53,
-  "pending": 0,
+  "pending": 2,
   "staked": 88,
   "bets": [
    {
@@ -7087,6 +7087,44 @@
     "cp": null,
     "res": "W",
     "fs": "1-1 στο 90'"
+   },
+   {
+    "t": 1797100709975,
+    "h": "FC ST. Gallen",
+    "a": "FC Vaduz",
+    "lg": "Switzerland · Super League",
+    "line": 3.5,
+    "odd": 1.7,
+    "api": 1.7,
+    "stake": 1,
+    "p": 0.641,
+    "pm": null,
+    "edge": 0.09,
+    "min": 80,
+    "sc": "1-2",
+    "c5": null,
+    "cp": null,
+    "res": null,
+    "fs": null
+   },
+   {
+    "t": 1797100709976,
+    "h": "FC Zurich",
+    "a": "Grasshoppers",
+    "lg": "Switzerland · Super League",
+    "line": 3.5,
+    "odd": 1.925,
+    "api": 1.925,
+    "stake": 1,
+    "p": 0.509,
+    "pm": null,
+    "edge": -0.02,
+    "min": 80,
+    "sc": "1-2",
+    "c5": null,
+    "cp": null,
+    "res": null,
+    "fs": null
    }
   ],
   "strats": [
@@ -7095,10 +7133,10 @@
     "desc": "σταθερό €1 σε κάθε ματς με διαφορά 1 γκολ στο 80'-88'",
     "bank": 95.67,
     "pl": -4.33,
-    "n": 88,
+    "n": 90,
     "w": 35,
     "l": 53,
-    "pend": 0,
+    "pend": 2,
     "staked": 88,
     "roi": -4.9
    },
@@ -7107,10 +7145,10 @@
     "desc": "ίδια στοιχήματα, €1, με 7% χαμηλότερη απόδοση",
     "bank": 89.82,
     "pl": -10.18,
-    "n": 88,
+    "n": 90,
     "w": 35,
     "l": 53,
-    "pend": 0,
+    "pend": 2,
     "staked": 88,
     "roi": -11.6
    },
@@ -7119,10 +7157,10 @@
     "desc": "μόνο όπου και το μοντέλο βλέπει value, ¼ Kelly",
     "bank": 111.32,
     "pl": 11.32,
-    "n": 15,
+    "n": 16,
     "w": 9,
     "l": 6,
-    "pend": 0,
+    "pend": 1,
     "staked": 35.5,
     "roi": 31.9
    },
@@ -14164,10 +14202,10 @@
   "start": 1797081024325,
   "end": 1798290624325,
   "open": true,
-  "bank": 88.4,
+  "bank": 86.4,
   "wins": 12,
   "losses": 3,
-  "pending": 5,
+  "pending": 6,
   "staked": 27,
   "bets": [
    {
@@ -14740,6 +14778,32 @@
     "edge": -0.1564,
     "min": -64,
     "res": null
+   },
+   {
+    "id": 1797100714330,
+    "t": 1797100711630,
+    "fid": 1561988,
+    "ko": 1797100200000,
+    "h": "Rapid Vienna",
+    "a": "Ried",
+    "lg": "Austria · Bundesliga",
+    "ph": "E10",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.17,
+    "api": 1.254,
+    "der": 0,
+    "stake": 2,
+    "p": 0.7594,
+    "pp": 0.8014,
+    "l15": [
+     97,
+     157
+    ],
+    "est": "md",
+    "edge": -0.1115,
+    "min": 8,
+    "res": null
    }
   ],
   "strats": [
@@ -14749,7 +14813,7 @@
     "w": 12,
     "l": 3,
     "pl": -3.11,
-    "bank": 88.4,
+    "bank": 86.4,
     "roi": -11.5
    },
    {
