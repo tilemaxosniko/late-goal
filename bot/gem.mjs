@@ -1,10 +1,10 @@
 // ♊ Gemini Over 1.5 2nd half (user's own rules, 2026-12-12). Virtual €100. Check from half-time to 50' (user changed 48' → 45'-50') while the score is still the half-time score.
 // Tier 1 only (user removed Tier 2): score 0-0/1-0/0-1/1-1, match xG ≥1.25, shots inside box ≥7, shots on target ≥4, corners ≥5 (both teams, up to now),
-// ≥1 shot or corner between 45' and now (not required at half-time itself), 0 red cards for the attacking team (higher xG), Sporttip odd (API × 0.93) ≥1.85 → stake 2% of bank.
+// ≥1 shot or corner between 45' and now (not required at half-time itself), 0 red cards for the attacking team (higher xG), Sporttip odd (API × 0.93) ≥1.60 (user changed 1.85 → 1.60) → stake 2% of bank.
 // Near misses are kept as candidates (record only) to check later whether the thresholds are too strict.
 import {lineOdd} from './pg2h.mjs';
 const API='https://v3.football.api-sports.io';
-const SPT_F=0.93,MIN_ODD=1.85,MAX_ODD=5,PCT=0.02,DAYS=14,TH={xg:1.25,box:7,sot:4,cor:5};
+const SPT_F=0.93,MIN_ODD=1.6,MAX_ODD=5,PCT=0.02,DAYS=14,TH={xg:1.25,box:7,sot:4,cor:5};
 export function gemEval(x){// x = half-time list item from run.mjs (2H 46'-50', score = HT score)
   const g=x.g,sc=g.join('-'),okS=['0-0','1-0','0-1','1-1'].includes(sc),s=x.st,s1=x.s1;
   if(!s||!s.h||!s.a)return{nost:1};const v=k=>(s.h[k]==null&&s.a[k]==null)?null:(s.h[k]||0)+(s.a[k]||0);
@@ -41,11 +41,11 @@ export function summary7(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
   const C=Object.values(z.cand).filter(c=>c.odd&&(c.res==='W'||c.res==='L'));
   const fl=A=>{const w=A.filter(c=>c.res==='W').length,p=A.reduce((s,c)=>s+(c.res==='W'?c.odd-1:-1),0);return{w,l:A.length-w,pl:+p.toFixed(2),bank:+(100+p).toFixed(2),roi:A.length?+(p/A.length*100).toFixed(1):0}};
   const okO=c=>c.odd>=MIN_ODD&&c.odd<=MAX_ODD,base=c=>c.pass&&c.pass.sc&&c.pass.act&&c.pass.red;
-  const strats=[Object.assign({name:'Κύρια',desc:'Tier 1 · 2% του ταμείου · απόδοση Sporttip ≥1.85'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
+  const strats=[Object.assign({name:'Κύρια',desc:'Tier 1 · 2% του ταμείου · απόδοση Sporttip ≥1.60'},{w:dn.filter(b=>b.res==='W').length,l:dn.filter(b=>b.res==='L').length,pl:+pl.toFixed(2),bank:+z.bank.toFixed(2),roi:st?+(pl/st*100).toFixed(1):0}),
     Object.assign({name:'Tier 1 €1',desc:'ίδια κριτήρια, σταθερό €1'},fl(C.filter(c=>c.t1&&okO(c)))),
     Object.assign({name:'Tier 1 χωρίς όριο απόδοσης €1',desc:'ίδια κριτήρια, κάθε απόδοση'},fl(C.filter(c=>c.t1))),
-    Object.assign({name:'Σχεδόν: 3 από 4 €1',desc:'σκορ, δράση και κόκκινες εντάξει, 3 από τα 4 (xG, σουτ στην περιοχή, στην εστία, κόρνερ), απόδοση ≥1.85'},fl(C.filter(c=>base(c)&&c.nStat===3&&okO(c)))),
-    Object.assign({name:'Όλα με σωστό σκορ €1',desc:'κάθε 0-0/1-0/0-1/1-1 στο 45′-50′ με απόδοση ≥1.85, τυφλά'},fl(C.filter(c=>c.pass&&c.pass.sc&&okO(c))))];
+    Object.assign({name:'Σχεδόν: 3 από 4 €1',desc:'σκορ, δράση και κόκκινες εντάξει, 3 από τα 4 (xG, σουτ στην περιοχή, στην εστία, κόρνερ), απόδοση ≥1.60'},fl(C.filter(c=>base(c)&&c.nStat===3&&okO(c)))),
+    Object.assign({name:'Όλα με σωστό σκορ €1',desc:'κάθε 0-0/1-0/0-1/1-1 στο 45′-50′ με απόδοση ≥1.60, τυφλά'},fl(C.filter(c=>c.pass&&c.pass.sc&&okO(c))))];
   const all=Object.values(z.cand),nst=all.filter(c=>c.nost).length,ev=all.filter(c=>c.pass);
   const pr=k=>ev.length?+(ev.filter(c=>c.pass[k]).length/ev.length).toFixed(2):null;
   return{start:meta.start7,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats,
