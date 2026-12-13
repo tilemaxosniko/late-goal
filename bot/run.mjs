@@ -298,7 +298,9 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('📊 Μόνο με ζωντανά στατιστικά','μόνο όπου και το μοντέλο με σουτ, κόρνερ, xG και πίεση 10′ δείχνει value ≥5%, ¼ Kelly με αυτή την πιθανότητα',b=>b.ls!=null&&b.ls*b.odd-1>=0.05?{p:b.ls,odd:b.odd}:null),
   // v223 (user, 2026-12-13): loss-recovery staking on the «κλειστό ματς» bets, virtual only. Target = bank +€5; a loss raises the target by €5;
   // stake = what reaches the target at this odd, never above 10% of the bank (uncapped version went broke in 35% of reshuffles)
-  simRec('🛟 Κάλυψη ζημιάς · κλειστό ματς','διαφορά 0-1, ποντάρει όσο χρειάζεται για ταμείο +€5, κάθε χάσιμο ανεβάζει τον στόχο €5, όριο 10% του ταμείου',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1})];
+  simRec('🛟 Κάλυψη ζημιάς · κλειστό ματς','διαφορά 0-1, ποντάρει όσο χρειάζεται για ταμείο +€5, κάθε χάσιμο ανεβάζει τον στόχο €5, όριο 10% του ταμείου',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1}),
+  // v226 (user asked a shadow tuned for more wins, 2026-12-13): closed match (diff 0-1) AND (model P ≥70% OR ≥3 goals already). Retro 57 bets 77% (halves 74%/81%), picked among ~220 filters → expect a bit lower live
+  sim('🔮 Fable 5.2','κλειστό ματς (διαφορά 0-1) και επιπλέον μοντέλο ≥70% ή ήδη 3+ γκολ στο ματς, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1&&(b.p>=0.70||g[0]+g[1]>=3)?{p:b.p,odd:b.odd}:null})];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
