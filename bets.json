@@ -1,5 +1,5 @@
 {
- "updated": 1797162476217,
+ "updated": 1797162536062,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8715,10 +8715,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 57.65,
+  "bank": 55.65,
   "wins": 95,
   "losses": 107,
-  "pending": 4,
+  "pending": 6,
   "staked": 252.5,
   "bets": [
    {
@@ -14944,6 +14944,60 @@
     "min": 46,
     "res": null,
     "chk": 1797162415797
+   },
+   {
+    "id": 1797162537226,
+    "t": 1797162535526,
+    "fid": 1576564,
+    "ko": 1797159600000,
+    "h": "Farense",
+    "a": "Amarante",
+    "lg": "Portugal · Segunda Liga",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 2.09,
+    "api": 2.25,
+    "stake": 1,
+    "p": 0.41,
+    "pp": 0.3968,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1431,
+    "min": 45,
+    "res": null
+   },
+   {
+    "id": 1797162537227,
+    "t": 1797162535526,
+    "fid": 1576565,
+    "ko": 1797159600000,
+    "h": "Sporting CP B",
+    "a": "Academica",
+    "lg": "Portugal · Segunda Liga",
+    "ph": "HT",
+    "sc": "2-1",
+    "line": 4.5,
+    "odd": 1.84,
+    "api": 1.975,
+    "stake": 1,
+    "p": 0.4583,
+    "pp": 0.4546,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1567,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
@@ -15036,7 +15090,7 @@
     }
    ],
    "ht": {
-    "n": 233,
+    "n": 235,
     "settled": 229,
     "withOdds": 215,
     "hit": 0.485,
@@ -19566,16 +19620,16 @@
    }
   ],
   "gem": {
-   "seen": 193,
+   "seen": 195,
    "nostats": 43,
-   "checked": 150,
+   "checked": 152,
    "t1": 10,
    "passRate": {
     "sc": 0.71,
     "xg": 0.45,
-    "box": 0.62,
+    "box": 0.61,
     "sot": 0.59,
-    "cor": 0.5,
+    "cor": 0.51,
     "act": 0.73,
     "red": 0.97
    }
