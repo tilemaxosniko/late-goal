@@ -284,7 +284,7 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 .rbb .rbx{color:var(--mut);font-size:16px;padding:0 2px 0 6px}
 @keyframes rbg{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,0);border-color:rgba(29,185,84,.55)}50%{box-shadow:0 0 22px 5px rgba(29,185,84,.75);border-color:#b6ff1a}}
 .rbnow{color:#ffc61a;text-shadow:0 0 8px rgba(255,198,26,.45);font-size:1.35em;font-weight:800;line-height:1.1;margin-bottom:2px}
-.rbc{overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:none}.rbc::-webkit-scrollbar{display:none}.rbc>.rbb{scroll-snap-align:start;box-sizing:border-box}.rbc>.rbb+.rbb{margin-top:6px}.rbi{font:600 11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:right}
+.rbc{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:none}.rbc::-webkit-scrollbar{display:none}.rbc>.rbb{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}.rbc>.rbb+.rbb{margin-left:6px}.rbi{font:600 11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:right}
 #avG.bet{background:linear-gradient(135deg,#ffd84a,#ff9f1a)}#avG.bet b{font-size:22px}
 </style>
 </head>
@@ -630,8 +630,8 @@ function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT
 
 // v196 (user 2026-12-13): blinking bar at the top, under the LATE GOAL header, when the 65′-80′ robot places a bet, with the strategies it matches
 // (Κύρια, Κλειστό ματς διαφορά 0-1, Μόνο top 300) and their current ROI. Display only, from bets.json (≈1′ delay).
-// v208 (user): bars default to newest bet; after 30″ without touching, a scrolled bar returns to the newest
-const RBI={};setInterval(()=>{try{document.querySelectorAll('#rbB .rbc').forEach(c=>{if(c.scrollTop>0&&Date.now()-(RBI[c.dataset.k]||0)>30000)c.scrollTo({top:0,behavior:'smooth'})})}catch(_){}},3000);
+// v209 (user): swipe sideways for previous bets; after 30″ without touching, a bar returns to the newest
+const RBI={};setInterval(()=>{try{document.querySelectorAll('#rbB .rbc').forEach(c=>{if(c.scrollLeft>0&&Date.now()-(RBI[c.dataset.k]||0)>30000)c.scrollTo({left:0,behavior:'smooth'})})}catch(_){}},3000);
 function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.createElement('div');el.id='rbB';const hd=document.querySelector('header');hd.insertAdjacentElement('afterend',el)}
   // v200 (user): always one bar per robot with its LATEST qualifying bet; open = blinking, settled = won/lost
   const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null},lastN=(a,f)=>(a||[]).filter(f).sort((p,q)=>q.t-p.t).slice(0,11);
@@ -646,11 +646,11 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
     const chips=b.z2?['⚽ Μόνο 0-0 '+roi('Μόνο 0-0',2)].concat(b.min>=22?['⏱ 0-0 από 22′ '+roi('0-0 από 22′',2)]:[]):b.z5?['🎯 Value ≥5% '+roi('Μόνο με value ≥5%',1)]:['🤖 Κύρια '+roi('Κύρια')].concat(cl?['🔒 Κλειστό ματς '+roi('Κλειστό ματς (διαφορά 0-1)')]:[]).concat(tp?['🔥 Top 300 '+roi('Μόνο top 300')]:[]);
     const nm=b.z2?'🌓 17′-30′':b.z5?'🎯 Κυνηγός':'🤖 65′-80′',st=b.z5?1:b.stake,w=b.res==='W';
     const res=op?'':'<div class="rbr '+(w?'rbw':'rbl')+'">'+(w?'✅ Κερδήθηκε +'+eur(st*(b.odd-1)):'❌ Χάθηκε −'+eur(st))+'</div>';
-    return '<div class="rbb'+(op?'':' rbd '+(w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):(i?'':' · τελευταίο'))+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%':eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right"><div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+(n>1?'<div class="rbi">'+(i?'↑ ':'↕ ')+(i+1)+'/'+n+'</div>':'')+'</div></div>'};
-  const sv={};el.querySelectorAll('.rbc').forEach(c=>sv[c.dataset.k]=c.scrollTop);
+    return '<div class="rbb'+(op?'':' rbd '+(w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):(i?'':' · τελευταίο'))+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%':eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right"><div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+(n>1?'<div class="rbi">'+(i?'← ':'↔ ')+(i+1)+'/'+n+'</div>':'')+'</div></div>'};
+  const sv={};el.querySelectorAll('.rbc').forEach(c=>sv[c.dataset.k]=c.scrollLeft);
   const seen=LS.get('rbSeen',null),sn=Object.assign({},seen||{}),nw=[];G.forEach(g=>{const b=g.arr[0];if(b.none)return;if(seen&&!b.res&&b.t>(seen[g.k]||0)){nw.push(b);sv[g.k]=0}sn[g.k]=Math.max(sn[g.k]||0,b.t)});LS.set('rbSeen',sn);
   el.innerHTML=G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
-  el.querySelectorAll('.rbc').forEach(c=>{const ch=[...c.children],h=Math.max(...ch.map(x=>x.offsetHeight));ch.forEach(x=>x.style.minHeight=h+'px');c.style.height=h+'px';const k=c.dataset.k,u=()=>RBI[k]=Date.now();c.addEventListener('touchstart',u,{passive:true});c.addEventListener('touchmove',u,{passive:true});c.addEventListener('wheel',u,{passive:true});if(sv[k]&&Date.now()-(RBI[k]||0)<30000)c.scrollTop=sv[k]});
+  el.querySelectorAll('.rbc').forEach(c=>{const k=c.dataset.k,u=()=>RBI[k]=Date.now();c.addEventListener('touchstart',u,{passive:true});c.addEventListener('touchmove',u,{passive:true});c.addEventListener('wheel',u,{passive:true});if(sv[k]&&Date.now()-(RBI[k]||0)<30000)c.scrollLeft=sv[k]});
   nw.forEach(b=>{try{avBet(b)}catch(_){}});
   document.body.style.setProperty('--hdh',document.querySelector('header').offsetHeight+'px');
   el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
