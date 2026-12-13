@@ -277,6 +277,12 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 #tmS .tmh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#tmS .tmh img{width:34px;height:34px}#tmS .tmh b{font-size:19px}#tmS .tmx{margin-left:auto;background:none;border:1px solid var(--line,#2a3a30);color:var(--ink);border-radius:10px;padding:4px 10px;font-size:15px}
 #tmS h4{margin:14px 0 6px;font-size:14px;color:#c8f53b;letter-spacing:.02em}#tmS table{width:100%;border-collapse:collapse;font-size:14px}#tmS td{padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.06)}#tmS td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 #tmS .g{color:#1db954}#tmS .r{color:#ff6b5a}#tmS .tmv{display:flex;gap:8px;margin-top:4px}#tmS .tmv div{flex:1;text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 4px}#tmS .tmv em{display:block;font-style:normal;font-size:22px;font-weight:700}#tmS .tmv small{opacity:.75}
+#rbB{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:60;display:flex;flex-direction:column;gap:6px}
+.rbb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid #1db954;background:rgba(10,30,18,.96);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;animation:rbg 1.1s ease-in-out infinite;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rbb .rbm{flex:1;min-width:0}.rbb .rbt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbb .rbs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.rbb .rbs span{font-size:11px;padding:1px 6px;border-radius:7px;background:rgba(29,185,84,.22);color:#b6ff1a;white-space:nowrap}.rbb .rbo{font:800 18px var(--num);color:#b6ff1a;text-align:right;white-space:nowrap}
+.rbb .rbx{color:var(--mut);font-size:16px;padding:0 2px 0 6px}body.rbon #view{padding-bottom:calc(var(--rbh,0px) + 40px)}body.rbon #avB{bottom:calc(env(safe-area-inset-bottom) + 76px + var(--rbh,0px))}
+@keyframes rbg{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,0);border-color:rgba(29,185,84,.55)}50%{box-shadow:0 0 22px 5px rgba(29,185,84,.75);border-color:#b6ff1a}}
 </style>
 </head>
 <body>
@@ -618,7 +624,22 @@ ${live&&!done?(()=>{const q=realIdx(fx);const ai=aiP(fx);return q?`<div class="r
 <div class="det"><span>Γηπ ${pc(r.ph)}</span><span>Φιλ ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${tags.join('')}</div></div>`;
 }
 function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT&&BOT.bank;if(typeof v!=='number'){b.hidden=true;return}b.hidden=false;b.textContent='🤖 €'+Math.round(v);b.className='bkp '+(v>=(BOT.startBank||100)?'up':'dn');b.setAttribute('aria-pressed',tab==='bk')}catch(_){}}
-function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}
+
+// v196 (user 2026-12-13): blinking bar above the bottom menu when the 65′-80′ robot places a bet, with the strategies it matches
+// (Κύρια, Κλειστό ματς διαφορά 0-1, Μόνο top 300) and their current ROI. Display only, from bets.json (≈1′ delay).
+function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.createElement('div');el.id='rbB';document.body.appendChild(el)}
+  const H=LS.get('rbHide',{}),now=Date.now();const B=(BOT&&BOT.bets||[]).filter(b=>!b.res&&now-b.t<45*6e4&&!H[b.t]).sort((a,b)=>b.t-a.t).slice(0,3);
+  if(!B.length||tab==='set'){el.innerHTML='';document.body.classList.remove('rbon');return}
+  const roi=n=>{const x=(BOT.strats||[]).find(s=>s.name===n);return x&&x.roi!=null?Math.round(x.roi)+'%':''};
+  const t3x=b=>{if(!T3)return false;const c=String(b.lg||'').split(' · ')[0];return !!(T3.get(c+'|'+b.h)||T3.get(c+'|'+b.a))};
+  el.innerHTML=B.map(b=>{const g=String(b.sc||'').split('-').map(Number),cl=g.length===2&&Math.abs(g[0]-g[1])<=1,tp=t3x(b);
+    const fx=(S.live||[]).find(f=>f.teams.home.name===b.h&&f.teams.away.name===b.a),mn=fx?(fx.fixture.status.elapsed||b.min):b.min,sc=fx?(fx.goals.home??0)+'-'+(fx.goals.away??0):b.sc;
+    const chips=['🤖 Κύρια '+roi('Κύρια')].concat(cl?['🔒 Κλειστό ματς '+roi('Κλειστό ματς (διαφορά 0-1)')]:[]).concat(tp?['🔥 Top 300 '+roi('Μόνο top 300')]:[]);
+    return '<div class="rbb" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm"><div class="rbt"><b>🤖 Ρομπότ 65′-80′ έπαιξε</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut)">'+mn+'′ · '+esc(sc)+' · Over '+b.line+' · '+eur(b.stake)+' · Sporttip ≥ '+(b.odd*0.93).toFixed(2)+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div class="rbo">@'+(+b.odd).toFixed(2)+'</div><div class="rbx" data-rbh="'+b.t+'">✕</div></div>'}).join('');
+  document.body.classList.add('rbon');document.body.style.setProperty('--rbh',el.offsetHeight+'px');
+  el.querySelectorAll('[data-rbh]').forEach(x=>x.onclick=e=>{e.stopPropagation();const H2=LS.get('rbHide',{});H2[x.dataset.rbh]=1;for(const k in H2)if(now-k>864e5)delete H2[k];LS.set('rbHide',H2);rbBar()});
+  el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
+function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{rbBar()}catch(_){}
   $('thrBox').style.display=tab==='set'?'none':'flex';
   $('thrBox').innerHTML='<span>Γκολ μετά</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
   const v=$('view');
@@ -1903,7 +1924,7 @@ function gdSec(){gdLoad();const g=GD;if(!g||!g.last)return'';const ago=m=>m<1?'�
   <div class="small" style="margin:4px 0 8px;opacity:.85">Τελευταίος έλεγχος ${ago(mins)} · ${n24} έλεγχοι τις τελευταίες 24 ώρες (κάθε 15′)</div>
   ${(g.bad||[]).map(x=>`<div style="margin:2px 0;color:#ff8a8a">❌ ${esc2(x)}</div>`).join('')}${(g.ok||[]).map(x=>`<div style="margin:2px 0">✔️ ${esc2(x)}</div>`).join('')}
   <div style="margin:10px 0 2px;font-weight:700">Προβλήματα 7 ημερών (${L.length})</div>${inc}</div>`}
-async function botLoad(){if(Date.now()-botT<60000)return;botT=Date.now();try{const r=await fetch(BOT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;BOT=await r.json();LS.set('botc',BOT);bkPill();if(tab==='bk'||tab==='bt')render()}catch(_){}}
+async function botLoad(){if(Date.now()-botT<60000)return;botT=Date.now();try{const r=await fetch(BOT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;BOT=await r.json();LS.set('botc',BOT);bkPill();rbBar();if(tab==='bk'||tab==='bt')render()}catch(_){}}
 function botExtra(){if(!BOT.strats)return'';const sg=x=>(x>0.004?'+':x<-0.004?'−':'')+eur(Math.abs(x)).replace('−',''),cl=x=>x>0.004?'#1db954':x<-0.004?'var(--acc)':'var(--ink)';
   let o='';if(BOT.report)o+=`<div style="margin:6px 0 12px;padding:12px;border-radius:14px;border:1px solid #ffd23f;background:rgba(255,210,63,.08)"><b>📊 Αναφορά εβδομάδας</b><p style="margin:6px 0 0">${esc(BOT.report.rec)}</p><p class="note" style="margin:6px 0 0">Καλύτερη στρατηγική: ${esc(BOT.report.best)}${BOT.report.good.length?' · Καλές λίγκες: '+BOT.report.good.map(esc).join(', '):''}${BOT.report.bad.length?' · Κακές λίγκες: '+BOT.report.bad.map(esc).join(', '):''}</p></div>`;
   o+=`<p class="note" style="margin:10px 0 4px;font-weight:700">Σύγκριση στρατηγικών (ξεκινούν όλες από €100)</p><table><tr><th>Στρατηγική</th><th class="n">Ταμείο</th><th class="n">ROI</th><th class="n">Κ/Χ</th></tr>${BOT.strats.map(s=>`<tr><td>${esc(s.name)}<br><span class="note">${esc(s.desc)}</span></td><td class="n" style="color:${cl(s.pl)}">${eur(s.bank)}</td><td class="n" style="color:${cl(s.pl)}">${s.roi}%</td><td class="n">${s.w}/${s.l}</td></tr>`).join('')}</table>`;
