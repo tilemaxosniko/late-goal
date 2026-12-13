@@ -40,9 +40,10 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{globalThis.NG_MIN=1.01;cons
     try{const pr=predictRest(fx);if(pr>0&&pr<1)return{lam:+(-Math.log(1-pr)).toFixed(4),src:'md'}}catch(_){}return null};try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}const placed=[];
   // v236 (user): stake of a bet without value follows the match's attacking intensity over the last 15′ («Ζωντανό ή ψόφιο» index): dead or no stats 1%, warm 2%, hot 3% of the bank
   globalThis.aggOf=fx=>{try{const q=pulse15(fx);if(q&&!q.wait)return{ag:q.lvl===2?3:q.lvl===1?2:1,pu:q.idx}}catch(_){}return{ag:1,pu:null}};
-  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;const AG=aggOf(fx);const s=suggest(fx,v);let nv=0;
+  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;const AG=aggOf(fx);const s=suggest(fx,v);let nv=0,okv=s.ok;
     // v236 (user, 2026-12-13 «χωρίς value παντού»): value no longer decides. Without value ≥ minEdge the bet is still placed, stake by attacking intensity (nv:1). All other rules stay (suspicious odd, max odd, one per match, day limit)
     if(!s.ok){if(s.sus||!s.why||!s.why.length||s.why.some(w=>!/πλεονέκτημα κάτω/.test(w)))continue;const Bk=bank();let q=Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2);q=Math.min(q,Math.max(0,Math.floor((Bk-openStake())*2)/2));if(!(q>0))continue;s.stake=q;nv=1}
+    if(okv){const Bk=bank();let q=Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2);q=Math.min(q,Math.max(0,Math.floor((Bk-openStake())*2)/2));if(!(q>0))continue;s.stake=q} // value bets too: stake only from intensity (user 23:16)
     const b={id:Date.now()+placed.length,nv:nv||undefined,ag:AG.ag,pu:AG.pu,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null,ri:(()=>{try{const q=realIdx(fx);return q&&q.P!=null?+q.P:null}catch(_){return null}})(),sg:(()=>{try{const q=signals(fx);return q?q.sc:null}catch(_){return null}})(),ai:(()=>{try{const q=aiP(fx);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
@@ -163,11 +164,11 @@ async function zone45(open){const B4=LS.get('bets4',[]),B5=LS.get('bets5',[]),p4
   if(open)for(const fx of S.live){const st=fx.fixture.status;if(st.short!=='2H')continue;const el=st.elapsed||0,mn=el+(st.extra||0);let v;try{v=valueOf(fx)}catch(_){continue}if(!v||v.sus)continue;
     // 👯 Twin: exactly the user's real «½ Kelly μικτής πιθανότητας» (v138): 65'-80', value ≥15% on Sporttip odd (API × 0.93), skip >40%, odds 1.40-4.00, ½ Kelly of 50/50 model+market, cap 20%
     if(el>=65&&el<=69&&!B4.some(b=>b.fid===fx.fixture.id)){const mx=mixCalc(fx,v);
-      if(mx.vS<=SUS_EDGE&&mx.so>1.01&&mx.so<=4){const Bk=bankOf(B4),nv4=!(mx.vS*100>=MIX.min),AG=aggOf(fx);if(Bk>0){let s=Math.max(0.5,Math.round(Bk*(nv4?AG.ag:mx.pct)/100*2)/2);s=Math.min(s,Math.max(0,Math.floor((Bk-openOf(B4))*2)/2));
-        if(s>0){const b=Object.assign(base(fx,v,el),{id:Date.now()+p4.length+1300,odd:mx.so,stake:s,edge:mx.vS,pm:mx.pm,pk:mx.pk,pct:nv4?AG.ag:mx.pct,nv:nv4?1:undefined,ag:AG.ag,pu:AG.pu});B4.push(b);p4.push(b)}}}}
+      if(mx.vS<=SUS_EDGE&&mx.so>1.01&&mx.so<=4){const Bk=bankOf(B4),nv4=!(mx.vS*100>=MIX.min),AG=aggOf(fx);if(Bk>0){let s=Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2);s=Math.min(s,Math.max(0,Math.floor((Bk-openOf(B4))*2)/2));
+        if(s>0){const b=Object.assign(base(fx,v,el),{id:Date.now()+p4.length+1300,odd:mx.so,stake:s,edge:mx.vS,pm:mx.pm,pk:mx.pk,pct:AG.ag,nv:nv4?1:undefined,ag:AG.ag,pu:AG.pu});B4.push(b);p4.push(b)}}}}
     // 🎯 Hunter: 65'-69' (v235, user; was 80'-88'), score difference exactly 1, Over goals+0.5, odds 1.40-4.00, flat €1 (tests the pattern itself, not the model)
     const d=Math.abs((fx.goals.home||0)-(fx.goals.away||0));
-    if(el>=65&&el<=69&&d===1&&v.odd>1.01&&v.odd<=4&&!B5.some(b=>b.fid===fx.fixture.id)){const Bk=bankOf(B5);if(Bk>=1){const b=Object.assign(base(fx,v,el),{id:Date.now()+p5.length+1700,odd:v.odd,stake:1,edge:v.edge});B5.push(b);p5.push(b)}}}
+    if(el>=65&&el<=69&&d===1&&v.odd>1.01&&v.odd<=4&&!B5.some(b=>b.fid===fx.fixture.id)){const Bk=bankOf(B5),AG=aggOf(fx);if(Bk>=1){const b=Object.assign(base(fx,v,el),{id:Date.now()+p5.length+1700,odd:v.odd,stake:Math.min(Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2),Bk),edge:v.edge,ag:AG.ag,pu:AG.pu});B5.push(b);p5.push(b)}}}
   LS.set('bets4',B4);LS.set('bets5',B5);return{z4:{bets:B4,placed:p4,bank:bankOf(B4)},z5:{bets:B5,placed:p5,bank:bankOf(B5)}}}
 async function zone3(open3){const B3=LS.get('bets3',[]),placed=[];
   const pl3=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bank3=()=>100+B3.reduce((a,b)=>a+pl3(b),0);
@@ -204,7 +205,7 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     if(!best)continue;let p;try{const r=predict(fx,true);p=LateModel.compute(Object.assign({},r.o,{h1:true,all:false,wh:1,wa:1})).any}catch(_){continue}
     const edge=p*best.odd-1;if(edge>SUS_EDGE||best.odd>4)continue;const nv2=edge<0.05,AG=aggOf(fx);
     if(B1.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank1();if(Bk<=0)continue;
-    let s=nv2?Bk*AG.ag/100:Math.min(Bk*0.25*Math.max(0,edge/(best.odd-1)),Bk*0.10);s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
+    let s=Bk*AG.ag/100;s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
     const b={id:Date.now()+placed.length+500,nv:nv2?1:undefined,ag:AG.ag,pu:AG.pu,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null,ai:(()=>{try{const q=aiP(fx,true);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     B1.push(b);placed.push(b)}
   LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
@@ -277,14 +278,14 @@ const isG5=b=>G5S.has(b.lg+'|'+b.h)||G5S.has(b.lg+'|'+b.a);
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 // v224 (user): per-strategy P/L of the current Zurich day (bets placed today) → strat.day
 const DAY0=(()=>{const n=Date.now(),z=new Date(new Date(n).toLocaleString('en-US',{timeZone:'Europe/Zurich'}));return n-(z.getHours()*3600+z.getMinutes()*60+z.getSeconds())*1000})();
-// v236: a bet without value (b.nv) is staked by attacking intensity (b.ag % of this strategy's bank) instead of Kelly
-const kv=(b,x)=>b.nv?{pc:(b.ag||1)/100,odd:b.odd}:Object.assign({p:b.p,odd:b.odd},x||{});
+// v236: every bet from v236 on (it carries b.ag) is staked by attacking intensity (b.ag % of this strategy's bank) instead of Kelly
+const kv=(b,x)=>b.ag?{pc:(b.ag||1)/100,odd:b.odd}:Object.assign({p:b.p,odd:b.odd},x||{});
 function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
   const stake=q.pc?Math.min(rd(B*q.pc),B):q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;sk.push([b.t,+stake.toFixed(2)]);
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;{const x=b.res==='W'?stake*(q.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl}}
 function simSw(name,desc,pick,arr){let B=100,pk=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
-  const p=0.5*b.p+0.5/(b.odd*1.05);let f=b.nv?(b.ag||1)/100:Math.min(0.5*Math.max(0,(p*b.odd-1)/(b.odd-1)),0.10);const brk=B<pk*0.9;if(brk)f*=0.5;const stake=+(B*f).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
+  const p=0.5*b.p+0.5/(b.odd*1.05);let f=b.ag?b.ag/100:Math.min(0.5*Math.max(0,(p*b.odd-1)/(b.odd-1)),0.10);const brk=B<pk*0.9;if(brk)f*=0.5;const stake=+(B*f).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
   const x=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}if(B>pk)pk=B}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl,pk:+pk.toFixed(2),brk:B<pk*0.9?1:0}}
 function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
@@ -347,7 +348,7 @@ const strats4=[sim('Κύρια','½ Kelly μικτής πιθανότητας, �
   sim('Με απόδοση API','ίδια ποσά, αν έπαιρνες την απόδοση του API αντί για Sporttip',b=>({flat:b.stake,odd:b.api||b.odd}),z4.bets),
   sim('Με το παλιό όριο απόδοσης (≥1.40)','ίδια στοιχήματα, μόνο με απόδοση Sporttip 1.40 και πάνω',b=>b.odd>=1.4?{flat:b.stake,odd:b.odd}:null,z4.bets),
   sim('Μόνο με value ≥15% (παλιός κανόνας)','μόνο όσα είχαν value 15% και πάνω στη μικτή πιθανότητα (ο κανόνας πριν τη v236)',b=>!b.nv?{flat:b.stake,odd:b.odd}:null,z4.bets)];
-const strats5=[sim('Κύρια','σταθερό €1 σε κάθε ματς με διαφορά 1 γκολ στο 65′-69′ (έως v234: 80′-88′)',b=>({flat:1,odd:b.odd}),z5.bets),sim('Απόδοση Sporttip −7%','ίδια στοιχήματα, €1, με 7% χαμηλότερη απόδοση',b=>({flat:1,odd:b.odd*SPT_F}),z5.bets),
+const strats5=[sim('Κύρια','κάθε ματς με διαφορά 1 γκολ στο 65′-69′, ποσό 1-3% ανάλογα με την επιθετικότητα των τελευταίων 15′ (έως v235: σταθερό €1)',b=>({flat:b.stake||1,odd:b.odd}),z5.bets),sim('Απόδοση Sporttip −7%','ίδια στοιχήματα, €1, με 7% χαμηλότερη απόδοση',b=>({flat:1,odd:b.odd*SPT_F}),z5.bets),
   sim('Μόνο με value ≥5%','μόνο όπου και το μοντέλο βλέπει value, ¼ Kelly',b=>b.p*b.odd-1>=EDGE?{p:b.p,odd:b.odd}:null,z5.bets),
   sim('Μόνο 1-0 / 0-1','μόνο όταν έχει μπει ένα γκολ συνολικά',b=>b.sc==='1-0'||b.sc==='0-1'?{flat:1,odd:b.odd}:null,z5.bets),
   sim('Με το παλιό όριο απόδοσης (≥1.40)','ίδια στοιχήματα €1, μόνο με απόδοση 1.40 και πάνω',b=>b.odd>=1.4?{flat:1,odd:b.odd}:null,z5.bets)];
