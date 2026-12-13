@@ -1,5 +1,5 @@
 {
- "updated": 1797166962737,
+ "updated": 1797167019562,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -9021,10 +9021,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 57.84,
+  "bank": 56.84,
   "wins": 100,
   "losses": 111,
-  "pending": 4,
+  "pending": 5,
   "staked": 261.5,
   "bets": [
    {
@@ -15525,6 +15525,34 @@
     "min": 48,
     "res": null,
     "chk": 1797166910104
+   },
+   {
+    "id": 1797167021021,
+    "t": 1797167019321,
+    "fid": 1560101,
+    "ko": 1797163200000,
+    "h": "Sigma Olomouc",
+    "a": "Slovácko",
+    "lg": "Czech-Republic · Czech Liga",
+    "ph": "HT",
+    "sc": "1-2",
+    "line": 4.5,
+    "odd": 1.77,
+    "api": 1.9,
+    "stake": 1,
+    "p": 0.4891,
+    "pp": 0.4834,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1343,
+    "min": 46,
+    "res": null,
+    "chk": 1797167019321
    }
   ],
   "cand": {
