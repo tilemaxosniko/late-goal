@@ -2,7 +2,7 @@
 // with a separate virtual bankroll, "Έξυπνο ποντάρισμα" (¼ Kelly, cap 3%), and the app's rules (suggest()).
 // State (bot's own "localStorage") lives in bot-data/state.json; public results in bot-data/bets.json.
 // The API key comes ONLY from the API_FOOTBALL_KEY secret and is never written to disk.
-import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import {zone6,summary as sum6,summary9,summary10,summary11,summary12,summary13} from './pg2h.mjs';import {zone7,summary7,zone8,summary8} from './gem.mjs';
+import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import {zone6,summary as sum6,summary9,summary10,summary11,summary12,summary13} from './pg2h.mjs';import {zone7,summary7,zone8,summary8} from './gem.mjs';import {lsFill} from './lstats.mjs';
 const ROOT=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const DATA=process.env.BOT_DATA||path.join(ROOT,'bot-data');
 const KEY=process.env.API_FOOTBALL_KEY||'';const DAYS=+(process.env.BOT_DAYS||7);
@@ -273,6 +273,7 @@ function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;for(const b o
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;if(b.res==='W'){w++;B+=stake*(q.odd-1)}else{l++;B-=stake}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0}}
+try{const L=JSON.parse(fs.readFileSync(path.join(DATA,'ai-model.json'),'utf8')).live;const C=JSON.parse(store.lsc||'{}');const n=lsFill(DATA,r.bets,L,C);store.lsc=JSON.stringify(C);if(n)console.log('live-stats P filled',n)}catch(e){console.log('lsFill failed',e.message)}
 const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd})),
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null),
@@ -285,7 +286,9 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('Κλειστό ματς €1','διαφορά 0-1, σταθερό €1',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{flat:1,odd:b.odd}:null}),
   // v193 user: compare half Kelly (cap 10%)
   sim('½ Kelly','ίδια στοιχήματα, μισό Kelly, όριο 10%',b=>({p:b.p,odd:b.odd,kf:0.5,cap:0.10})),
-  sim('½ Kelly · κλειστό ματς','διαφορά 0-1, μισό Kelly, όριο 10%',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{p:b.p,odd:b.odd,kf:0.5,cap:0.10}:null})];
+  sim('½ Kelly · κλειστό ματς','διαφορά 0-1, μισό Kelly, όριο 10%',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{p:b.p,odd:b.odd,kf:0.5,cap:0.10}:null}),
+  // v195 user: 📊 model with live stats (shots, SoT, corners, xG, last-10' pressure) must also see value ≥5%
+  sim('📊 Μόνο με ζωντανά στατιστικά','μόνο όπου και το μοντέλο με σουτ, κόρνερ, xG και πίεση 10′ δείχνει value ≥5%, ¼ Kelly με αυτή την πιθανότητα',b=>b.ls!=null&&b.ls*b.odd-1>=0.05?{p:b.ls,odd:b.odd}:null)];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
