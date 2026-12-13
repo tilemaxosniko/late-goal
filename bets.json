@@ -1,5 +1,5 @@
 {
- "updated": 1797163435426,
+ "updated": 1797163495853,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8753,10 +8753,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 53.65,
+  "bank": 52.65,
   "wins": 95,
   "losses": 107,
-  "pending": 8,
+  "pending": 9,
   "staked": 252.5,
   "bets": [
    {
@@ -15094,6 +15094,33 @@
     "min": 45,
     "res": null,
     "chk": 1797163434946
+   },
+   {
+    "id": 1797163497043,
+    "t": 1797163495343,
+    "fid": 1553256,
+    "ko": 1797160500000,
+    "h": "Korona Kielce",
+    "a": "Jagiellonia",
+    "lg": "Poland · Ekstraklasa",
+    "ph": "HT",
+    "sc": "1-1",
+    "line": 3.5,
+    "odd": 1.84,
+    "api": 1.975,
+    "stake": 1,
+    "p": 0.4679,
+    "pp": 0.4692,
+    "der": 0,
+    "est": null,
+    "fav": "level",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1391,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
@@ -15186,7 +15213,7 @@
     }
    ],
    "ht": {
-    "n": 239,
+    "n": 240,
     "settled": 229,
     "withOdds": 215,
     "hit": 0.485,
@@ -19623,10 +19650,10 @@
   "start": 1797050207324,
   "end": 1798259807324,
   "open": true,
-  "bank": 90,
+  "bank": 88,
   "wins": 0,
   "losses": 5,
-  "pending": 0,
+  "pending": 1,
   "staked": 10,
   "bets": [
    {
@@ -19773,6 +19800,32 @@
     "chk": 1797111448603,
     "g2": 1,
     "fs": "1-0 / 2-0"
+   },
+   {
+    "id": 1797163497389,
+    "t": 1797163495589,
+    "fid": 1553256,
+    "ko": 1797160500000,
+    "h": "Korona Kielce",
+    "a": "Jagiellonia",
+    "lg": "Poland · Ekstraklasa",
+    "sc": "1-1",
+    "line": 3.5,
+    "odd": 1.84,
+    "api": 1.975,
+    "der": 0,
+    "est": null,
+    "stake": 2,
+    "min": 45,
+    "st": {
+     "xg": 1.42,
+     "box": 11,
+     "sot": 4,
+     "cor": 5
+    },
+    "act": null,
+    "tier": 1,
+    "res": null
    }
   ],
   "strats": [
@@ -19782,7 +19835,7 @@
     "w": 0,
     "l": 5,
     "pl": -10,
-    "bank": 90,
+    "bank": 88,
     "roi": -100
    },
    {
@@ -19841,14 +19894,14 @@
    }
   ],
   "gem": {
-   "seen": 199,
+   "seen": 200,
    "nostats": 43,
-   "checked": 156,
-   "t1": 10,
+   "checked": 157,
+   "t1": 11,
    "passRate": {
     "sc": 0.71,
-    "xg": 0.44,
-    "box": 0.6,
+    "xg": 0.45,
+    "box": 0.61,
     "sot": 0.59,
     "cor": 0.51,
     "act": 0.74,
@@ -20191,15 +20244,15 @@
    }
   ],
   "lg": {
-   "seen": 192,
+   "seen": 193,
    "nostats": 37,
    "nobase": 15,
-   "checked": 139,
+   "checked": 140,
    "t1": 12,
    "t2": 0,
    "passRate": {
     "sc": 0.69,
-    "box": 0.67,
+    "box": 0.66,
     "sot": 0.48,
     "cor": 0.54,
     "pos": 0.72,
@@ -20239,7 +20292,7 @@
    "act": 0.612
   },
   "since": 1796732876125,
-  "pend": 3
+  "pend": 4
  },
  "stp": {
   "n": 366,
