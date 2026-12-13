@@ -275,6 +275,10 @@ function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;sk.push([b.t,+stake.toFixed(2)]);
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;{const x=b.res==='W'?stake*(q.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl}}
+function simSw(name,desc,pick,arr){let B=100,pk=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
+  const p=0.5*b.p+0.5/(b.odd*1.05);let f=Math.min(0.5*Math.max(0,(p*b.odd-1)/(b.odd-1)),0.10);const brk=B<pk*0.9;if(brk)f*=0.5;const stake=+(B*f).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
+  const x=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}if(B>pk)pk=B}
+  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl,pk:+pk.toFixed(2),brk:B<pk*0.9?1:0}}
 function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
   const stake=+Math.min(Math.ceil((T-B)/(b.odd-1)*100)/100,cap*B).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
   if(b.t>=DAY0){dy+=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')dw++;else dl++}
@@ -300,7 +304,10 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   // stake = what reaches the target at this odd, never above 10% of the bank (uncapped version went broke in 35% of reshuffles)
   simRec('🛟 Κάλυψη ζημιάς · κλειστό ματς','διαφορά 0-1, ποντάρει όσο χρειάζεται για ταμείο +€5, κάθε χάσιμο ανεβάζει τον στόχο €5, όριο 10% του ταμείου',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1}),
   // v226 (user asked a shadow tuned for more wins, 2026-12-13): closed match (diff 0-1) AND (model P ≥70% OR ≥3 goals already). Retro 57 bets 77% (halves 74%/81%), picked among ~220 filters → expect a bit lower live
-  sim('🔮 Fable 5.2','κλειστό ματς (διαφορά 0-1) και επιπλέον μοντέλο ≥70% ή ήδη 3+ γκολ στο ματς, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1&&(b.p>=0.70||g[0]+g[1]>=3)?{p:b.p,odd:b.odd}:null})];
+  sim('🔮 Fable 5.2','κλειστό ματς (διαφορά 0-1) και επιπλέον μοντέλο ≥70% ή ήδη 3+ γκολ στο ματς, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1&&(b.p>=0.70||g[0]+g[1]>=3)?{p:b.p,odd:b.odd}:null}),
+  // v227 (user, 2026-12-13): same bets as Fable 5.2 with protective bankroll rules: ½ Kelly on mixed P (50% model + 50% market 1/(odd×1.05)), cap 10%,
+  // and half stake while the bank is ≥10% below its peak. Bootstrap: worst drawdown 20% vs 34% (¼ Kelly) if hit rate falls to 67%
+  simSw('🇨🇭 Fable 5.2 swiss','ίδια στοιχήματα με το Fable 5.2, ½ Kelly σε μικτή πιθανότητα (μισό μοντέλο, μισή αγορά), όριο 10%, μισό ποντάρισμα όταν το ταμείο είναι 10% κάτω από την κορυφή του',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1&&(b.p>=0.70||g[0]+g[1]>=3)})];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
