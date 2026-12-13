@@ -284,6 +284,7 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 .rbb .rbx{color:var(--mut);font-size:16px;padding:0 2px 0 6px}
 @keyframes rbg{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,0);border-color:rgba(29,185,84,.55)}50%{box-shadow:0 0 22px 5px rgba(29,185,84,.75);border-color:#b6ff1a}}
 .rbnow{color:#ffc61a;text-shadow:0 0 8px rgba(255,198,26,.45);font-size:1.35em;font-weight:800;line-height:1.1;margin-bottom:2px}
+.rbc{overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:none}.rbc::-webkit-scrollbar{display:none}.rbc>.rbb{scroll-snap-align:start;box-sizing:border-box}.rbc>.rbb+.rbb{margin-top:6px}.rbi{font:600 11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:right}
 </style>
 </head>
 <body>
@@ -630,19 +631,22 @@ function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT
 // (Κύρια, Κλειστό ματς διαφορά 0-1, Μόνο top 300) and their current ROI. Display only, from bets.json (≈1′ delay).
 function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.createElement('div');el.id='rbB';const hd=document.querySelector('header');hd.insertAdjacentElement('afterend',el)}
   // v200 (user): always one bar per robot with its LATEST qualifying bet; open = blinking, settled = won/lost
-  const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null};
-  const B=[];if(BOT){const d=last(BOT.z5&&BOT.z5.bets,b=>b.p*b.odd-1>=0.05&&b.res!=='V');B.push(Object.assign({z5:1},d||{none:1}));const a=last(BOT.bets,b=>b.res!=='V');B.push(a||{none:1});const c=last(BOT.z2&&BOT.z2.bets,b=>b.sc==='0-0'&&b.res!=='V');B.push(Object.assign({z2:1},c||{none:1}))}
-  if(!B.length||tab==='set'){el.innerHTML='';return}
+  const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null},lastN=(a,f)=>(a||[]).filter(f).sort((p,q)=>q.t-p.t).slice(0,11);
+  const G=[];if(BOT){const mk=(k,fl,a)=>G.push({k,arr:a.length?a.map(b=>Object.assign({},fl,b)):[Object.assign({none:1},fl)]});mk('z5',{z5:1},lastN(BOT.z5&&BOT.z5.bets,b=>b.p*b.odd-1>=0.05&&b.res!=='V'));mk('z1',{},lastN(BOT.bets,b=>b.res!=='V'));mk('z2',{z2:1},lastN(BOT.z2&&BOT.z2.bets,b=>b.sc==='0-0'&&b.res!=='V'))}
+  if(!G.length||tab==='set'){el.innerHTML='';return}
   const roi=(n,z)=>{const x=((z===2?BOT.z2.strats:z?BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===n);return x&&x.roi!=null?Math.round(x.roi)+'%':''};
   const t3x=b=>{if(!T3)return false;const c=String(b.lg||'').split(' · ')[0];return !!(T3.get(c+'|'+b.h)||T3.get(c+'|'+b.a))};
   const ago=t=>{const m=Math.round((now-t)/6e4);return m<60?'πριν '+m+'′':m<1440?'πριν '+Math.round(m/60)+' ώρ.':new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'})};
-  el.classList.toggle('rbst',B.some(b=>!b.res&&!b.none));
-  el.innerHTML=B.map(b=>{if(b.none)return '<div class="rbb rbd rbe"><div class="rbm"><div class="rbt"><b>'+(b.z2?'🌓 17′-30′':b.z5?'🎯 Κυνηγός':'🤖 65′-80′')+'</b> · δεν έχει παίξει ακόμα</div></div></div>';const g=String(b.sc||'').split('-').map(Number),cl=g.length===2&&Math.abs(g[0]-g[1])<=1,tp=t3x(b),op=!b.res;
+  el.classList.toggle('rbst',G.some(g=>{const b=g.arr[0];return !b.res&&!b.none}));
+  const card=(b,i,n)=>{if(b.none)return '<div class="rbb rbd rbe"><div class="rbm"><div class="rbt"><b>'+(b.z2?'🌓 17′-30′':b.z5?'🎯 Κυνηγός':'🤖 65′-80′')+'</b> · δεν έχει παίξει ακόμα</div></div></div>';const g=String(b.sc||'').split('-').map(Number),cl=g.length===2&&Math.abs(g[0]-g[1])<=1,tp=t3x(b),op=!b.res;
     const fx=op?(S.live||[]).find(f=>f.teams.home.name===b.h&&f.teams.away.name===b.a):null,st0=fx?fx.fixture.status:null,nowM=st0?(st0.short==='HT'?'Ημίχρονο':(st0.elapsed||b.min)+(st0.extra?'+'+st0.extra:'')+'′'):'',mn=b.min,sc=fx?(fx.goals.home??0)+'-'+(fx.goals.away??0):b.sc;
     const chips=b.z2?['⚽ Μόνο 0-0 '+roi('Μόνο 0-0',2)].concat(b.min>=22?['⏱ 0-0 από 22′ '+roi('0-0 από 22′',2)]:[]):b.z5?['🎯 Value ≥5% '+roi('Μόνο με value ≥5%',1)]:['🤖 Κύρια '+roi('Κύρια')].concat(cl?['🔒 Κλειστό ματς '+roi('Κλειστό ματς (διαφορά 0-1)')]:[]).concat(tp?['🔥 Top 300 '+roi('Μόνο top 300')]:[]);
     const nm=b.z2?'🌓 17′-30′':b.z5?'🎯 Κυνηγός':'🤖 65′-80′',st=b.z5?1:b.stake,w=b.res==='W';
     const res=op?'':'<div class="rbr '+(w?'rbw':'rbl')+'">'+(w?'✅ Κερδήθηκε +'+eur(st*(b.odd-1)):'❌ Χάθηκε −'+eur(st))+'</div>';
-    return '<div class="rbb'+(op?'':' rbd '+(w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):' · τελευταίο')+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%':eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right"><div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+'</div></div>'}).join('');
+    return '<div class="rbb'+(op?'':' rbd '+(w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):(i?'':' · τελευταίο'))+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%':eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right"><div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+(n>1?'<div class="rbi">'+(i?'↑ ':'↕ ')+(i+1)+'/'+n+'</div>':'')+'</div></div>'};
+  const sv={};el.querySelectorAll('.rbc').forEach(c=>sv[c.dataset.k]=c.scrollTop);
+  el.innerHTML=G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
+  el.querySelectorAll('.rbc').forEach(c=>{const ch=[...c.children],h=Math.max(...ch.map(x=>x.offsetHeight));ch.forEach(x=>x.style.minHeight=h+'px');c.style.height=h+'px';if(sv[c.dataset.k])c.scrollTop=sv[c.dataset.k]});
   document.body.style.setProperty('--hdh',document.querySelector('header').offsetHeight+'px');
   el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
 function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{rbBar()}catch(_){}
