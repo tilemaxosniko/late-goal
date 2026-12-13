@@ -286,6 +286,7 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 .rbnow{color:#ffc61a;text-shadow:0 0 8px rgba(255,198,26,.45);font-size:1.35em;font-weight:800;line-height:1.1;margin-bottom:2px}
 .rbc{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:none}.rbc::-webkit-scrollbar{display:none}.rbc>.rbb{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}.rbc>.rbb+.rbb{margin-left:6px}.rbi{font:600 11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:right}
 #avG.bet{background:linear-gradient(135deg,#ffd84a,#ff9f1a)}#avG.bet b{font-size:22px}
+header.rbhd{animation:hdg 1.1s ease-in-out infinite}@keyframes hdg{0%,100%{background-color:rgba(6,18,12,.72);box-shadow:0 0 0 0 rgba(29,185,84,0);border-bottom-color:var(--line)}50%{background-color:rgba(20,70,38,.9);box-shadow:0 0 24px 4px rgba(29,185,84,.7);border-bottom-color:#b6ff1a}}
 </style>
 </head>
 <body>
@@ -636,6 +637,7 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
   // v200 (user): always one bar per robot with its LATEST qualifying bet; open = blinking, settled = won/lost
   const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null},lastN=(a,f)=>(a||[]).filter(f).sort((p,q)=>q.t-p.t).slice(0,11);
   const G=[];if(BOT){const mk=(k,fl,a)=>G.push({k,arr:a.length?a.map(b=>Object.assign({},fl,b)):[Object.assign({none:1},fl)]});mk('z5',{z5:1},lastN(BOT.z5&&BOT.z5.bets,b=>b.p*b.odd-1>=0.05&&b.res!=='V'));mk('z1',{},lastN(BOT.bets,b=>b.res!=='V'));mk('z2',{z2:1},lastN(BOT.z2&&BOT.z2.bets,b=>b.sc==='0-0'&&b.res!=='V'))}
+  const hdOn=G.some(g=>{const b=g.arr[0];return !b.res&&!b.none});try{document.querySelector('header').classList.toggle('rbhd',hdOn&&tab!=='set')}catch(_){}
   if(!G.length||tab==='set'){el.innerHTML='';return}
   const roi=(n,z)=>{const x=((z===2?BOT.z2.strats:z?BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===n);return x&&x.roi!=null?Math.round(x.roi)+'%':''};
   const t3x=b=>{if(!T3)return false;const c=String(b.lg||'').split(' · ')[0];return !!(T3.get(c+'|'+b.h)||T3.get(c+'|'+b.a))};
