@@ -295,7 +295,11 @@ const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75
 const strats2=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd}),z.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z.bets),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z.bets),
   sim('Μόνο με AI','μόνο όπου και το 🤖 AI δείχνει value ≥'+Math.round(AI_EDGE*100)+'%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12',b=>b.ai!=null&&b.ai*b.odd-1>=AI_EDGE?{p:b.ai,odd:b.odd}:null,z.bets),
-  sim('Μόνο top 300','ίδιοι κανόνες με την Κύρια, μόνο όταν παίζει ομάδα από το top 300 γκολ 70\'-90\'',b=>isT3(b)?{p:b.p,odd:b.odd}:null,z.bets)];
+  sim('Μόνο top 300','ίδιοι κανόνες με την Κύρια, μόνο όταν παίζει ομάδα από το top 300 γκολ 70\'-90\'',b=>isT3(b)?{p:b.p,odd:b.odd}:null,z.bets),
+  // v198 user: only 0-0 (Over 0.5 1st half), and 0-0 from 22'
+  sim('Μόνο 0-0','μόνο όταν είναι 0-0 (Over 0,5 α′ ημιχρόνου), ¼ Kelly',b=>b.sc==='0-0'?{p:b.p,odd:b.odd}:null,z.bets),
+  sim('0-0 από 22′','μόνο 0-0 και λεπτό 22′-30′, ¼ Kelly',b=>b.sc==='0-0'&&b.min>=22?{p:b.p,odd:b.odd}:null,z.bets),
+  sim('Μόνο 0-0 €1','μόνο 0-0, σταθερό €1',b=>b.sc==='0-0'?{flat:1,odd:b.odd}:null,z.bets)];
 const an2={lg:groups(b=>b.lg,z.bets),min:groups(b=>b.min<=21?"17'-21'":b.min<=26?"22'-26'":"27'-30'",z.bets),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00',z.bets)};
 const strats3=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd}),z3.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z3.bets),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z3.bets),
