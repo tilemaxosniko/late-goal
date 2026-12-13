@@ -630,7 +630,7 @@ function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT
 function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.createElement('div');el.id='rbB';const hd=document.querySelector('header');hd.insertAdjacentElement('afterend',el)}
   // v200 (user): always one bar per robot with its LATEST qualifying bet; open = blinking, settled = won/lost
   const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null};
-  const B=[];if(BOT){const a=last(BOT.bets,b=>b.res!=='V');B.push(a||{none:1});const c=last(BOT.z2&&BOT.z2.bets,b=>b.sc==='0-0'&&b.res!=='V');B.push(Object.assign({z2:1},c||{none:1}));const d=last(BOT.z5&&BOT.z5.bets,b=>b.p*b.odd-1>=0.05&&b.res!=='V');B.push(Object.assign({z5:1},d||{none:1}))}
+  const B=[];if(BOT){const d=last(BOT.z5&&BOT.z5.bets,b=>b.p*b.odd-1>=0.05&&b.res!=='V');B.push(Object.assign({z5:1},d||{none:1}));const a=last(BOT.bets,b=>b.res!=='V');B.push(a||{none:1});const c=last(BOT.z2&&BOT.z2.bets,b=>b.sc==='0-0'&&b.res!=='V');B.push(Object.assign({z2:1},c||{none:1}))}
   if(!B.length||tab==='set'){el.innerHTML='';return}
   const roi=(n,z)=>{const x=((z===2?BOT.z2.strats:z?BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===n);return x&&x.roi!=null?Math.round(x.roi)+'%':''};
   const t3x=b=>{if(!T3)return false;const c=String(b.lg||'').split(' · ')[0];return !!(T3.get(c+'|'+b.h)||T3.get(c+'|'+b.a))};
