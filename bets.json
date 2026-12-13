@@ -1,5 +1,5 @@
 {
- "updated": 1797169637934,
+ "updated": 1797169697907,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -9078,10 +9078,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 52.68,
+  "bank": 51.68,
   "wins": 101,
   "losses": 113,
-  "pending": 8,
+  "pending": 9,
   "staked": 264.5,
   "bets": [
    {
@@ -15785,6 +15785,33 @@
     "min": 46,
     "res": null,
     "chk": 1797169579183
+   },
+   {
+    "id": 1797169699384,
+    "t": 1797169697684,
+    "fid": 1555100,
+    "ko": 1797166800000,
+    "h": "Neuchatel Xamax FC",
+    "a": "FC WIL 1900",
+    "lg": "Switzerland · Challenge League",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.93,
+    "api": 2.075,
+    "stake": 1,
+    "p": 0.4937,
+    "pp": 0.5291,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0472,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
@@ -15877,7 +15904,7 @@
     }
    ],
    "ht": {
-    "n": 250,
+    "n": 254,
     "settled": 242,
     "withOdds": 228,
     "hit": 0.488,
@@ -21157,15 +21184,15 @@
    }
   ],
   "gem": {
-   "seen": 210,
-   "nostats": 45,
-   "checked": 165,
+   "seen": 214,
+   "nostats": 46,
+   "checked": 168,
    "t1": 11,
    "passRate": {
     "sc": 0.71,
     "xg": 0.45,
-    "box": 0.61,
-    "sot": 0.58,
+    "box": 0.6,
+    "sot": 0.57,
     "cor": 0.52,
     "act": 0.73,
     "red": 0.96
