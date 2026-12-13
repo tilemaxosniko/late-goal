@@ -1,5 +1,5 @@
 {
- "updated": 1797138448113,
+ "updated": 1797138509697,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8458,10 +8458,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 60.23,
+  "bank": 58.23,
   "wins": 89,
   "losses": 102,
-  "pending": 1,
+  "pending": 3,
   "staked": 241.5,
   "bets": [
    {
@@ -14267,6 +14267,62 @@
     "chk": 1797133986791,
     "g2": 1,
     "fs": "1-0 / 2-0"
+   },
+   {
+    "id": 1797138510655,
+    "t": 1797138508955,
+    "fid": 1556190,
+    "ko": 1797134400000,
+    "h": "Yokohama F. Marinos",
+    "a": "V-varen Nagasaki",
+    "lg": "Japan · J1 League",
+    "ph": "HT",
+    "sc": "1-0",
+    "line": 2.5,
+    "odd": 1.77,
+    "api": 1.9,
+    "stake": 1,
+    "p": 0.474,
+    "pp": 0.4818,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.161,
+    "min": 46,
+    "res": null,
+    "chk": 1797138508955
+   },
+   {
+    "id": 1797138510656,
+    "t": 1797138508955,
+    "fid": 1606813,
+    "ko": 1797134400000,
+    "h": "Montedio Yamagata",
+    "a": "Vanraure Hachinohe",
+    "lg": "Japan · J2 League",
+    "ph": "HT",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 2.19,
+    "api": 2.35,
+    "stake": 1,
+    "p": 0.4135,
+    "pp": 0.4534,
+    "der": 0,
+    "est": null,
+    "fav": "level",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0944,
+    "min": 46,
+    "res": null,
+    "chk": 1797138508955
    }
   ],
   "cand": {
@@ -18546,7 +18602,7 @@
    "seen": 180,
    "nostats": 40,
    "checked": 140,
-   "t1": 11,
+   "t1": 10,
    "passRate": {
     "sc": 0.72,
     "xg": 0.46,
