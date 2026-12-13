@@ -1,6 +1,6 @@
 // Weekly (Monday) refresh of the «🇩🇪 German Fable 5.2» list: the 5 best-scoring teams of every league in the archive
 // (<DATA>/hist, last 3 years). Goals for per match shrunk to the league average (K=15); only teams whose latest league is
-// this one, with 20+ matches there and seen in the last 200 days. Writes <DATA>/top5.json {made,teams:["Country · League|Team"]}.
+// this one, with 20+ matches there and seen in the last 200 days. Writes <DATA>/top5.json {made,teams:["Country · League|Team"]} (per league in rank order: the app shows the rank).
 import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';
 const KEY=process.env.API_FOOTBALL_KEY,DATA=process.argv[2]||'bot-data',HIST=path.join(DATA,'hist');
 if(!KEY){console.log('API_FOOTBALL_KEY not set: nothing to do');process.exit(0)}
@@ -21,4 +21,4 @@ for(const lg in T){if(!LN[lg])continue;const avg=LG[lg].g/LG[lg].n/2,rows=[];
   rows.sort((a,b)=>b[0]-a[0]);if(rows.length){nl++;for(const r of rows.slice(0,5))teams.push(LN[lg]+'|'+r[1])}}
 console.log('matches',nm,'leagues',nl,'teams',teams.length);
 if(teams.length<200){console.log('too few teams: keeping the old list');process.exit(0)}
-fs.writeFileSync(path.join(DATA,'top5.json'),JSON.stringify({made:new Date().toISOString().slice(0,10),n:nm,teams:teams.sort()}));
+fs.writeFileSync(path.join(DATA,'top5.json'),JSON.stringify({made:new Date().toISOString().slice(0,10),n:nm,teams}));
