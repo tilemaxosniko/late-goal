@@ -1,5 +1,5 @@
 {
- "updated": 1797172513931,
+ "updated": 1797172574105,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -2042,8 +2042,8 @@
    "ri": 0.786,
    "sg": 3,
    "ai": 0.611,
-   "c5": null,
-   "cp": null,
+   "c5": 1.775,
+   "cp": 0.6076,
    "res": null
   }
  ],
@@ -9360,10 +9360,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 51.01,
+  "bank": 48.01,
   "wins": 105,
   "losses": 118,
-  "pending": 8,
+  "pending": 11,
   "staked": 273.5,
   "bets": [
    {
@@ -16340,7 +16340,91 @@
     "edge": -0.2325,
     "min": 47,
     "res": null,
-    "chk": 1797172452969
+    "chk": 1797172573710
+   },
+   {
+    "id": 1797172575410,
+    "t": 1797172573710,
+    "fid": 1608402,
+    "ko": 1797168600000,
+    "h": "Arzignano Valchiampo",
+    "a": "Dolomiti Bellunesi",
+    "lg": "Italy · Serie C - Girone A",
+    "ph": "HT",
+    "sc": "1-0",
+    "line": 2.5,
+    "odd": 2,
+    "api": 2.15,
+    "stake": 1,
+    "p": 0.4372,
+    "pp": 0.4363,
+    "der": 0,
+    "est": null,
+    "fav": "lead",
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1255,
+    "min": 46,
+    "res": null,
+    "chk": 1797172573710
+   },
+   {
+    "id": 1797172575411,
+    "t": 1797172573710,
+    "fid": 1608409,
+    "ko": 1797168600000,
+    "h": "Pergolettese",
+    "a": "Desenzano Calvina",
+    "lg": "Italy · Serie C - Girone A",
+    "ph": "HT",
+    "sc": "0-2",
+    "line": 3.5,
+    "odd": 2.19,
+    "api": 2.35,
+    "stake": 1,
+    "p": 0.4366,
+    "pp": 0.4184,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0438,
+    "min": 46,
+    "res": null,
+    "chk": 1797172573710
+   },
+   {
+    "id": 1797172575412,
+    "t": 1797172573710,
+    "fid": 1608783,
+    "ko": 1797168600000,
+    "h": "Gubbio",
+    "a": "Sambenedettese",
+    "lg": "Italy · Serie C - Girone B",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 2,
+    "api": 2.15,
+    "stake": 1,
+    "p": 0.4097,
+    "pp": 0.4026,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.1807,
+    "min": 46,
+    "res": null,
+    "chk": 1797172573710
    }
   ],
   "cand": {
