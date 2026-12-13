@@ -630,6 +630,8 @@ function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT
 
 // v196 (user 2026-12-13): blinking bar at the top, under the LATE GOAL header, when the 65′-80′ robot places a bet, with the strategies it matches
 // (Κύρια, Κλειστό ματς διαφορά 0-1, Μόνο top 300) and their current ROI. Display only, from bets.json (≈1′ delay).
+// v208 (user): bars default to newest bet; after 30″ without touching, a scrolled bar returns to the newest
+const RBI={};setInterval(()=>{try{document.querySelectorAll('#rbB .rbc').forEach(c=>{if(c.scrollTop>0&&Date.now()-(RBI[c.dataset.k]||0)>30000)c.scrollTo({top:0,behavior:'smooth'})})}catch(_){}},3000);
 function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.createElement('div');el.id='rbB';const hd=document.querySelector('header');hd.insertAdjacentElement('afterend',el)}
   // v200 (user): always one bar per robot with its LATEST qualifying bet; open = blinking, settled = won/lost
   const now=Date.now(),last=(a,f)=>{const x=(a||[]).filter(f).sort((p,q)=>q.t-p.t);return x[0]||null},lastN=(a,f)=>(a||[]).filter(f).sort((p,q)=>q.t-p.t).slice(0,11);
@@ -648,7 +650,7 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
   const sv={};el.querySelectorAll('.rbc').forEach(c=>sv[c.dataset.k]=c.scrollTop);
   const seen=LS.get('rbSeen',null),sn=Object.assign({},seen||{}),nw=[];G.forEach(g=>{const b=g.arr[0];if(b.none)return;if(seen&&!b.res&&b.t>(seen[g.k]||0)){nw.push(b);sv[g.k]=0}sn[g.k]=Math.max(sn[g.k]||0,b.t)});LS.set('rbSeen',sn);
   el.innerHTML=G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
-  el.querySelectorAll('.rbc').forEach(c=>{const ch=[...c.children],h=Math.max(...ch.map(x=>x.offsetHeight));ch.forEach(x=>x.style.minHeight=h+'px');c.style.height=h+'px';if(sv[c.dataset.k])c.scrollTop=sv[c.dataset.k]});
+  el.querySelectorAll('.rbc').forEach(c=>{const ch=[...c.children],h=Math.max(...ch.map(x=>x.offsetHeight));ch.forEach(x=>x.style.minHeight=h+'px');c.style.height=h+'px';const k=c.dataset.k,u=()=>RBI[k]=Date.now();c.addEventListener('touchstart',u,{passive:true});c.addEventListener('touchmove',u,{passive:true});c.addEventListener('wheel',u,{passive:true});if(sv[k]&&Date.now()-(RBI[k]||0)<30000)c.scrollTop=sv[k]});
   nw.forEach(b=>{try{avBet(b)}catch(_){}});
   document.body.style.setProperty('--hdh',document.querySelector('header').offsetHeight+'px');
   el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
