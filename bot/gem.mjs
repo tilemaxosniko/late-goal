@@ -53,7 +53,7 @@ export function summary7(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
   const pr=k=>ev.length?+(ev.filter(c=>c.pass[k]).length/ev.length).toFixed(2):null;
   return{start:meta.start7,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats,
     gem:{seen:all.length,nostats:nst,checked:ev.length,t1:ev.filter(c=>c.t1).length,passRate:{sc:pr('sc'),xg:pr('xg'),box:pr('box'),sot:pr('sot'),cor:pr('cor'),act:pr('act'),red:pr('red')}}}}
-// ⏱ Late Goal Gemini (user's rules, 2026-12-12): check at 70'-72', pressure in the last 15' (≈55'-70', delta of snapshots).
+// ⏱ Late Goal Gemini (user's rules, 2026-12-12): check at 65'-67' (v235, user; was 70'-72'), pressure in the last 15' (≈50'-65', delta of snapshots).
 // Match totals in the 15': box shots, shots on target, corners, xG rise; possession of the pressing team (more xG+box shots in the 15').
 // Tier 1 only (user removed Tier 2) (2%): draw or 1-goal gap, box ≥2, SoT ≥2, corners ≥2, possession ≥45%, xG +≥0.34 (user loosened ~25%, 2026-12-12). Tier 2 (4%): draw or 1-goal gap with the favourite behind,
 // box ≥4, SoT ≥3, corners ≥3, possession ≥68%, xG +≥0.70. Market: Over goals+0.5 to full time, Sporttip odd ≥1.35. Near misses (4 of 5) recorded.
