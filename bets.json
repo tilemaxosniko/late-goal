@@ -1,5 +1,5 @@
 {
- "updated": 1797142006706,
+ "updated": 1797142065848,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8534,10 +8534,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 55.23,
+  "bank": 54.23,
   "wins": 89,
   "losses": 104,
-  "pending": 4,
+  "pending": 5,
   "staked": 243.5,
   "bets": [
    {
@@ -14487,6 +14487,34 @@
     "min": 46,
     "res": null,
     "chk": 1797142006443
+   },
+   {
+    "id": 1797142067376,
+    "t": 1797142065676,
+    "fid": 1606814,
+    "ko": 1797138000000,
+    "h": "Jubilo Iwata",
+    "a": "Albirex Niigata",
+    "lg": "Japan · J2 League",
+    "ph": "HT",
+    "sc": "0-3",
+    "line": 4.5,
+    "odd": 1.95,
+    "api": 2.1,
+    "stake": 1,
+    "p": 0.5116,
+    "pp": 0.4899,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0023,
+    "min": 47,
+    "res": null,
+    "chk": 1797142065676
    }
   ],
   "cand": {
