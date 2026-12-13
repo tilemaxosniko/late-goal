@@ -2194,7 +2194,10 @@ function avShow(fx,side,done){const b=document.getElementById('avB');const W=inn
     setTimeout(()=>{o.remove();if(b)b.style.visibility='';done&&done()},480)};
   at(5600,end);o.onclick=end}
 function avGoalScan(live,only){if(!AV.ready)return;const M=AV.sc||(AV.sc={}),first=!AV.scInit;AV.scInit=true;
-  for(const fx of live||[]){const id=fx.fixture.id,h=fx.goals.home||0,a=fx.goals.away||0,o=M[id];M[id]={h,a};if(first||!o)continue;
+  // v220 (user): goal effect ONLY for matches where one of the 7 robot bars has an OPEN bet (65′-80′ + its shadows, 17′-30′ 0-0, Κυνηγός value ≥5%)
+  const ob=[];if(typeof BOT!=='undefined'&&BOT){for(const b of BOT.bets||[])if(!b.res)ob.push(b);for(const b of (BOT.z2&&BOT.z2.bets)||[])if(!b.res&&b.sc==='0-0')ob.push(b);for(const b of (BOT.z5&&BOT.z5.bets)||[])if(!b.res&&b.p*b.odd-1>=0.05)ob.push(b)}
+  const rb=fx=>ob.some(b=>b.h===fx.teams.home.name&&b.a===fx.teams.away.name);
+  for(const fx of live||[]){const id=fx.fixture.id,h=fx.goals.home||0,a=fx.goals.away||0,o=M[id];M[id]={h,a};if(first||!o||!rb(fx))continue;
     if(h>o.h)AV.gq.push({fx,side:'h'});if(a>o.a)AV.gq.push({fx,side:'a'})}
   if(AV.gq.length>3)AV.gq=AV.gq.slice(-3);avGoalNext()}
 function avGoalNext(){if(AV.gbusy||!AV.gq.length)return;const b=document.getElementById('avB');if(!b||LS.get('avOff',false)){AV.gq=[];return}
