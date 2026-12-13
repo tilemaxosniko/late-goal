@@ -1,5 +1,5 @@
 {
- "updated": 1797122880363,
+ "updated": 1797122941249,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -8401,10 +8401,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 62.73,
+  "bank": 61.23,
   "wins": 89,
   "losses": 100,
-  "pending": 1,
+  "pending": 2,
   "staked": 239,
   "bets": [
    {
@@ -14150,6 +14150,34 @@
     "chk": 1797119676632,
     "g2": 0,
     "fs": "0-0 / 0-0"
+   },
+   {
+    "id": 1797122942652,
+    "t": 1797122940952,
+    "fid": 1654479,
+    "ko": 1797118200000,
+    "h": "New England Revolution",
+    "a": "Charlotte",
+    "lg": "USA · Major League Soccer",
+    "ph": "HT",
+    "sc": "2-0",
+    "line": 3.5,
+    "odd": 1.77,
+    "api": 1.9,
+    "stake": 1.5,
+    "p": 0.5416,
+    "pp": 0.5316,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     19
+    ],
+    "edge": -0.0413,
+    "min": 46,
+    "res": null,
+    "chk": 1797122940952
    }
   ],
   "cand": {
@@ -14366,10 +14394,10 @@
   "start": 1797060488837,
   "end": 1798270088837,
   "open": true,
-  "bank": 88.89,
+  "bank": 86.89,
   "wins": 29,
   "losses": 27,
-  "pending": 0,
+  "pending": 1,
   "staked": 91,
   "bets": [
    {
@@ -15912,6 +15940,31 @@
     "early": 1,
     "g2": 2,
     "fs": "0-0 / 0-2 (69')"
+   },
+   {
+    "id": 1797122942952,
+    "t": 1797122940952,
+    "fid": 1654479,
+    "ko": 1797118200000,
+    "h": "New England Revolution",
+    "a": "Charlotte",
+    "lg": "USA · Major League Soccer",
+    "ph": "HT",
+    "sc": "2-0",
+    "line": 3.5,
+    "odd": 1.77,
+    "api": 1.9,
+    "stake": 2,
+    "p": 0.5416,
+    "der": 0,
+    "est": null,
+    "l2": [
+     0,
+     19
+    ],
+    "min": 46,
+    "res": null,
+    "chk": 1797122940952
    }
   ],
   "strats": [
@@ -15921,7 +15974,7 @@
     "w": 29,
     "l": 27,
     "pl": -11.11,
-    "bank": 88.89,
+    "bank": 86.89,
     "roi": -12.2
    },
    {
