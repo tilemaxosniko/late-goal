@@ -268,6 +268,8 @@ const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);
 const AI_EDGE=0.05;
 let T3S=new Set();try{const f1=path.join(DATA,'top300.json'),j=JSON.parse(fs.readFileSync(fs.existsSync(f1)?f1:path.join(ROOT,'top300.json'),'utf8'));for(const t of j.teams)T3S.add(t[2]+'|'+t[1])}catch(e){console.log('top300 load failed',e.message)}
+let G5S=new Set();try{G5S=new Set(JSON.parse(fs.readFileSync(new URL('../top5.json',import.meta.url),'utf8')).teams)}catch(_){}
+const isG5=b=>G5S.has(b.lg+'|'+b.h)||G5S.has(b.lg+'|'+b.a);
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 // v224 (user): per-strategy P/L of the current Zurich day (bets placed today) → strat.day
 const DAY0=(()=>{const n=Date.now(),z=new Date(new Date(n).toLocaleString('en-US',{timeZone:'Europe/Zurich'}));return n-(z.getHours()*3600+z.getMinutes()*60+z.getSeconds())*1000})();
@@ -309,7 +311,8 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   // and half stake while the bank is ≥10% below its peak. Bootstrap: worst drawdown 20% vs 34% (¼ Kelly) if hit rate falls to 67%
   simSw('🇨🇭 Fable 5.2 swiss','ίδια στοιχήματα με το Fable 5.2, ½ Kelly σε μικτή πιθανότητα (μισό μοντέλο, μισή αγορά), όριο 10%, μισό ποντάρισμα όταν το ταμείο είναι 10% κάτω από την κορυφή του',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1&&(b.p>=0.70||g[0]+g[1]>=3)}),
   // v228 (user, 2026-12-13): best minute + best filters. Bet placed 65′-69′ (market margin grows later: 9% at 66′ → 24% at 87′ vs 70k archive), closed match (diff 0-1), ≥2 goals already (never 0-0). Retro 31 bets 26-5 (84%; halves 85/82), small sample
-  sim('🇬🇷 Fable 5.2 Greek','μόνο 65′-69′, κλειστό ματς (διαφορά 0-1) και ήδη 2+ γκολ στο ματς, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return b.min<=69&&g.length===2&&Math.abs(g[0]-g[1])<=1&&g[0]+g[1]>=2?{p:b.p,odd:b.odd}:null})];
+  sim('🇬🇷 Fable 5.2 Greek','μόνο 65′-69′, κλειστό ματς (διαφορά 0-1) και ήδη 2+ γκολ στο ματς, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return b.min<=69&&g.length===2&&Math.abs(g[0]-g[1])<=1&&g[0]+g[1]>=2?{p:b.p,odd:b.odd}:null}),
+  sim('🇩🇪 German Fable 5.2','μόνο όταν παίζει ομάδα από τις 5 καλύτερες σε σκοράρισμα του πρωταθλήματός της (3 χρόνια), κλειστό ματς (διαφορά 0-1), όχι 0-0, ¼ Kelly',b=>{const g=String(b.sc||'').split('-').map(Number);return isG5(b)&&g.length===2&&Math.abs(g[0]-g[1])<=1&&g[0]+g[1]>=1?{p:b.p,odd:b.odd}:null})];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
