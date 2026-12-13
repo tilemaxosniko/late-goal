@@ -537,7 +537,7 @@ function ngOdds(fx){if(fx.fixture.status.short==='NS'){const c=S.odds[fx.fixture
   return Object.keys(o).length?o:null}
 // User rule (2026-12-09): first-goal value only on the FAVOURITE, when the two teams' first-goal shares (no-goal excluded) differ by ≥25 pts (e.g. 37.5 vs 62.5); never «no goal». Applies to app + robot.
 const FG_GAP=0.25;
-function valueNG(fx){const p=nextP(fx);if(!p)return null;const gap=(p.h+p.a)>0?Math.abs(p.h-p.a)/(p.h+p.a):0,fav=gap>=FG_GAP?(p.h>=p.a?'h':'a'):null;const ok0=p.pre||oddsOk(fx),o=ok0?ngOdds(fx):null;const L=['h','a','n'].map(k=>{const odd=o&&o[k];const e=odd?p[k]*odd-1:null;return{k,p:p[k],odd:odd||null,fair:p[k]>0?1/p[k]:null,edge:e,sus:e!=null&&e>SUS_EDGE,ok:e!=null&&e*100>=minEdge&&e<=SUS_EDGE&&odd>=1.4&&odd<=4&&k===fav}});
+function valueNG(fx){const p=nextP(fx);if(!p)return null;const gap=(p.h+p.a)>0?Math.abs(p.h-p.a)/(p.h+p.a):0,fav=gap>=FG_GAP?(p.h>=p.a?'h':'a'):null;const ok0=p.pre||oddsOk(fx),o=ok0?ngOdds(fx):null;const L=['h','a','n'].map(k=>{const odd=o&&o[k];const e=odd?p[k]*odd-1:null;return{k,p:p[k],odd:odd||null,fair:p[k]>0?1/p[k]:null,edge:e,sus:e!=null&&e>SUS_EDGE,ok:e!=null&&e*100>=minEdge&&e<=SUS_EDGE&&odd>=(globalThis.NG_MIN||1.4)&&odd<=4&&k===fav}});
   const best=L.filter(x=>x.ok).sort((a,b)=>b.edge-a.edge)[0]||null;return{p,L,best,stale:!ok0,gap,fav}}
 const NGL={h:'Γηπεδούχος',a:'Φιλοξενούμενος',n:'Κανένα γκολ'};
 function ngTable(fx,v){const nm={h:esc(fx.teams.home.name),a:esc(fx.teams.away.name),n:'Κανένα γκολ'};
