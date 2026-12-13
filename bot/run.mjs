@@ -38,7 +38,7 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{globalThis.NG_MIN=1.01;cons
     if(q&&q.l&&q.g<=g&&m-q.m<=30){const n=Math.round(q.l[0]-q.g+0.5),p0=Math.min(0.97,Math.max(0.03,1/(q.l[1]*1.05)));let lo=0.001,hi=8;for(let i=0;i<50;i++){const md=(lo+hi)/2;if(pois(md,n)<p0)lo=md;else hi=md}
       return{lam:+(lo*remM(m)/remM(q.m)).toFixed(4),src:'mk',m0:q.m}}
     try{const pr=predictRest(fx);if(pr>0&&pr<1)return{lam:+(-Math.log(1-pr)).toFixed(4),src:'md'}}catch(_){}return null};try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}const placed=[];
-  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>80)continue;const s=suggest(fx,v);if(!s.ok)continue;
+  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;const s=suggest(fx,v);if(!s.ok)continue;
     const b={id:Date.now()+placed.length,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+v.line,odd:v.odd,stake:s.stake,p:v.p,edge:v.edge,min:st.short==='HT'?45:(st.elapsed||0),sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),res:null,ri:(()=>{try{const q=realIdx(fx);return q&&q.P!=null?+q.P:null}catch(_){return null}})(),sg:(()=>{try{const q=signals(fx);return q?q.sc:null}catch(_){return null}})(),ai:(()=>{try{const q=aiP(fx);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     BETS.push(b);placed.push(b)}
   bkSave();try{await settleBets()}catch(_){}bkSave();
