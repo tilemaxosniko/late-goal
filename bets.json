@@ -1,5 +1,5 @@
 {
- "updated": 1797172742435,
+ "updated": 1797172807932,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -9398,10 +9398,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 46.01,
+  "bank": 45.01,
   "wins": 105,
   "losses": 118,
-  "pending": 13,
+  "pending": 14,
   "staked": 273.5,
   "bets": [
    {
@@ -16519,10 +16519,37 @@
     "min": 46,
     "res": null,
     "chk": 1797172693486
+   },
+   {
+    "id": 1797172807072,
+    "t": 1797172805372,
+    "fid": 1553254,
+    "ko": 1797169500000,
+    "h": "Cracovia Krakow",
+    "a": "Lech Poznan",
+    "lg": "Poland · Ekstraklasa",
+    "ph": "HT",
+    "sc": "1-2",
+    "line": 4.5,
+    "odd": 1.63,
+    "api": 1.75,
+    "stake": 1,
+    "p": 0.5149,
+    "pp": 0.503,
+    "der": 0,
+    "est": null,
+    "fav": "lead",
+    "l2": [
+     0,
+     206
+    ],
+    "edge": -0.1607,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
-   "n": 298,
+   "n": 300,
    "settled": 248,
    "withOdds": 244,
    "hit": 0.48,
@@ -16611,7 +16638,7 @@
     }
    ],
    "ht": {
-    "n": 268,
+    "n": 269,
     "settled": 248,
     "withOdds": 234,
     "hit": 0.48,
@@ -16735,10 +16762,10 @@
   "start": 1797060488837,
   "end": 1798270088837,
   "open": true,
-  "bank": 83.06,
+  "bank": 81.56,
   "wins": 35,
   "losses": 33,
-  "pending": 2,
+  "pending": 3,
   "staked": 111,
   "bets": [
    {
@@ -18661,6 +18688,30 @@
     "min": 46,
     "res": null,
     "chk": 1797172693486
+   },
+   {
+    "id": 1797172807372,
+    "t": 1797172805372,
+    "fid": 1553254,
+    "ko": 1797169500000,
+    "h": "Cracovia Krakow",
+    "a": "Lech Poznan",
+    "lg": "Poland · Ekstraklasa",
+    "ph": "HT",
+    "sc": "1-2",
+    "line": 4.5,
+    "odd": 1.63,
+    "api": 1.75,
+    "stake": 1.5,
+    "p": 0.5149,
+    "der": 0,
+    "est": null,
+    "l2": [
+     0,
+     206
+    ],
+    "min": 45,
+    "res": null
    }
   ],
   "strats": [
@@ -18670,7 +18721,7 @@
     "w": 35,
     "l": 33,
     "pl": -13.95,
-    "bank": 83.06,
+    "bank": 81.56,
     "roi": -12.6
    },
    {
@@ -19208,10 +19259,10 @@
   "start": 1797081024325,
   "end": 1798290624325,
   "open": true,
-  "bank": 83.54,
+  "bank": 82.04,
   "wins": 30,
   "losses": 4,
-  "pending": 9,
+  "pending": 10,
   "staked": 61.5,
   "bets": [
    {
@@ -20438,6 +20489,31 @@
     "edge": -0.082,
     "min": -65,
     "res": null
+   },
+   {
+    "id": 1797172807972,
+    "t": 1797172805372,
+    "fid": 1552253,
+    "ko": 1797176700000,
+    "h": "AZ Alkmaar",
+    "a": "NEC Nijmegen",
+    "lg": "Netherlands · Eredivisie",
+    "ph": "PRE15",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.05,
+    "api": 1.129,
+    "nb": 7,
+    "stake": 1.5,
+    "p": 0.8587,
+    "ps": null,
+    "l15": [
+     158,
+     24
+    ],
+    "edge": -0.0984,
+    "min": -65,
+    "res": null
    }
   ],
   "strats": [
@@ -20447,7 +20523,7 @@
     "w": 30,
     "l": 4,
     "pl": -2.46,
-    "bank": 83.54,
+    "bank": 82.04,
     "roi": -4
    },
    {
@@ -20612,10 +20688,10 @@
   "start": 1797087993346,
   "end": 1798297593346,
   "open": true,
-  "bank": 93.11,
+  "bank": 91.11,
   "wins": 16,
   "losses": 3,
-  "pending": 5,
+  "pending": 6,
   "staked": 36,
   "bets": [
    {
@@ -21295,6 +21371,31 @@
     "edge": -0.163,
     "min": -65,
     "res": null
+   },
+   {
+    "id": 1797172808172,
+    "t": 1797172805372,
+    "fid": 1552253,
+    "ko": 1797176700000,
+    "h": "AZ Alkmaar",
+    "a": "NEC Nijmegen",
+    "lg": "Netherlands · Eredivisie",
+    "ph": "PRE25",
+    "sc": "0-0",
+    "line": 2.5,
+    "odd": 1.35,
+    "api": 1.447,
+    "nb": 7,
+    "stake": 2,
+    "p": 0.687,
+    "ps": null,
+    "l25": [
+     222,
+     41
+    ],
+    "edge": -0.0725,
+    "min": -65,
+    "res": null
    }
   ],
   "strats": [
@@ -21304,7 +21405,7 @@
     "w": 16,
     "l": 3,
     "pl": 3.11,
-    "bank": 93.11,
+    "bank": 91.11,
     "roi": 8.6
    },
    {
@@ -21469,10 +21570,10 @@
   "start": 1797089711545,
   "end": 1798299311545,
   "open": true,
-  "bank": 87.33,
+  "bank": 85.83,
   "wins": 6,
   "losses": 5,
-  "pending": 6,
+  "pending": 7,
   "staked": 21.5,
   "bets": [
    {
@@ -21941,6 +22042,31 @@
     "edge": -0.1921,
     "min": -65,
     "res": null
+   },
+   {
+    "id": 1797172808372,
+    "t": 1797172805372,
+    "fid": 1552253,
+    "ko": 1797176700000,
+    "h": "AZ Alkmaar",
+    "a": "NEC Nijmegen",
+    "lg": "Netherlands · Eredivisie",
+    "ph": "PRE35",
+    "sc": "0-0",
+    "line": 3.5,
+    "odd": 1.99,
+    "api": 2.141,
+    "nb": 8,
+    "stake": 1.5,
+    "p": 0.4738,
+    "ps": null,
+    "l35": [
+     110,
+     23
+    ],
+    "edge": -0.0571,
+    "min": -65,
+    "res": null
    }
   ],
   "strats": [
@@ -21950,7 +22076,7 @@
     "w": 6,
     "l": 5,
     "pl": -0.67,
-    "bank": 87.33,
+    "bank": 85.83,
     "roi": -3.1
    },
    {
@@ -22362,9 +22488,9 @@
    }
   ],
   "gem": {
-   "seen": 228,
+   "seen": 229,
    "nostats": 52,
-   "checked": 176,
+   "checked": 177,
    "t1": 11,
    "passRate": {
     "sc": 0.71,
