@@ -652,7 +652,7 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
   const sb=(n,z)=>{const x=((z===2?BOT.z2.strats:z?BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===n);return x&&typeof x.bank==='number'?x.bank:null};
   const pill=(v,lb)=>typeof v==='number'?'<div class="rbk '+(v>=100?'rbkp':'rbkn')+'">'+(lb||'🏦')+' '+eur(v)+'</div>':'';
   const bkOf=b=>{const q=b.sx?sxN[b.sx]:b.z5?['Μόνο με value ≥5%',5]:b.z2?['Μόνο 0-0',2]:['Κύρια'],x=((q[1]===2?BOT.z2&&BOT.z2.strats:q[1]===5?BOT.z5&&BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===q[0]),v=(!b.sx&&!b.z5&&!b.z2)?BOT.bank:(x&&x.bank);if(typeof v!=='number')return '';
-    const d=x&&typeof x.day==='number'?x.day:null;return pill(v)+(d!=null?'<div class="rbdy '+(d>0?'rbdp':d<0?'rbdn':'')+'">σήμερα '+(d>0?'+':d<0?'−':'')+eur(Math.abs(d))+'</div>':'')};
+    const d=x&&typeof x.day==='number'?x.day:null;const wl=x&&typeof x.w==='number'?'<div class="rbdy">σύνολο <b class="rbdp">'+x.w+'</b>-<b class="rbdn">'+x.l+'</b></div>':'';return pill(v)+wl+(d!=null?'<div class="rbdy '+(d>0?'rbdp':d<0?'rbdn':'')+'">σήμερα '+(d>0?'+':d<0?'−':'')+eur(Math.abs(d))+(typeof x.dw==='number'?' · <b class="rbdp">'+x.dw+'</b>-<b class="rbdn">'+x.dl+'</b>':'')+'</div>':'')};
   const roi=(n,z)=>{const x=((z===2?BOT.z2.strats:z?BOT.z5.strats:BOT.strats)||[]).find(s=>s.name===n);return x&&x.roi!=null?Math.round(x.roi)+'%':''};
   const ago=t=>{const m=Math.round((now-t)/6e4);return m<60?'πριν '+m+'′':m<1440?'πριν '+Math.round(m/60)+' ώρ.':new Date(t).toLocaleDateString('el-CH',{day:'numeric',month:'numeric'})};
   el.classList.remove('rbst');
