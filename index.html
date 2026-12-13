@@ -285,6 +285,7 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 @keyframes rbg{0%,100%{box-shadow:0 0 0 0 rgba(29,185,84,0);border-color:rgba(29,185,84,.55)}50%{box-shadow:0 0 22px 5px rgba(29,185,84,.75);border-color:#b6ff1a}}
 .rbnow{color:#ffc61a;text-shadow:0 0 8px rgba(255,198,26,.45);font-size:1.35em;font-weight:800;line-height:1.1;margin-bottom:2px}
 .rbc{overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:none}.rbc::-webkit-scrollbar{display:none}.rbc>.rbb{scroll-snap-align:start;box-sizing:border-box}.rbc>.rbb+.rbb{margin-top:6px}.rbi{font:600 11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:right}
+#avG.bet{background:linear-gradient(135deg,#ffd84a,#ff9f1a)}#avG.bet b{font-size:22px}
 </style>
 </head>
 <body>
@@ -645,8 +646,10 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
     const res=op?'':'<div class="rbr '+(w?'rbw':'rbl')+'">'+(w?'✅ Κερδήθηκε +'+eur(st*(b.odd-1)):'❌ Χάθηκε −'+eur(st))+'</div>';
     return '<div class="rbb'+(op?'':' rbd '+(w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):(i?'':' · τελευταίο'))+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%':eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right"><div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+(n>1?'<div class="rbi">'+(i?'↑ ':'↕ ')+(i+1)+'/'+n+'</div>':'')+'</div></div>'};
   const sv={};el.querySelectorAll('.rbc').forEach(c=>sv[c.dataset.k]=c.scrollTop);
+  const seen=LS.get('rbSeen',null),sn=Object.assign({},seen||{}),nw=[];G.forEach(g=>{const b=g.arr[0];if(b.none)return;if(seen&&!b.res&&b.t>(seen[g.k]||0)){nw.push(b);sv[g.k]=0}sn[g.k]=Math.max(sn[g.k]||0,b.t)});LS.set('rbSeen',sn);
   el.innerHTML=G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
   el.querySelectorAll('.rbc').forEach(c=>{const ch=[...c.children],h=Math.max(...ch.map(x=>x.offsetHeight));ch.forEach(x=>x.style.minHeight=h+'px');c.style.height=h+'px';if(sv[c.dataset.k])c.scrollTop=sv[c.dataset.k]});
+  nw.forEach(b=>{try{avBet(b)}catch(_){}});
   document.body.style.setProperty('--hdh',document.querySelector('header').offsetHeight+'px');
   el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
 function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{rbBar()}catch(_){}
@@ -682,7 +685,7 @@ function renderSettings(){
   const L=S.leagues?.list||[];
   $('view').innerHTML=`<div class="card"><label for="k">API key (API-Football)</label><input id="k" type="password" autocomplete="off" value="${esc(key)}" placeholder="το key από το dashboard">
 <p class="note">Το key μένει μόνο σε αυτή τη συσκευή. Γράψε <b>demo</b> για δοκιμή με ψεύτικα δεδομένα.</p>
-<label for="ak">Anthropic API key (για τον 🤖 Footy)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🤖 Footy (πλωτό ρομπότ): ${LS.get('avOff',false)?'κρυμμένος · πάτα για εμφάνιση':'ορατός · πάτα για απόκρυψη'}</button><button type="button" id="avTst" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);margin:4px 0 4px 6px">🎉 Δοκίμασε το εφέ γκολ</button>
+<label for="ak">Anthropic API key (για τον 🤖 Footy)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🤖 Footy (πλωτό ρομπότ): ${LS.get('avOff',false)?'κρυμμένος · πάτα για εμφάνιση':'ορατός · πάτα για απόκρυψη'}</button><button type="button" id="avTst" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);margin:4px 0 4px 6px">🎉 Δοκίμασε το εφέ γκολ</button><button type="button" id="avBt" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#ffd84a,#ff9f1a);margin:4px 0 4px 6px">💰 Δοκίμασε ειδοποίηση πονταρίσματος</button>
 <p class="note">Από το console.anthropic.com → API Keys. Μένει μόνο σε αυτή τη συσκευή και πηγαίνει μόνο στο api.anthropic.com. Βάλε όριο εξόδων στο console.</p>
 <label for="s2">Καθυστερήσεις 2ου ημιχρόνου (λεπτά)</label><input id="s2" type="number" min="0" max="15" value="${st2}">
 <label for="me">Ειδοποίηση value όταν το πλεονέκτημα είναι τουλάχιστον (%)</label><input id="me" type="number" min="0" max="50" value="${minEdge}">
@@ -694,7 +697,7 @@ function renderSettings(){
 <div class="lgl">${L.map(l=>`<label><input type="checkbox" data-l="${l.id}" ${S.off[l.id]?'':'checked'}> ${esc(l.country)} · ${esc(l.name)}</label>`).join('')||'<span class="note">Θα φορτωθούν μετά την αποθήκευση του key.</span>'}</div>
 <button class="btn" id="relg">Ξαναφόρτωσε λίγκες</button></div>
 <div class="card note">Μοντέλο: ρυθμός γκολ ανά λεπτό (Poisson), βαθμονομημένος ώστε ένας μέσος αγώνας να έχει ~43% γκολ μετά το 80'. Προσαρμόζεται σε σκορ, κόκκινες, live xG (όπου υπάρχει) και ποσοστό γκολ ομάδων στο 76-90'. Εκτιμήσεις για ανάλυση, όχι εγγύηση.${S.used?` Υπόλοιπο κλήσεων σήμερα: ${esc(S.used)}.`:''}</div>`;
-  {const t=$('avTst');if(t)t.onclick=()=>{try{avTest()}catch(_){}}}{const t=$('avTg');if(t)t.onclick=()=>{LS.set('avOff',!LS.get('avOff',false));try{AV.vis&&AV.vis()}catch(_){}renderSettings()}}
+  {const t=$('avTst');if(t)t.onclick=()=>{try{avTest()}catch(_){}}}{const t=$('avBt');if(t)t.onclick=()=>{try{avBetTest()}catch(_){}}}{const t=$('avTg');if(t)t.onclick=()=>{LS.set('avOff',!LS.get('avOff',false));try{AV.vis&&AV.vis()}catch(_){}renderSettings()}}
   $('save').onclick=async()=>{key=$('k').value.trim();st2=Math.max(0,Math.min(15,parseInt($('s2').value)||6));LS.set('key',key);LS.set('st2',st2);LS.set('akey',$('ak').value.trim());minEdge=Math.max(0,Math.min(50,parseFloat($('me').value)||0));sound=$('snd').checked;LS.set('minEdge',minEdge);LS.set('sound',sound);if(sound)beep();S.leagues=null;tab='live';await cycle(true)};
   $('ntf').onclick=async()=>{if(!window.Notification){setErr('Ο browser δεν υποστηρίζει ειδοποιήσεις. Σε iPhone: πρόσθεσε την εφαρμογή στην αρχική οθόνη πρώτα.');return}await Notification.requestPermission();renderSettings()};
   $('relg').onclick=async()=>{await safe(()=>loadLeagues(true));render()};
@@ -2189,6 +2192,13 @@ function avGoalNext(){if(AV.gbusy||!AV.gq.length)return;const b=document.getElem
   const R=b.getBoundingClientRect();if(!big)avConf(R.left+R.width/2,R.top+R.height/2,-Math.PI*.62,45);
   setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),400);b.className='';AV.gbusy=false;avSet(AV.st==='idle'?'idle':AV.st);setTimeout(avGoalNext,500)},big?4000:6000)};
   if(big)avShow(fx,side,small);else small()}
+function avBet(b){const B=document.getElementById('avB');if(!B||LS.get('avOff',false))return;if(AV.gbusy){setTimeout(()=>avBet(b),3000);return}AV.gbusy=true;
+  const nm=b.z2?'🌓 17′-30′':b.z5?'🎯 Κυνηγός':'🤖 65′-80′',fx=(S.live||[]).find(f=>f.teams.home.name===b.h&&f.teams.away.name===b.a),mn=fx&&fx.fixture.status.elapsed||b.min;
+  B.className='goal';const g=document.createElement('div');g.id='avG';g.className='bet';g.innerHTML='<b>💰 ΠΟΝΤΑΡΑ!</b><span>'+nm+' · '+esc(b.h)+' – '+esc(b.a)+' · '+mn+'′ · Over '+b.line+(b.z2?' α′ ημ.':'')+' @'+(+b.odd).toFixed(2)+' · '+eur(b.z5?1:b.stake)+'</span>';
+  g.onclick=()=>{g.remove();if(fx)openMatch(fx.fixture.id);else scrollTo({top:0,behavior:'smooth'})};document.body.appendChild(g);
+  try{const R=B.getBoundingClientRect();avConf(R.left+R.width/2,R.top+R.height/2,-Math.PI*.62,30)}catch(_){}
+  setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),400);B.className='';AV.gbusy=false;avSet(AV.st==='idle'?'idle':AV.st);setTimeout(avGoalNext,500)},9000)}
+function avBetTest(){avBet({h:'Arsenal',a:'Chelsea',min:67,line:2.5,odd:1.92,stake:6.5,t:Date.now()})}
 function avTest(){const f=(D&&D.fx&&D.fx.teams)?D.fx:{fixture:{id:0,status:{elapsed:78}},goals:{home:2,away:1},teams:{home:{name:'Arsenal'},away:{name:'Chelsea'}}};AV.gq.push({fx:{...f,big:true},side:'h'});avGoalNext()}
 // 🪟 v172: Footy in Picture-in-Picture (user, 2026-12-11): canvas → video stream → PiP window that floats over other apps (experimental on iPhone)
 const PIP={on:false,v:null,c:null,t:null,last:{},goal:null};
