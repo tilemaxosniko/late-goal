@@ -457,7 +457,7 @@ function liveRows(lg,season){const s=S.stand[lg+'_'+season];if(!s)return null;
 const rankOf=(fx,id)=>{const s=liveRows(fx.league.id,fx.league.season);const x=s&&s.rows.find(r=>r.id===id);return x||null};
 // ---- Attack vs defence: a top-5 scoring team (goals per game) meets a top-5 conceding team, from official standings. Label only.
 // Top 300: teams with most goals (scored+conceded) 70'-90'+ this season. LABEL ONLY: no probability/Real Index change (the ⏱ factor already uses goal minutes)
-let G5=null;function g5Load(){fetch('top5.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams){G5=new Set(j.teams);try{rbBar()}catch(_){}}}).catch(()=>{})}
+let G5=null;function g5Load(){const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);get('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/top5.json').then(j=>j&&j.teams?j:get('top5.json')).then(j=>{if(j&&j.teams){G5=new Set(j.teams);try{rbBar()}catch(_){}}}).catch(()=>{})}
 let T3=null;function t3Load(){try{const c=LS.get('t3',null);if(c&&c.teams)T3=t3Map(c)}catch(_){}const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);get('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/top300.json').then(j=>j&&j.teams?j:get('top300.json')).then(j=>{if(j&&j.teams){LS.set('t3',j);T3=t3Map(j);try{render()}catch(_){}}}).catch(()=>{})}
 function t3Map(j){const m=new Map();for(const [r,n,c,l,v,id] of j.teams){const o={r,v,l};m.set(c+'|'+n,o);if(id)m.set('#'+id,o)}m.made=j.made;return m}
 let FG=null,HOTL=null;function hotLg(id){const x=HOTL&&HOTL.r[id];return x?`<span class="hotl" title="${x.r}η λίγκα σε γκολ φέτος: ${x.a.toFixed(2)} ανά ματς">${x.r}🔥</span>`:''}

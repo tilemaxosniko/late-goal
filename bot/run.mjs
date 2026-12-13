@@ -268,7 +268,7 @@ const SPT_F=0.93,EDGE=0.05,KF=0.25,CAP=0.10;
 const rd=x=>Math.max(0.5,Math.round(x*2)/2);
 const AI_EDGE=0.05;
 let T3S=new Set();try{const f1=path.join(DATA,'top300.json'),j=JSON.parse(fs.readFileSync(fs.existsSync(f1)?f1:path.join(ROOT,'top300.json'),'utf8'));for(const t of j.teams)T3S.add(t[2]+'|'+t[1])}catch(e){console.log('top300 load failed',e.message)}
-let G5S=new Set();try{G5S=new Set(JSON.parse(fs.readFileSync(new URL('../top5.json',import.meta.url),'utf8')).teams)}catch(_){}
+let G5S=new Set();try{const g1=path.join(DATA,'top5.json');G5S=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g1)?g1:path.join(ROOT,'top5.json'),'utf8')).teams)}catch(e){console.log('top5 load failed',e.message)}
 const isG5=b=>G5S.has(b.lg+'|'+b.h)||G5S.has(b.lg+'|'+b.a);
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 // v224 (user): per-strategy P/L of the current Zurich day (bets placed today) → strat.day
