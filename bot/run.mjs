@@ -273,6 +273,10 @@ function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0;const sk=[];f
   const stake=q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;sk.push([b.t,+stake.toFixed(2)]);
   if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;if(b.res==='W'){w++;B+=stake*(q.odd-1)}else{l++;B-=stake}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15)}}
+function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0,l=0,st=0,pend=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
+  const stake=+Math.min(Math.ceil((T-B)/(b.odd-1)*100)/100,cap*B).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
+  if(b.res==='W'){w++;B+=stake*(b.odd-1);if(B>=T-0.02)T=B+step}else{l++;B-=stake;T+=step}}
+  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),tg:+T.toFixed(2)}}
 try{const L=JSON.parse(fs.readFileSync(path.join(DATA,'ai-model.json'),'utf8')).live;const C=JSON.parse(store.lsc||'{}');const n=lsFill(DATA,r.bets,L,C);store.lsc=JSON.stringify(C);if(n)console.log('live-stats P filled',n)}catch(e){console.log('lsFill failed',e.message)}
 const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd})),
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
@@ -288,7 +292,10 @@ const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγο
   sim('½ Kelly','ίδια στοιχήματα, μισό Kelly, όριο 10%',b=>({p:b.p,odd:b.odd,kf:0.5,cap:0.10})),
   sim('½ Kelly · κλειστό ματς','διαφορά 0-1, μισό Kelly, όριο 10%',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1?{p:b.p,odd:b.odd,kf:0.5,cap:0.10}:null}),
   // v195 user: 📊 model with live stats (shots, SoT, corners, xG, last-10' pressure) must also see value ≥5%
-  sim('📊 Μόνο με ζωντανά στατιστικά','μόνο όπου και το μοντέλο με σουτ, κόρνερ, xG και πίεση 10′ δείχνει value ≥5%, ¼ Kelly με αυτή την πιθανότητα',b=>b.ls!=null&&b.ls*b.odd-1>=0.05?{p:b.ls,odd:b.odd}:null)];
+  sim('📊 Μόνο με ζωντανά στατιστικά','μόνο όπου και το μοντέλο με σουτ, κόρνερ, xG και πίεση 10′ δείχνει value ≥5%, ¼ Kelly με αυτή την πιθανότητα',b=>b.ls!=null&&b.ls*b.odd-1>=0.05?{p:b.ls,odd:b.odd}:null),
+  // v223 (user, 2026-12-13): loss-recovery staking on the «κλειστό ματς» bets, virtual only. Target = bank +€5; a loss raises the target by €5;
+  // stake = what reaches the target at this odd, never above 10% of the bank (uncapped version went broke in 35% of reshuffles)
+  simRec('🛟 Κάλυψη ζημιάς · κλειστό ματς','διαφορά 0-1, ποντάρει όσο χρειάζεται για ταμείο +€5, κάθε χάσιμο ανεβάζει τον στόχο €5, όριο 10% του ταμείου',b=>{const g=String(b.sc||'').split('-').map(Number);return g.length===2&&Math.abs(g[0]-g[1])<=1})];
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
