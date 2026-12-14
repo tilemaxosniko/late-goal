@@ -221,7 +221,7 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     B1.push(b);placed.push(b)}
   LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
 vm.runInContext(src,ctx);
-const open=Date.now()-meta.start<DAYS*864e5;if(!meta.start2)meta.start2=Date.now();const open2=Date.now()-meta.start2<DAYS*864e5;if(!meta.start3)meta.start3=Date.now();const open3=Date.now()-meta.start3<DAYS*864e5;
+/* v258 (user): Lucia (z1) and Nairobi (z2) keep betting after their first 7-day test window (it ended 14/12 and silently stopped both) */const open=true;if(!meta.start2)meta.start2=Date.now();const open2=true;if(!meta.start3)meta.start3=Date.now();const open3=Date.now()-meta.start3<DAYS*864e5;
 const before=new Map((store.bets?JSON.parse(store.bets):[]).concat(store.bets1?JSON.parse(store.bets1):[]).concat(store.bets3?JSON.parse(store.bets3):[]).concat(store.bets4?JSON.parse(store.bets4):[]).concat(store.bets5?JSON.parse(store.bets5):[]).concat(store.bets14?JSON.parse(store.bets14):[]).map(b=>[b.id,b.res||null]));
 if(!meta.start45)meta.start45=Date.now();const D45=14,end45=meta.start45+D45*864e5,open45=Date.now()<end45;ctx.open45=open45;ctx.open2=open2;ctx.open3=open3;const r=await ctx.__bot(open);const z=r.z2;const z3=r.z3||{bets:[],placed:[],bank:100};if(z3.err)console.log('z3 error',z3.err);const zz=r.z45&&!r.z45.err?r.z45:{z4:{bets:LS4('bets4'),placed:[],bank:100},z5:{bets:LS4('bets5'),placed:[],bank:100}};if(!meta.start14)meta.start14=Date.now();if(r.z45&&r.z45.err)console.log('z45 error',r.z45.err);const z4=zz.z4,z5=zz.z5,z14=zz.z14||{bets:LS4('bets14'),placed:[],bank:100};
 function LS4(k){try{return JSON.parse(store[k]||'[]')}catch(_){return[]}}
