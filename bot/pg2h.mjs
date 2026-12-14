@@ -69,7 +69,7 @@ function o15(R){// average pre-match odd of Over 1.5 in a 2nd-half O/U market ov
   return{odd:odds.length?odds.reduce((s,v)=>s+v,0)/odds.length:null,best:odds.length?Math.max(...odds):null,nb:odds.length,names:[...names]}}
 export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start6)meta.start6=now;const end6=meta.start6+DAYS6*864e5,open6=now<end6;
+  if(!meta.start6)meta.start6=now;const end6=meta.start6+DAYS6*864e5,open6=true;/* v259 (user): no end date */
   // models: weekly self-trained copy in DATA (only written when it beat the one in use), else the repo file
   const ld=(f,live)=>{try{return JSON.parse(fs.readFileSync(path.join(DATA,live),'utf8'))}catch(_){return JSON.parse(fs.readFileSync(path.join(ROOT,'bot',f),'utf8'))}};
   let M=ld('pg2h-model.json','pg2h-model-live.json'),MH=ld('pg2h-ht.json','pg2h-ht-live.json');
@@ -79,23 +79,23 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   const TF=path.join(DATA,'pg2h.json');let tab=null;try{tab=JSON.parse(fs.readFileSync(TF,'utf8'))}catch(_){}
   if(!tab||!tab.top2h||tab.v!==5||now-tab.made>7*864e5){const t0=Date.now();const b=build(DATA);if(b){tab=b;fs.writeFileSync(TF,JSON.stringify(b));try{fs.writeFileSync(path.join(DATA,'o15h2.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top2h}));fs.writeFileSync(path.join(DATA,'o15f.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top15}));fs.writeFileSync(path.join(DATA,'o25f.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top25}));fs.writeFileSync(path.join(DATA,'o35f.json'),JSON.stringify({made:new Date(b.made).toISOString().slice(0,10),teams:b.top35}))}catch(_){}console.log(`pg2h table built: ${b.n} matches in ${Date.now()-t0}ms, list ${b.top2h.length}`)}}
   const TOP2=new Map((tab&&tab.top2h||[]).map(x=>[x.id,x.r])),TOP15=new Map((tab&&tab.top15||[]).map(x=>[x.id,x.r])),TOP25=new Map((tab&&tab.top25||[]).map(x=>[x.id,x.r])),TOP35=new Map((tab&&tab.top35||[]).map(x=>[x.id,x.r]));
-  const B9=get('bets9')||[],placed9=[];if(!meta.start9)meta.start9=now;const end9=meta.start9+DAYS6*864e5,open9=now<end9;
+  const B9=get('bets9')||[],placed9=[];if(!meta.start9)meta.start9=now;const end9=meta.start9+DAYS6*864e5,open9=true;
   // v191 🌗 Λίστα 300 · ήσυχο α′ (user, 2026-12-12): same as Λίστα 300 but only when the 1st half ended 0-0 or with one goal
-  const B13=get('bets13')||[],placed13=[];if(!meta.start13)meta.start13=now;const end13=meta.start13+DAYS6*864e5,open13=now<end13;
+  const B13=get('bets13')||[],placed13=[];if(!meta.start13)meta.start13=now;const end13=meta.start13+DAYS6*864e5,open13=true;
   let M15=null;try{M15=ld('o15f-model.json','o15f-model-live.json')}catch(_){}
   let TR10=get('pg10tr'),LM10=get('pg10lm');if(M15&&(!TR10||now-TR10.t>7*864e5)){try{TR10=retrain15(DATA,M15);console.log('z10 retrain',JSON.stringify(TR10));M15=ld('o15f-model.json','o15f-model-live.json')}catch(e){TR10={t:now,err:String(e.message||e)}}store.pg10tr=JSON.stringify(TR10)}
   if(TR10)TR10.cur={made:M15&&M15.made||null,src:M15&&M15.src||'αρχικό'};
-  const B10=get('bets10')||[],placed10=[];if(!meta.start10)meta.start10=now;const end10=meta.start10+DAYS6*864e5,open10=now<end10;
+  const B10=get('bets10')||[],placed10=[];if(!meta.start10)meta.start10=now;const end10=meta.start10+DAYS6*864e5,open10=true;
   // v186 ⚽ Over 2.5 πριν τη σέντρα (user, 2026-12-12: «στις ίδιες τροποποιήσεις με το Over 1,5»): model ≥62%, pre-match or live ≤10′, odd only recorded, 2%
   let M25=null;try{M25=ld('o25f-model.json','o25f-model-live.json')}catch(_){}
   let TR11=get('pg11tr'),LM11=get('pg11lm');if(M25&&(!TR11||now-TR11.t>7*864e5)){try{TR11=retrain15(DATA,M25,3,'o25f-model-live.json');console.log('z11 retrain',JSON.stringify(TR11));M25=ld('o25f-model.json','o25f-model-live.json')}catch(e){TR11={t:now,err:String(e.message||e)}}store.pg11tr=JSON.stringify(TR11)}
   if(TR11)TR11.cur={made:M25&&M25.made||null,src:M25&&M25.src||'αρχικό'};
-  const B11=get('bets11')||[],placed11=[];if(!meta.start11)meta.start11=now;const end11=meta.start11+DAYS6*864e5,open11=now<end11;
+  const B11=get('bets11')||[],placed11=[];if(!meta.start11)meta.start11=now;const end11=meta.start11+DAYS6*864e5,open11=true;
   // v187 ⚽ Over 3.5 πριν τη σέντρα (user, 2026-12-12: «στις ίδιες τροποποιήσεις με το Over 1,5»): model ≥42%, pre-match or live ≤10′, odd only recorded, 2%
   let M35=null;try{M35=ld('o35f-model.json','o35f-model-live.json')}catch(_){}
   let TR12=get('pg12tr'),LM12=get('pg12lm');if(M35&&(!TR12||now-TR12.t>7*864e5)){try{TR12=retrain15(DATA,M35,4,'o35f-model-live.json');console.log('z12 retrain',JSON.stringify(TR12));M35=ld('o35f-model.json','o35f-model-live.json')}catch(e){TR12={t:now,err:String(e.message||e)}}store.pg12tr=JSON.stringify(TR12)}
   if(TR12)TR12.cur={made:M35&&M35.made||null,src:M35&&M35.src||'αρχικό'};
-  const B12=get('bets12')||[],placed12=[];if(!meta.start12)meta.start12=now;const end12=meta.start12+DAYS6*864e5,open12=now<end12;
+  const B12=get('bets12')||[],placed12=[];if(!meta.start12)meta.start12=now;const end12=meta.start12+DAYS6*864e5,open12=true;
   const B6=get('bets6')||[],C6=get('cand6')||{},FX=get('pg6fx')||{t:0,L:[]},MK=get('pg6mk')||{},placed=[];
   const lg=get('leagues'),ids=new Set(((lg&&lg.list)||[]).filter(l=>!l.cup).map(l=>l.id));
   // fixtures of today + tomorrow (UTC), refreshed every 30'

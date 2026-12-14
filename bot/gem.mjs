@@ -17,7 +17,7 @@ export function gemEval(x){// x = half-time list item from run.mjs (2H 46'-50', 
   return{m,act,att,red:[red(0),red(1)],pass,nStat,t1:pass.sc&&nStat===4&&pass.act&&pass.red}}
 export async function zone7({KEY,store,meta,ht}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start7)meta.start7=now;const end7=meta.start7+DAYS*864e5,open7=now<end7;
+  if(!meta.start7)meta.start7=now;const end7=meta.start7+DAYS*864e5,open7=true;
   const B=get('bets7')||[],C=get('cand7')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
   for(const x of ht||[]){if(!x.m||x.m<45||x.m>50)continue;const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=24)continue;c.n++;
@@ -70,7 +70,7 @@ export function lgEval(x,fav){const c=x.cur,b=x.base;if(!c||!b||!c.h||!c.a||!b.h
   const tier=sc1&&n1===5?1:0;/* Tier 2 removed by user (2026-12-12) */return{m,fav,sc1,sc2,p1,n1,n2,tier}}
 export async function zone8({DATA,KEY,store,meta,l70}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start8)meta.start8=now;const end8=meta.start8+DAYS*864e5,open8=now<end8;let tab=null;try{tab=JSON.parse(fs.readFileSync(path.join(DATA,'pg2h.json'),'utf8'))}catch(_){}
+  if(!meta.start8)meta.start8=now;const end8=meta.start8+DAYS*864e5,open8=true;let tab=null;try{tab=JSON.parse(fs.readFileSync(path.join(DATA,'pg2h.json'),'utf8'))}catch(_){}
   const B=get('bets8')||[],C=get('cand8')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
   for(const x of l70||[]){const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=6)continue;c.n++;
