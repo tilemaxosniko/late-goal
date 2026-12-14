@@ -1449,6 +1449,7 @@ function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes
   try{if(H2L){const n2=(H2L.get(fx.teams.home.id)?1:0)+(H2L.get(fx.teams.away.id)?1:0);if(n2&&!hiL)add(n2===2?'🌗 Και οι δύο ομάδες στη λίστα Over 1,5 β′ ημιχρόνου':'🌗 Μία ομάδα στη λίστα Over 1,5 β′ ημιχρόνου',n2===2?10:6)}}catch(_){} // v242/v243 (user)
   if(span>=12){if(dX!=null&&dX<0.2*span/20)add('🌫 Σχεδόν καμία ευκαιρία: xG '+dX.toFixed(2),-10);if((T.h.sot!=null||T.a.sot!=null)&&dS===0)add('🎯 Κανένα σουτ στην εστία',-6)}
   const ev=fx.events||S.xg[fx.fixture.id]?.events||[];
+  try{if(fx.fixture.status.short==='2H'){const sp=estStop(fx,ev);if(sp&&sp.est>=6)add('⏱ Αναμένονται πολλές καθυστερήσεις (+'+sp.est+'′)',4)}}catch(_){} // v245 (user): πολλές καθυστερήσεις +4
   try{const ex=S.xg[fx.fixture.id]||{},sb=subsOf(fx,ex.lineups,ev).filter(x=>x.m>=M-W&&x.d>0);if(sb.length)add(`⚔️ Επιθετικές αλλαγές (${sb.length})`,Math.min(8,4*sb.length))}catch(_){}
   if(has('sav')&&sum('sav')>=2)add(`🧤 Επεμβάσεις τερματοφύλακα (${sum('sav')})`,6);
   if(has('ofs')&&sum('ofs')>=3)add(`🚩 Οφσάιντ: επιθέσεις στο βάθος (${sum('ofs')})`,4);
