@@ -1437,21 +1437,22 @@ function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes
   const d=(k,s)=>{const c=v(cur[s],k),b=v(base[s],k);return c==null?null:Math.max(0,c-(b??0))};
   const K=['sot','off','blk','box','cor','sav','ofs','fou','yc','rc','pas'];const T={h:{},a:{}};for(const s of ['h','a'])for(const k of K)T[s][k]=d(k,s);
   const dx=s=>cur[s].xg!=null&&base[s].xg!=null?Math.max(0,cur[s].xg-base[s].xg):null;T.h.xg=dx('h');T.a.xg=dx('a');
-  const pts=s=>Math.max(0,giPts(cur[s])-giPts(base[s])),ph=pts('h'),pa=pts('a'),r=(ph+pa)/span/GI_NORM,att=Math.round(100*(1-Math.exp(-0.6*r)));
+  const pts=s=>Math.max(0,giPts(cur[s])-giPts(base[s])),ph=pts('h'),pa=pts('a'),r=(ph+pa)/span/GI_NORM;
+  // v241 (user approved 2026-12-14): weights measured on 384 recorder matches (1,527 moments 55′-70′, goal in next 20′). Base = clear chances (xG) + shots on target; corners and plain shots did not predict
+  const dS=(T.h.sot??0)+(T.a.sot??0),dB=Math.max(0,(T.h.box??0)+(T.a.box??0)-dS),dX=T.h.xg!=null&&T.a.xg!=null?T.h.xg+T.a.xg:null,att=Math.round(100*(1-Math.exp(-1.5*(dX!=null?2*dS+10*dX:3*dS+dB)/span)));
   const bars=[];for(let i=3;i>=1;i--){const e=snapAt(a,cur.m-(i-1)*5),b=snapAt(a,cur.m-i*5)||(cur.m-i*5<=0?{h:Z,a:Z}:null);bars.push(e&&b&&e!==b?Math.max(0,giPts(e.h)+giPts(e.a)-giPts(b.h)-giPts(b.a)):null)}
   // context factors [label, points]
   const F=[],add=(l,p)=>F.push([l,p]),gh=fx.goals.home||0,ga=fx.goals.away||0,dg=Math.abs(gh-ga),M=cur.m,H=fx.teams.home.name,A=fx.teams.away.name,sum=(k)=>(T.h[k]??0)+(T.a[k]??0),has=k=>T.h[k]!=null||T.a[k]!=null;
-  if(fx.fixture.status.short==='2H'&&M>=60){if(dg===1)add('⚖️ Διαφορά 1 γκολ: η ομάδα που χάνει πρέπει να ανοιχτεί',8);else if(dg===0)add('🤝 Ισοπαλία: '+(M>=80?'ίσως συμβιβασμός':'ανοιχτό ματς'),M>=80?-4:0);else if(dg>=3)add('🏳️ Διαφορά 3+: ματς κριμένο',-10);else add('📉 Διαφορά 2: συνήθως πέφτει ο ρυθμός',-4)}
-  if(dg>=1&&ph+pa>=4){const tr=gh<ga?'h':'a',sh=(tr==='h'?ph:pa)/(ph+pa),nm=tr==='h'?H:A;if(sh>=0.6)add(`🎯 Πιέζει όποιος χάνει (${esc(nm)} ${Math.round(sh*100)}%)`,8);else if(sh<=0.3)add(`🧊 Όποιος χάνει δεν πιέζει (${esc(nm)} ${Math.round(sh*100)}%)`,-8)}
-  const ev=fx.events||S.xg[fx.fixture.id]?.events||[];const rcN=ev.filter(e=>e.type==='Card'&&/red/i.test(e.detail||'')&&(e.time?.elapsed||0)>=M-W).length;if(rcN)add('🟥 Κόκκινη στα τελευταία 15\'',8);
+  if(fx.fixture.status.short==='2H'){const ht=fx.score&&fx.score.halftime;if(ht&&ht.home!=null&&ht.away!=null){const g2=gh+ga-ht.home-ht.away;if(g2>=1)add('⚽ Έχει μπει γκολ στο β′ ημίχρονο ('+g2+')',10)}}
+  {let lam=null;try{const od=S.odds&&S.odds[fx.fixture.id];if(od&&od.tot)lam=+od.tot;else{const o=predict(fx,false).o;if(o&&o.lH!=null)lam=o.lH+o.lA}}catch(_){}if(lam!=null){if(lam>=3)add('🔥 Ομάδες με πολλά γκολ (προσδοκία '+lam.toFixed(1)+')',10);else if(lam<2.5)add('🧱 Ομάδες με λίγα γκολ (προσδοκία '+lam.toFixed(1)+')',-8)}}
+  if(span>=12){if(dX!=null&&dX<0.2*span/20)add('🌫 Σχεδόν καμία ευκαιρία: xG '+dX.toFixed(2),-10);if((T.h.sot!=null||T.a.sot!=null)&&dS===0)add('🎯 Κανένα σουτ στην εστία',-6)}
+  const ev=fx.events||S.xg[fx.fixture.id]?.events||[];
   try{const ex=S.xg[fx.fixture.id]||{},sb=subsOf(fx,ex.lineups,ev).filter(x=>x.m>=M-W&&x.d>0);if(sb.length)add(`⚔️ Επιθετικές αλλαγές (${sb.length})`,Math.min(8,4*sb.length))}catch(_){}
   if(has('sav')&&sum('sav')>=2)add(`🧤 Επεμβάσεις τερματοφύλακα (${sum('sav')})`,6);
   if(has('ofs')&&sum('ofs')>=3)add(`🚩 Οφσάιντ: επιθέσεις στο βάθος (${sum('ofs')})`,4);
   if(has('fou')){const fp=sum('fou')/span;if(fp>=0.75)add(`🛑 Πολλά φάουλ, σπασμένος ρυθμός (${sum('fou')})`,-8);}
   if(has('yc')&&sum('yc')>=3)add(`🟨 Πολλές κάρτες (${sum('yc')})`,-4);
   if(has('pas')){const pp=sum('pas')/span;if(pp>0&&pp<6.5)add(`🐢 Αργό παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,-6);else if(pp>=10.5)add(`⚡ Γρήγορο παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,3)}
-  const xg=T.h.xg!=null&&T.a.xg!=null?T.h.xg+T.a.xg:null;if(xg!=null){if(xg>=0.45)add(`💥 Μεγάλες ευκαιρίες: xG ${xg.toFixed(2)}`,8);else if(xg<0.1&&span>=12)add(`🌫 Καμία καθαρή ευκαιρία: xG ${xg.toFixed(2)}`,-6)}
-  if(bars[2]!=null&&bars[0]!=null){if(bars[2]>bars[0]+1)add('↗ Ο ρυθμός ανεβαίνει',4);else if(bars[2]+1<bars[0])add('↘ Ο ρυθμός πέφτει',-4)}
   const idx=Math.max(0,Math.min(100,Math.round(att+F.reduce((s,x)=>s+x[1],0))));
   return{idx,att,lvl:idx>=65?2:idx>=35?1:0,from:base.m,m:cur.m,span,partial,T,ph,pa,r,bars,F}}
 function pulseSec(fx){const st=fx.fixture.status.short;if(!['1H','2H','ET','HT'].includes(st))return'';const p=pulse15(fx);
@@ -1463,10 +1464,10 @@ function pulseSec(fx){const st=fx.fixture.status.short;if(!['1H','2H','ET','HT']
   const fc=p.F.filter(x=>x[1]!==0).map(([l,v])=>`<div class="pf ${v>0?'pfp':'pfn'}"><span>${l}</span><b>${v>0?'+':''}${v}</b></div>`).join('');
   return sec('💓 Ζωντανό ή ψόφιο;',`<div class="plh"><div class="pli" style="color:${L[1]}">${p.idx}</div><div class="plt"><b style="color:${L[1]}">${L[0]}</b><span>${p.from}'-${p.m}' · επίθεση ${p.att} · ρυθμός ×${p.r.toFixed(2)} του κανονικού</span></div><div class="pbs">${bh}</div></div>
 ${pulseChart(fx)}
-${fc?`<div class="pfs"><div class="pf pfa"><span>⚽ Επίθεση (σουτ, κόρνερ) τελευταία ${p.span}'</span><b>${p.att}</b></div>${fc}</div>`:''}
+${fc?`<div class="pfs"><div class="pf pfa"><span>⚽ Ευκαιρίες (xG, σουτ στην εστία) τελευταία ${p.span}'</span><b>${p.att}</b></div>${fc}</div>`:''}
 <table class="tsum"><tr><td class="tsn">${esc(H)}</td><th>Τελευταία ${p.span}'</th><td class="tsn">${esc(A)}</td></tr>
 ${row('Σουτ στην εστία',T.h.sot,T.a.sot)}${row('Σουτ άστοχα',T.h.off,T.a.off)}${row('Σουτ μπλοκαρισμένα',T.h.blk,T.a.blk)}${row('Σουτ μέσα στην περιοχή<br><small>«επικίνδυνες επιθέσεις»</small>',T.h.box,T.a.box)}${row('Κόρνερ',T.h.cor,T.a.cor)}${T.h.xg!=null?row('xG',T.h.xg,T.a.xg,x2):''}${row('Επεμβάσεις τερματοφύλακα',T.h.sav,T.a.sav)}${row('Οφσάιντ',T.h.ofs,T.a.ofs)}${row('Φάουλ',T.h.fou,T.a.fou)}${row('Κάρτες',T.h.yc==null&&T.h.rc==null?null:(T.h.yc||0)+(T.h.rc||0),T.a.yc==null&&T.a.rc==null?null:(T.a.yc||0)+(T.a.rc||0))}${pos?row('Κατοχή (πάσες)',pos[0],pos[1]):''}${row('Ποιος πιέζει',pr(p.ph,p.pa),pr(p.pa,p.ph))}</table>
-<p class="note" style="margin:6px 0 0">Ζωντάνια = επίθεση των τελευταίων 15' (σουτ στην εστία 3, άστοχο μέσα στην περιοχή 2, άλλο σουτ 1, κόρνερ 1) ± τα στοιχεία του live πάνω. 🔥 από 65, 🌡 από 35${p.partial?'. Λιγότερα από 15 λεπτά, γιατί η εφαρμογή δεν ήταν ανοιχτή νωρίτερα':''}. Το API δεν δίνει «επικίνδυνες επιθέσεις», μετράμε τα σουτ μέσα στην περιοχή. Είναι εικόνα του ματς, όχι πρόβλεψη: στα δεδομένα του ρομπότ (79 ματς) τα «ζωντανά» 15λεπτα δεν έφεραν περισσότερα γκολ. Δεν αλλάζει τις πιθανότητες.</p>`)}
+<p class="note" style="margin:6px 0 0">Ζωντάνια = καθαρές ευκαιρίες των τελευταίων 15' (xG και σουτ στην εστία) ± τα στοιχεία του live πάνω. 🔥 από 65, 🌡 από 35${p.partial?'. Λιγότερα από 15 λεπτά, γιατί η εφαρμογή δεν ήταν ανοιχτή νωρίτερα':''}. Τα βάρη μετρήθηκαν στις 14/12 σε 384 ματς του ρομπότ: γκολ στα επόμενα 20' μπήκε στο 43% των ψόφιων, 52% των μέτριων και 58% των ζωντανών. Δεν αλλάζει τις πιθανότητες.</p>`)}
 function tsum(fx){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.season];const H=k(fx.teams.home.id),A=k(fx.teams.away.id);if(!H&&!A)return'';
   const a=lastAgg(D.id==fx.fixture.id?D.lh:null,fx.teams.home.id),b=lastAgg(D.id==fx.fixture.id?D.la:null,fx.teams.away.id);
   const pl=T=>T?.pl?.total||0,gpm=T=>pl(T)?((T.tf?.total||0)+(T.ta?.total||0))/pl(T):null,pct=(x,T)=>x!=null&&pl(T)?x/pl(T):null;
