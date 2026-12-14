@@ -1,5 +1,5 @@
 {
- "updated": 1797243855539,
+ "updated": 1797243915029,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": false,
@@ -4305,7 +4305,7 @@
  "z2": {
   "start": 1796639081980,
   "end": 1797243881980,
-  "open": true,
+  "open": false,
   "bank": 113.29,
   "wins": 33,
   "losses": 19,
@@ -6329,7 +6329,21 @@
     }
    ]
   },
-  "report": null
+  "report": {
+   "t": 1797243914762,
+   "best": "Μόνο 0-0",
+   "rec": "Ζημιά με αποδόσεις Sporttip (ROI -4.8%): μην παίξεις πραγματικά.",
+   "good": [
+    "Italy · Serie B",
+    "Japan · J1 League",
+    "World · UEFA Champions League",
+    "England · Premier League"
+   ],
+   "bad": [
+    "Italy · Serie A",
+    "England · Championship"
+   ]
+  }
  },
  "z3": {
   "start": 1796804869440,
