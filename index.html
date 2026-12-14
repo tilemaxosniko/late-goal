@@ -1429,8 +1429,8 @@ function pulseChart(fx){let q=null;try{pulseRecGet(fx)}catch(_){}try{q=pulseHist
   return`<div class="pch"><div class="pchh"><span>📈 Όλο το ματς ανά 5'</span><small>▲ ${esc(fx.teams.home.name)} · ▼ ${esc(fx.teams.away.name)}</small></div><svg viewBox="0 0 ${W} ${HH}" width="100%" preserveAspectRatio="none" style="display:block;height:${HH}px">${s}</svg>
 <p class="note" style="margin:2px 0 0">Ύψος = πόντοι επίθεσης της ομάδας σε κάθε 5λεπτο. Χρώμα: 🔥 πορτοκαλί ζωντανό, 🌡 κίτρινο μέτριο, γκρι ψόφιο. Θαμπή μπάρα = μέσος όρος, γιατί εκεί δεν υπήρχαν στοιχεία λεπτό προς λεπτό.</p></div>`}
 function snapAt(a,T){let lo=null;for(const s of a)if(s.m<=T)lo=s;return lo}
-function pulse15(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];const Z={sh:0,sot:0,cor:0,box:0,xg:0,all:{}};
-  if(!a||!a.length)return{wait:true,span:0};const cur=a[a.length-1],W=15;{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return{wait:true,nost:true,span:0}}let base=snapAt(a,cur.m-W),partial=false;
+function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];const Z={sh:0,sot:0,cor:0,box:0,xg:0,all:{}};
+  if(!a||!a.length)return{wait:true,span:0};const cur=a[a.length-1],W=W0||15;{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return{wait:true,nost:true,span:0}}let base=snapAt(a,cur.m-W),partial=false;
   if(!base&&cur.m<=W)base={m:0,h:Z,a:Z};if(!base){base=a[0];partial=true}const span=cur.m-base.m;if(span<6)return{wait:true,span};
   const AL={off:'Shots off Goal',blk:'Blocked Shots',sav:'Goalkeeper Saves',ofs:'Offsides',fou:'Fouls',yc:'Yellow Cards',rc:'Red Cards',pas:'Total passes'};
   const v=(t,k)=>AL[k]?(t.all?.[AL[k]]??(k==='off'?Math.max(0,(t.sh||0)-(t.sot||0)-(t.all?.['Blocked Shots']||0)):null)):(t[k]??null);
