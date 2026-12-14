@@ -54,4 +54,5 @@ jobs:
           if [ $(date -u +%u) = 1 ]; then h=$(date -u +%H); d=$(date -u +%F)
             for w in history.yml:01 top300.yml:02 ai-train.yml:03; do f=${w%%:*}; s=${w##*:}
               if [ "$h" -ge "$s" ]; then n=$(gh api "repos/${{ github.repository }}/actions/workflows/$f/runs?created=%3E%3D$d" --jq .total_count 2>/dev/null || echo 1)
-                [ "$n" = 0 ] && { gh workflow run $f --repo ${{ github.repository }} --ref main || true; }; fi; done; fi
+                if [ "$n" = 0 ]; then gh workflow run $f --repo ${{ github.repository }} --ref main || true; fi; fi; done; fi
+          exit 0
