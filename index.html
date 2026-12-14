@@ -1445,6 +1445,7 @@ function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes
   const F=[],add=(l,p)=>F.push([l,p]),gh=fx.goals.home||0,ga=fx.goals.away||0,dg=Math.abs(gh-ga),M=cur.m,H=fx.teams.home.name,A=fx.teams.away.name,sum=(k)=>(T.h[k]??0)+(T.a[k]??0),has=k=>T.h[k]!=null||T.a[k]!=null;
   if(fx.fixture.status.short==='2H'){const ht=fx.score&&fx.score.halftime;if(ht&&ht.home!=null&&ht.away!=null){const g2=gh+ga-ht.home-ht.away;if(g2>=1)add('⚽ Έχει μπει γκολ στο β′ ημίχρονο ('+g2+')',10)}}
   {let lam=null;try{const od=S.odds&&S.odds[fx.fixture.id];if(od&&od.tot)lam=+od.tot;else{const o=predict(fx,false).o;if(o&&o.lH!=null)lam=o.lH+o.lA}}catch(_){}if(lam!=null){if(lam>=3)add('🔥 Ομάδες με πολλά γκολ (προσδοκία '+lam.toFixed(1)+')',10);else if(lam<2.5)add('🧱 Ομάδες με λίγα γκολ (προσδοκία '+lam.toFixed(1)+')',-8)}}
+  try{if(H2L){const n2=(H2L.get(fx.teams.home.id)?1:0)+(H2L.get(fx.teams.away.id)?1:0);if(n2)add(n2===2?'🌗 Και οι δύο ομάδες στη λίστα Over 1,5 β′ ημιχρόνου':'🌗 Μία ομάδα στη λίστα Over 1,5 β′ ημιχρόνου',n2===2?8:4)}}catch(_){} // v242 (user)
   if(span>=12){if(dX!=null&&dX<0.2*span/20)add('🌫 Σχεδόν καμία ευκαιρία: xG '+dX.toFixed(2),-10);if((T.h.sot!=null||T.a.sot!=null)&&dS===0)add('🎯 Κανένα σουτ στην εστία',-6)}
   const ev=fx.events||S.xg[fx.fixture.id]?.events||[];
   try{const ex=S.xg[fx.fixture.id]||{},sb=subsOf(fx,ex.lineups,ev).filter(x=>x.m>=M-W&&x.d>0);if(sb.length)add(`⚔️ Επιθετικές αλλαγές (${sb.length})`,Math.min(8,4*sb.length))}catch(_){}
