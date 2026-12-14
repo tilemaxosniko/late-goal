@@ -1,5 +1,5 @@
 {
- "updated": 1797249563425,
+ "updated": 1797249623239,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": false,
@@ -14115,10 +14115,10 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 54.82,
+  "bank": 53.82,
   "wins": 142,
   "losses": 154,
-  "pending": 0,
+  "pending": 1,
   "staked": 346.5,
   "bets": [
    {
@@ -23130,6 +23130,34 @@
     "early": 1,
     "g2": 2,
     "fs": "0-0 / 0-2 (79')"
+   },
+   {
+    "id": 1797249624652,
+    "t": 1797249622952,
+    "fid": 1565557,
+    "ko": 1797246000000,
+    "h": "Obolon'-Brovar",
+    "a": "Epitsentr Dunayivtsi",
+    "lg": "Ukraine · Premier League",
+    "ph": "HT",
+    "sc": "2-0",
+    "line": 3.5,
+    "odd": 2.21,
+    "api": 2.375,
+    "stake": 1,
+    "p": 0.4246,
+    "pp": 0.3988,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     0,
+     0
+    ],
+    "edge": -0.0616,
+    "min": 45,
+    "res": null,
+    "chk": 1797249622952
    }
   ],
   "cand": {
@@ -23222,7 +23250,7 @@
     }
    ],
    "ht": {
-    "n": 347,
+    "n": 348,
     "settled": 346,
     "withOdds": 330,
     "hit": 0.503,
@@ -31727,9 +31755,9 @@
    }
   ],
   "gem": {
-   "seen": 309,
+   "seen": 310,
    "nostats": 65,
-   "checked": 244,
+   "checked": 245,
    "t1": 19,
    "passRate": {
     "sc": 0.69,
