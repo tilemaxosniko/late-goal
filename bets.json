@@ -1,8 +1,8 @@
 {
- "updated": 1797231697404,
+ "updated": 1797231757453,
  "start": 1796626909578,
  "end": 1797231709578,
- "open": true,
+ "open": false,
  "startBank": 100,
  "cap": 10,
  "maxDay": 100,
@@ -4276,7 +4276,32 @@
    }
   ]
  },
- "report": null,
+ "report": {
+  "t": 1797231757187,
+  "best": "🛟 Κάλυψη ζημιάς · κλειστό ματς",
+  "rec": "Με αποδόσεις τύπου Sporttip βγήκε κέρδος (ROI 24.6%). Αξίζει δοκιμή με πολύ μικρά ποσά.",
+  "good": [
+   "World · UEFA Europa League",
+   "England · Championship",
+   "Spain · Segunda División",
+   "World · UEFA Champions League",
+   "Japan · J1 League",
+   "Spain · La Liga",
+   "Poland · Ekstraklasa",
+   "England · Premier League",
+   "England · League One",
+   "England · League Two"
+  ],
+  "bad": [
+   "Italy · Serie B",
+   "World · UEFA Europa Conference League",
+   "Germany · 2. Bundesliga",
+   "Turkey · Süper Lig",
+   "France · Ligue 2",
+   "Hungary · NB I",
+   "Switzerland · Super League"
+  ]
+ },
  "z2": {
   "start": 1796639081980,
   "end": 1797243881980,
