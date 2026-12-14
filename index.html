@@ -763,7 +763,8 @@ function renderFav(){favSync();favRefresh(false);const v=$('view');const L=[],P=
   v.innerHTML=o}
 function findFx(id){return S.live.find(f=>f.fixture.id==id)||S.pre.find(f=>f.fixture.id==id)}
 function findAny(id){return findFx(id)||(FAV[id]&&FAV[id].fx)||null}
-async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.gsc=null;D.gfx=null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);window.scrollTo(0,0);render();await loadDetail(true)}
+async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.gsc=null;D.gfx=null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);render();/* v260 (user): open the match under the robot bars, not at the top */const y0=detTop();await loadDetail(true);if(Math.abs(window.scrollY-y0.y)<2&&y0.y<y0.t-2)detTop()}
+function detTop(){let t=0;try{const r=document.getElementById('rbB'),hd=document.querySelector('header');if(r&&r.offsetHeight&&getComputedStyle(r).display!=='none')t=Math.max(0,Math.round(r.getBoundingClientRect().bottom+window.scrollY-(hd?hd.getBoundingClientRect().height:0)))}catch(_){}window.scrollTo(0,t);return{t,y:window.scrollY}}
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
   await safe(async()=>{
