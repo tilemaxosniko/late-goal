@@ -200,8 +200,8 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     if(ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}
   if(need.length)try{const R=await api('/fixtures?ids='+[...new Set(need)].slice(0,20).join('-'));for(const f of R||[]){const ht=f.score&&f.score.halftime,sh=f.fixture.status.short;
     for(const b of B1)if(!b.res&&b.fid===f.fixture.id){if(['PST','CANC','ABD','AWD','WO'].includes(sh)){b.res='V';continue}if(sh!=='1H'&&sh!=='NS'&&ht&&ht.home!=null){b.res=(ht.home+ht.away)>b.line?'W':'L';b.fs=ht.home+'-'+ht.away+' ημίχρονο'}}}}catch(_){}
-  if(open2)for(const fx of S.live){const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<17||el>30)continue;const gh0=(fx.goals&&fx.goals.home)||0,ga0=(fx.goals&&fx.goals.away)||0;if(B1.some(b=>b.fid===fx.fixture.id))continue;let dog=null;
-    if(gh0+ga0===1){const ud=await underdog(fx);if(!ud||ud.s!==(gh0===1?'h':'a'))continue;dog=ud}else if(gh0+ga0!==0)continue;
+  if(open2)for(const fx of S.live){const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<17||el>22)continue;/* v249 (user): bets only 17′-22′, only at 0-0, only when the match goal expectation is 3.0+ */const gh0=(fx.goals&&fx.goals.home)||0,ga0=(fx.goals&&fx.goals.away)||0;if(B1.some(b=>b.fid===fx.fixture.id))continue;let dog=null;
+    if(gh0+ga0!==0)continue;let lam2=null;try{const q=S.odds&&S.odds[fx.fixture.id];if(q&&q.tot)lam2=+q.tot;else{const o=predict(fx,false).o;if(o&&o.lH!=null)lam2=o.lH+o.lA}}catch(_){}if(!(lam2>=3))continue;
     const od=S.lodds[fx.fixture.id];if(!od||!oddsOk(fx))continue;const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);let best=null;
     for(const bt of od){const n=bt.name||'';if(!/(1st|first) *half/i.test(n)||!/(over|under|total|goals)/i.test(n)||/team|home|away|corner|card|exact|odd|even|both|asian|handicap|result/i.test(n))continue;
       for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=v.handicap!=null&&v.handicap!==''?parseFloat(v.handicap):parseFloat(String(v.value).replace(/[^0-9.]/g,''));if(!(hc>=0)||hc.toFixed(1)!==line)continue;
@@ -210,7 +210,7 @@ async function zone2(open2){const B1=LS.get('bets1',[]),mk=LS.get('mkAll',{}),pl
     const edge=p*best.odd-1;if(edge>SUS_EDGE||best.odd>4)continue;const nv2=edge<0.05,AG=aggOf(fx);
     if(B1.filter(b=>dayKey(b.t)===dayKey(Date.now())).length>=100)continue;const Bk=bank1();if(Bk<=0)continue;
     let s=Bk*AG.ag/100;s=Math.max(0.5,Math.round(s*2)/2);s=Math.min(s,Math.floor((Bk-B1.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0))*2)/2);if(!(s>0))continue;
-    const b={id:Date.now()+placed.length+500,nv:nv2?1:undefined,ag:AG.ag,pu:AG.pu,t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null,ai:(()=>{try{const q=aiP(fx,true);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
+    const b={id:Date.now()+placed.length+500,nv:nv2?1:undefined,ag:AG.ag,pu:AG.pu,lam:+lam2.toFixed(2),t:Date.now(),fid:fx.fixture.id,h:fx.teams.home.name,a:fx.teams.away.name,lg:fx.league.country+' · '+fx.league.name,line:+line,odd:best.odd,stake:s,p,edge,min:el,sc:(fx.goals.home??0)+'-'+(fx.goals.away??0),mk:best.mk,dog:dog?(dog.s==='h'?fx.teams.home.name:fx.teams.away.name)+(dog.by==='odds'?' (απόδοση '+dog.h+' / '+dog.a+')':' (βαθμολογία '+dog.h+'η / '+dog.a+'η)'):undefined,res:null,ai:(()=>{try{const q=aiP(fx,true);return q?+q.P.toFixed(4):null}catch(_){return null}})()};
     B1.push(b);placed.push(b)}
   LS.set('bets1',B1);LS.set('mkAll',mk);return{bets:B1,placed,bank:bank1()}}`);
 vm.runInContext(src,ctx);
@@ -331,7 +331,7 @@ const strats=[sim('Κύρια','🌴 Lucia (από v248): 65′-69′, δείκ�
 function groups(key,arr){const m={};for(const b of (arr||r.bets)){if(!b.res||b.res==='V')continue;const k=key(b);const g=m[k]||(m[k]={k,n:0,w:0,st:0,pl:0});g.n++;g.st+=b.stake;const x=b.res==='W'?b.stake*(b.odd-1):-b.stake;g.pl+=x;if(b.res==='W')g.w++}
   return Object.values(m).map(g=>({...g,st:+g.st.toFixed(2),pl:+g.pl.toFixed(2),roi:g.st?+(g.pl/g.st*100).toFixed(1):0})).sort((a,b)=>b.n-a.n)}
 const an={lg:groups(b=>b.lg),min:groups(b=>b.min<=70?"65'-70'":b.min<=75?"71'-75'":"76'-80'"),odd:groups(b=>b.odd<1.4?'έως 1.39':b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00')};
-const strats2=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd}),z.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z.bets),
+const strats2=[sim('Κύρια','από v249: μόνο 17′-22′, μόνο στο 0-0, μόνο ματς με προσδοκία 3,0+ γκολ, Over 0,5 α′ ημιχρόνου, ποσό 1-3% από τον δείκτη. Πριν: 17′-30′, και Over 1,5 όταν προηγείται το αουτσάιντερ',b=>({flat:b.stake,odd:b.odd}),z.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z.bets),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z.bets),
   sim('Μόνο με AI','μόνο όπου και το 🤖 AI δείχνει value ≥'+Math.round(AI_EDGE*100)+'%, ποντάρισμα με την πιθανότητα του AI, μετράει από 8/12',b=>b.ai!=null&&b.ai*b.odd-1>=AI_EDGE?{p:b.ai,odd:b.odd}:null,z.bets),
   sim('Μόνο top 300','ίδιοι κανόνες με την Κύρια, μόνο όταν παίζει ομάδα από το top 300 γκολ 70\'-90\'',b=>isT3(b)?{p:b.p,odd:b.odd}:null,z.bets),
