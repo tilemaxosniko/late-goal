@@ -1,5 +1,5 @@
 {
- "updated": 1797270883781,
+ "updated": 1797270944587,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": false,
@@ -23381,7 +23381,7 @@
    }
   ],
   "cand": {
-   "n": 365,
+   "n": 367,
    "settled": 348,
    "withOdds": 343,
    "hit": 0.503,
@@ -27012,10 +27012,10 @@
   "start": 1797081024325,
   "end": 1798290624325,
   "open": true,
-  "bank": 93.33,
+  "bank": 91.33,
   "wins": 60,
   "losses": 8,
-  "pending": 1,
+  "pending": 2,
   "staked": 113.5,
   "bets": [
    {
@@ -29031,6 +29031,31 @@
     "edge": -0.1368,
     "min": -65,
     "res": null
+   },
+   {
+    "id": 1797270946034,
+    "t": 1797270943434,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "PRE15",
+    "sc": "0-0",
+    "line": 1.5,
+    "odd": 1.03,
+    "api": 1.103,
+    "nb": 7,
+    "stake": 2,
+    "p": 0.8556,
+    "ps": 0.9149,
+    "l15": [
+     137,
+     138
+    ],
+    "edge": -0.1187,
+    "min": -64,
+    "res": null
    }
   ],
   "strats": [
@@ -29040,7 +29065,7 @@
     "w": 60,
     "l": 8,
     "pl": -4.67,
-    "bank": 93.33,
+    "bank": 91.33,
     "roi": -4.1
    },
    {
@@ -29210,10 +29235,10 @@
   "start": 1797087993346,
   "end": 1798297593346,
   "open": true,
-  "bank": 98.58,
+  "bank": 94.58,
   "wins": 32,
   "losses": 8,
-  "pending": 1,
+  "pending": 3,
   "staked": 72.5,
   "bets": [
    {
@@ -30396,6 +30421,56 @@
     "edge": -0.1448,
     "min": -65,
     "res": null
+   },
+   {
+    "id": 1797270946234,
+    "t": 1797270943434,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "PRE25",
+    "sc": "0-0",
+    "line": 2.5,
+    "odd": 1.3,
+    "api": 1.394,
+    "nb": 7,
+    "stake": 2,
+    "p": 0.677,
+    "ps": null,
+    "l25": [
+     81,
+     133
+    ],
+    "edge": -0.1199,
+    "min": -64,
+    "res": null
+   },
+   {
+    "id": 1797270946235,
+    "t": 1797270943434,
+    "fid": 1551905,
+    "ko": 1797274800000,
+    "h": "FC Volendam",
+    "a": "FC Eindhoven",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "PRE25",
+    "sc": "0-0",
+    "line": 2.5,
+    "odd": 1.18,
+    "api": 1.273,
+    "nb": 7,
+    "stake": 2,
+    "p": 0.6553,
+    "ps": null,
+    "l25": [
+     58,
+     42
+    ],
+    "edge": -0.2267,
+    "min": -64,
+    "res": null
    }
   ],
   "strats": [
@@ -30405,7 +30480,7 @@
     "w": 32,
     "l": 8,
     "pl": 0.58,
-    "bank": 98.58,
+    "bank": 94.58,
     "roi": 0.8
    },
    {
@@ -30570,10 +30645,10 @@
   "start": 1797089711545,
   "end": 1798299311545,
   "open": true,
-  "bank": 84.01,
+  "bank": 81.01,
   "wins": 12,
   "losses": 18,
-  "pending": 0,
+  "pending": 2,
   "staked": 53.5,
   "bets": [
    {
@@ -31428,6 +31503,56 @@
     "chk": 1797195207211,
     "tg": 3,
     "fs": "2-1"
+   },
+   {
+    "id": 1797270946434,
+    "t": 1797270943434,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "PRE35",
+    "sc": "0-0",
+    "line": 3.5,
+    "odd": 1.89,
+    "api": 2.031,
+    "nb": 8,
+    "stake": 1.5,
+    "p": 0.4689,
+    "ps": null,
+    "l35": [
+     77,
+     61
+    ],
+    "edge": -0.1138,
+    "min": -64,
+    "res": null
+   },
+   {
+    "id": 1797270946435,
+    "t": 1797270943434,
+    "fid": 1551905,
+    "ko": 1797274800000,
+    "h": "FC Volendam",
+    "a": "FC Eindhoven",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "PRE35",
+    "sc": "0-0",
+    "line": 3.5,
+    "odd": 1.61,
+    "api": 1.735,
+    "nb": 8,
+    "stake": 1.5,
+    "p": 0.4393,
+    "ps": null,
+    "l35": [
+     208,
+     45
+    ],
+    "edge": -0.2928,
+    "min": -64,
+    "res": null
    }
   ],
   "strats": [
@@ -31437,7 +31562,7 @@
     "w": 12,
     "l": 18,
     "pl": -16,
-    "bank": 84.01,
+    "bank": 81.01,
     "roi": -29.9
    },
    {
