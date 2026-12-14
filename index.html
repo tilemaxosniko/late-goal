@@ -1454,7 +1454,7 @@ function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes
   if(has('ofs')&&sum('ofs')>=3)add(`🚩 Οφσάιντ: επιθέσεις στο βάθος (${sum('ofs')})`,4);
   if(has('fou')){const fp=sum('fou')/span;if(fp>=0.75)add(`🛑 Πολλά φάουλ, σπασμένος ρυθμός (${sum('fou')})`,-8);}
   if(has('yc')&&sum('yc')>=3)add(`🟨 Πολλές κάρτες (${sum('yc')})`,-4);
-  if(has('pas')){const pp=sum('pas')/span;if(pp>0&&pp<6.5)add(`🐢 Αργό παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,-6);else if(pp>=10.5)add(`⚡ Γρήγορο παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,3)}
+  if(has('pas')){const pp=sum('pas')/span;if(pp>0&&pp<6.5)add(`🐢 Αργό παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,-6);else if(pp>=10.5)add(`⚡ Γρήγορο παιχνίδι: ${pp.toFixed(1)} πάσες/λεπτό`,6)} // v244 (user): γρήγορες πάσες +6
   const idx=Math.max(0,Math.min(100,Math.round(att+F.reduce((s,x)=>s+x[1],0))));
   return{idx,att,lvl:idx>=65?2:idx>=35?1:0,from:base.m,m:cur.m,span,partial,T,ph,pa,r,bars,F}}
 function pulseSec(fx){const st=fx.fixture.status.short;if(!['1H','2H','ET','HT'].includes(st))return'';const p=pulse15(fx);
