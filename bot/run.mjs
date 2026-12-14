@@ -22,6 +22,7 @@ const ctx={console,fetch,Date,Math,JSON,URL,Promise,setTimeout,clearTimeout,setI
   navigator:{},location:{hash:'',pathname:'/',search:''},history:{pushState(){},replaceState(){}},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),
   Notification:undefined,Intl,Number,String,Array,Object,Set,Map,RegExp,Error,parseFloat,parseInt,isNaN,isFinite,encodeURIComponent,structuredClone};
 ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
+try{const g0=path.join(DATA,'top5.json');ctx.__g5=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g0)?g0:path.join(ROOT,'top5.json'),'utf8')).teams)}catch(e){console.log('top5 (Lucia) load failed',e.message)} // v248
 vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i);let src=html.slice(i+8,j);
@@ -41,7 +42,7 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{globalThis.NG_MIN=1.01;cons
     try{const pr=predictRest(fx);if(pr>0&&pr<1)return{lam:+(-Math.log(1-pr)).toFixed(4),src:'md'}}catch(_){}return null};try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}const placed=[];
   // v236 (user): stake of a bet without value follows the match's attacking intensity over the last 15′ («Ζωντανό ή ψόφιο» index): dead or no stats 1%, warm 2%, hot 3% of the bank
   globalThis.aggOf=(fx,W)=>{try{const q=pulse15(fx,W);if(q&&!q.wait)return{ag:q.lvl===2?3:q.lvl===1?2:1,pu:q.idx}}catch(_){}return{ag:1,pu:null}};
-  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;const AG=aggOf(fx);const s=suggest(fx,v);let nv=0,okv=s.ok;
+  if(open)for(const fx of S.live){let v;try{v=valueOf(fx)}catch(_){continue}if(!v)continue;const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;const AG=aggOf(fx);/* v248 Lucia (user): only with pulse index 50+ (last 15′, needs live stats) and at least one team in its league's top-5 scoring list */{const gk=fx.league.country+' · '+fx.league.name;if(!(AG.pu!=null&&AG.pu>=50)||!globalThis.__g5||!(__g5.has(gk+'|'+fx.teams.home.name)||__g5.has(gk+'|'+fx.teams.away.name)))continue}const s=suggest(fx,v);let nv=0,okv=s.ok;
     // v236 (user, 2026-12-13 «χωρίς value παντού»): value no longer decides. Without value ≥ minEdge the bet is still placed, stake by attacking intensity (nv:1). All other rules stay (suspicious odd, max odd, one per match, day limit)
     if(!s.ok){if(s.sus||!s.why||!s.why.length||s.why.some(w=>!/πλεονέκτημα κάτω/.test(w)))continue;const Bk=bank();let q=Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2);q=Math.min(q,Math.max(0,Math.floor((Bk-openStake())*2)/2));if(!(q>0))continue;s.stake=q;nv=1}
     if(okv){const Bk=bank();let q=Math.max(0.5,Math.round(Bk*AG.ag/100*2)/2);q=Math.min(q,Math.max(0,Math.floor((Bk-openStake())*2)/2));if(!(q>0))continue;s.stake=q} // value bets too: stake only from intensity (user 23:16)
@@ -220,7 +221,7 @@ function LS4(k){try{return JSON.parse(store[k]||'[]')}catch(_){return[]}}
 // ntfy push notifications (topic only from the NTFY_TOPIC secret; never written to disk)
 const TOPIC=process.env.NTFY_TOPIC||'';const eu=x=>'€'+Math.abs(x).toFixed(2);
 async function push(title,message,tags){if(!TOPIC)return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
-for(const b of r.placed)await push(`🤖 Νέο στοίχημα: Over ${b.line} @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο ${eu(r.bank)}`,['soccer']);
+for(const b of r.placed)await push(`🌴 [Lucia] Νέο στοίχημα: Over ${b.line} @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο ${eu(r.bank)}`,['soccer']);
 for(const b of r.bets)if(b.res&&before.has(b.id)&&!before.get(b.id)){const won=b.res==='W',pl=won?b.stake*(b.odd-1):b.res==='L'?-b.stake:0;
   await push(`${won?'✅ Κέρδος':b.res==='L'?'❌ Χάσιμο':'↩️ Άκυρο'} ${pl>=0?'+':'−'}${eu(pl)}`,`${b.h} – ${b.a}${b.fs?' · τελικό '+b.fs:''}\nOver ${b.line} @${(+b.odd).toFixed(2)} · ποσό ${eu(b.stake)}\nΝέο ταμείο ${eu(r.bank)}`,[won?'white_check_mark':'x'])}
 for(const b of z.placed)await push(`🤖 [17'-30'] Νέο στοίχημα: Over ${b.line} 1ου ημιχρόνου @${(+b.odd).toFixed(2)}`,`${b.h} – ${b.a} (${b.lg})\n${b.min}' · σκορ ${b.sc}${b.dog?'\nΠροηγείται το αουτσάιντερ: '+b.dog:''}\nΠοσό ${eu(b.stake)} · πιθανότητα μοντέλου ${Math.round(b.p*100)}% · value +${Math.round(b.edge*100)}%\nΤαμείο 17'-30': ${eu(z.bank)}`,['soccer']);
@@ -297,7 +298,7 @@ function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0
   if(b.res==='W'){w++;B+=stake*(b.odd-1);if(B>=T-0.02)T=B+step}else{l++;B-=stake;T+=step}}
   return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),tg:+T.toFixed(2),day:+dy.toFixed(2),dw,dl}}
 try{const L=JSON.parse(fs.readFileSync(path.join(DATA,'ai-model.json'),'utf8')).live;const C=JSON.parse(store.lsc||'{}');const n=lsFill(DATA,r.bets,L,C);store.lsc=JSON.stringify(C);if(n)console.log('live-stats P filled',n)}catch(e){console.log('lsFill failed',e.message)}
-const strats=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγοράς',b=>({flat:b.stake,odd:b.odd})),
+const strats=[sim('Κύρια','🌴 Lucia (από v248): 65′-69′, δείκτης «Ζωντανό ή ψόφιο» 15′ από 50 και πάνω, τουλάχιστον μία ομάδα στο top-5 σκοραρίσματος του πρωταθλήματος, ποσό 2% (δείκτης 50-64) ή 3% (65+). Πριν: κάθε ματς 65′-69′',b=>({flat:b.stake,odd:b.odd})),
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null),
   sim('Μόνο με Real Index','μόνο όπου συμφωνεί και το Real Index',b=>b.ri!=null&&b.ri*b.odd-1>=EDGE?{p:b.ri,odd:b.odd}:null),
