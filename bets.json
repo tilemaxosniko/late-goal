@@ -1,5 +1,5 @@
 {
- "updated": 1797277688393,
+ "updated": 1797277748010,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -14878,42 +14878,12 @@
   "start": 1796995463491,
   "end": 1798205063491,
   "open": true,
-  "bank": 60.85,
+  "bank": 59.85,
   "wins": 153,
   "losses": 155,
-  "pending": 2,
+  "pending": 3,
   "staked": 358.5,
   "bets": [
-   {
-    "id": 1797019605122,
-    "t": 1797019603422,
-    "fid": 1551921,
-    "ko": 1797015600000,
-    "h": "Jong Ajax",
-    "a": "MVV",
-    "lg": "Netherlands · Eerste Divisie",
-    "ph": "HT",
-    "sc": "2-0",
-    "line": 3.5,
-    "odd": 1.67,
-    "api": 1.8,
-    "stake": 1.5,
-    "p": 0.5334,
-    "pp": 0.5386,
-    "der": 0,
-    "fav": null,
-    "l2": [
-     111,
-     0
-    ],
-    "edge": -0.1091,
-    "min": 47,
-    "res": "W",
-    "chk": 1797021310811,
-    "early": 1,
-    "g2": 2,
-    "fs": "2-0 / 4-0 (76')"
-   },
    {
     "id": 1797019605123,
     "t": 1797019603422,
@@ -23993,6 +23963,33 @@
     "edge": -0.129,
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797277748964,
+    "t": 1797277747264,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 1.42,
+    "api": 1.525,
+    "stake": 1,
+    "p": 0.5829,
+    "pp": 0.5734,
+    "der": 0,
+    "est": null,
+    "fav": null,
+    "l2": [
+     267,
+     181
+    ],
+    "edge": -0.1722,
+    "min": 45,
+    "res": null
    }
   ],
   "cand": {
@@ -24085,7 +24082,7 @@
     }
    ],
    "ht": {
-    "n": 362,
+    "n": 363,
     "settled": 355,
     "withOdds": 339,
     "hit": 0.51,
@@ -24214,10 +24211,10 @@
   "start": 1797060488837,
   "end": 1798270088837,
   "open": true,
-  "bank": 90.81,
+  "bank": 88.81,
   "wins": 54,
   "losses": 42,
-  "pending": 1,
+  "pending": 2,
   "staked": 153.5,
   "bets": [
    {
@@ -26889,6 +26886,30 @@
     ],
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797277749264,
+    "t": 1797277747264,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 1.42,
+    "api": 1.525,
+    "stake": 2,
+    "p": 0.5829,
+    "der": 0,
+    "est": null,
+    "l2": [
+     267,
+     181
+    ],
+    "min": 45,
+    "res": null
    }
   ],
   "strats": [
@@ -26898,7 +26919,7 @@
     "w": 54,
     "l": 42,
     "pl": -7.19,
-    "bank": 90.81,
+    "bank": 88.81,
     "roi": -4.7
    },
    {
@@ -26961,10 +26982,10 @@
   "start": 1797101767727,
   "end": 1798311367727,
   "open": true,
-  "bank": 99.85,
+  "bank": 97.85,
   "wins": 18,
   "losses": 12,
-  "pending": 1,
+  "pending": 2,
   "staked": 59,
   "bets": [
    {
@@ -27818,6 +27839,30 @@
     ],
     "min": 45,
     "res": null
+   },
+   {
+    "id": 1797277750464,
+    "t": 1797277747264,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "ph": "HT",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 1.42,
+    "api": 1.525,
+    "stake": 2,
+    "p": 0.5829,
+    "der": 0,
+    "est": null,
+    "l2": [
+     267,
+     181
+    ],
+    "min": 45,
+    "res": null
    }
   ],
   "strats": [
@@ -27827,7 +27872,7 @@
     "w": 18,
     "l": 12,
     "pl": 1.85,
-    "bank": 99.85,
+    "bank": 97.85,
     "roi": 3.1
    },
    {
@@ -32723,10 +32768,10 @@
   "start": 1797050207324,
   "end": 1798259807324,
   "open": true,
-  "bank": 88.74,
+  "bank": 86.74,
   "wins": 4,
   "losses": 9,
-  "pending": 0,
+  "pending": 1,
   "staked": 25,
   "bets": [
    {
@@ -33109,6 +33154,32 @@
     "early": 1,
     "g2": 2,
     "fs": "0-1 / 1-2 (82')"
+   },
+   {
+    "id": 1797277749682,
+    "t": 1797277747882,
+    "fid": 1551904,
+    "ko": 1797274800000,
+    "h": "Emmen",
+    "a": "Helmond Sport",
+    "lg": "Netherlands · Eerste Divisie",
+    "sc": "0-1",
+    "line": 2.5,
+    "odd": 1.42,
+    "api": 1.525,
+    "der": 0,
+    "est": null,
+    "stake": 2,
+    "min": 45,
+    "st": {
+     "xg": 1.47,
+     "box": 9,
+     "sot": 5,
+     "cor": 7
+    },
+    "act": null,
+    "tier": 1,
+    "res": null
    }
   ],
   "strats": [
@@ -33118,7 +33189,7 @@
     "w": 4,
     "l": 9,
     "pl": -11.26,
-    "bank": 88.74,
+    "bank": 86.74,
     "roi": -45
    },
    {
@@ -33186,10 +33257,10 @@
    }
   ],
   "gem": {
-   "seen": 324,
+   "seen": 325,
    "nostats": 66,
-   "checked": 258,
-   "t1": 20,
+   "checked": 259,
+   "t1": 21,
    "passRate": {
     "sc": 0.7,
     "xg": 0.46,
