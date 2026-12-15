@@ -239,12 +239,12 @@ async function zone45(open){const B4=LS.get('bets4',[]),B5=LS.get('bets5',[]),B1
     const b=Object.assign(base(fx,v,el),{id:Date.now()+p20.length+5900,odd:v.odd,stake:1,edge:v.edge,pu:pu==null?undefined:pu,ds:ds==null?undefined:ds,ri:+ri.toFixed(3),n3,g2:g2==null?undefined:g2,est});B20.push(b);p20.push(b)}
   /* 💼 Ταμείο στρατηγικής (z21, user 2026-12-15): plays the user's real-money table on a virtual bank of 100. At 65′-67′, the first minute at least one of the six 65′ robots' criteria holds (Lucia, Niko CHF, Καίσαρας, Albanian, Scania, Mercedes), it counts how many agree (k) and bets once: 1 per agreeing robot, max 4; bank under 80 → half (1,1,2,2); bank under 60 → stops for good; bank 150+ → 25 set aside. Bank is counted at Sporttip odds (API × 0.93). */
   const st21=()=>{let bank=100,wd=0,pk=100,dd=0,stop=false;for(const b of B21.slice().sort((x,y)=>x.t-y.t)){if(b.res==='W')bank+=b.stake*(b.odd-1);/* v289 (user): bank counted at the API odd, no Sporttip −7% */else if(b.res==='L')bank-=b.stake;else continue;while(bank>=150){bank-=25;wd+=25}const eq=bank+wd;if(eq>pk)pk=eq;if(pk>0&&(pk-eq)/pk>dd)dd=(pk-eq)/pk;if(bank<60)stop=true}return{bank:+bank.toFixed(2),wd,pk:+pk.toFixed(2),dd:+(dd*100).toFixed(1),stop}};
-  for(const fx of S.live){const st=fx.fixture.status;const el=st.elapsed||0;if(st.short!=='2H'||el<65||el>67)continue;if(B21.some(b=>b.fid===fx.fixture.id))continue;
+  for(const fx of S.live){const st=fx.fixture.status;const el=st.elapsed||0;if(st.short!=='2H'||el<65||el>69)continue;/* v292 (user): window to 69′ like Lucia and Niko CHF; the four 65′-67′ robots count only up to 67′ */if(B21.some(b=>b.fid===fx.fixture.id))continue;
     let ri=null;try{const q=realIdx(fx);if(q&&q.P!=null)ri=+q.P}catch(_){}
     const AG=aggOf(fx),pu=AG.pu,c=fx.league.country,n3=globalThis.__t3?(__t3.has(c+'|'+fx.teams.home.name)?1:0)+(__t3.has(c+'|'+fx.teams.away.name)?1:0):0;const gk=c+' · '+fx.league.name,n5=globalThis.__g5?(__g5.has(gk+'|'+fx.teams.home.name)?1:0)+(__g5.has(gk+'|'+fx.teams.away.name)?1:0):0;
     let v0=null;try{v0=valueOf(fx)}catch(_){}if(v0&&v0.sus)continue;const real=!!(v0&&v0.odd>1.01);
     let lam=null;try{const q=S.odds&&S.odds[fx.fixture.id];if(q&&q.tot)lam=+q.tot;else{const o=predict(fx,false).o;if(o&&o.lH!=null)lam=o.lH+o.lA}}catch(_){}
-    const b0=ri>=0.5&&pu!=null&&pu>=50,who=[];
+    const b0=el<=67&&ri>=0.5&&pu!=null&&pu>=50,who=[];
     if(real&&v0.odd<=4&&pu!=null&&pu>=50&&n5>=1)who.push('Lucia');
     if(real&&v0.odd<=4&&lam>=3.25&&n3>=1)who.push('Niko CHF');
     if(b0&&n3>=1)who.push('Καίσαρας');if(b0&&n5>=1)who.push('Albanian');if(b0&&lam>=3.1)who.push('Scania');
