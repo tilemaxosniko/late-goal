@@ -155,6 +155,10 @@ body{background:radial-gradient(100% 40% at 50% -5%,rgba(200,245,59,.06),transpa
 .tm{font-size:16px;font-weight:600}
 .scs{font:700 26px/26px var(--num)}
 .ring{width:68px;height:68px}.ring::after{inset:5px;background:var(--card)}.ring b{font-size:22px}
+.rbo2{border:1.5px solid #3a4a22;background:linear-gradient(180deg,#1a2410,#12180c);border-radius:12px;padding:7px 9px;margin:6px 0 8px;text-align:left}.rbo2.on{border-color:#b6ff1a;box-shadow:0 0 10px rgba(182,255,26,.28)}.rbo2.big{margin:10px 0 4px}
+.rboh{font-size:12.5px;font-weight:700;color:#b6ff1a;letter-spacing:.2px;margin-bottom:3px}.rbor{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.3}
+.rbon{font-weight:700;color:#fff;flex:1 1 auto}.rbor>b{flex:none;font-size:12.5px;font-weight:700}.rbow{flex:1 1 100%;order:3;color:#c9d2bd;font-size:12.5px}.rbow b{color:#ffc61a;font-weight:600}
+.rbor .rw{color:#5fe08a}.rbor .rl{color:#ff6b6b}.rbor .rt{color:#9aa39a}.rbor .rp{color:#b6ff1a;animation:rbop 1.2s ease-in-out infinite}@keyframes rbop{50%{opacity:.35}}.rbo2.big .rbor{font-size:14px}.rbo2.big .rbow{font-size:13.5px}
 .ri{font-size:12px;letter-spacing:.2px}.ri b{font-size:19px}
 .tl{height:4px}
 .det{gap:0 12px;font-size:12px}
@@ -621,6 +625,21 @@ function predict(fx,live){
 }
 const pc=x=>(x*100).toFixed(x<0.1?1:0)+'%';
 function pcol(p){return p>=0.6?'#ff4d4d':p>=0.45?'#ff8a3d':p>=0.3?'#ffc94d':'#8ea597'}
+// v277 (user): box on the match card/page with the robots that bet on this match
+const RBZ=[['z18','✅ 🚘 Mercedes'],['z17','✅ 🚛 Scania'],['z16','✅ 🇦🇱 Albanian'],['z15','✅ 👑 Καίσαρας'],['z14','✅ Niko CHF'],['z5','✅ 🎯 Κυνηγός'],['z1','✅ 🌴 Lucia'],['z4','👯 Δίδυμος'],['z8','⏱ Late Goal Gemini'],['z7','♊ Gemini'],['z6','🌗 Β′ ημίχρονο'],['z9','🌗 Λίστα 300'],['z13','🌗 Λίστα 300 · ήσυχο α′'],['z2','✅ 🎭 Nairobi'],['z3','⚽ Πρώτο γκολ'],['z10','⚽ Over 1,5 πριν τη σέντρα'],['z11','⚽ Over 2,5 πριν τη σέντρα'],['z12','⚽ Over 3,5 πριν τη σέντρα']];
+function rbOn(fx){const out=[];try{if(typeof BOT==='undefined'||!BOT||!fx)return out;const id=fx.fixture.id,h=fx.teams.home.name,a=fx.teams.away.name,ko=+new Date(fx.fixture.date)||0;
+  for(const [k,nm] of RBZ){const arr=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);if(!Array.isArray(arr))continue;
+    for(const b of arr){if(b.res==='V')continue;const ok=b.fid!=null?b.fid===id:(b.h===h&&b.a===a&&(!ko||(b.t>ko-3*3600e3&&b.t<ko+4*3600e3)));if(ok)out.push({k,nm,b})}}
+  out.sort((x,y)=>y.b.t-x.b.t)}catch(_){}return out}
+function rbOnBox(fx,big){const L=rbOn(fx);if(!L.length)return'';const ss=fx.fixture.status?.short,fin=['FT','AET','PEN','AWD','WO','ABD','CANC'].includes(ss),g=(fx.goals.home??0)+(fx.goals.away??0);
+  const n=x=>String(x).replace('.',','),eu=x=>'€'+(Math.round(x*100)/100).toFixed(2).replace(/\.00$/,'').replace('.',',');
+  const row=({k,nm,b})=>{let r=b.res;if(!r&&k!=='z3'&&b.line!=null&&g>b.line&&(k!=='z2'||ss==='1H'))r='W';
+    const st=r==='W'?'<b class="rw">✅ κέρδισε</b>':r==='L'?'<b class="rl">❌ έχασε</b>':(fin||(k==='z2'&&ss&&ss!=='1H'&&ss!=='NS'))?'<b class="rt">⏳ τέλος</b>':'<b class="rp">● παίζει</b>';
+    const what=k==='z3'?'πρώτο γκολ '+esc(b.pick||''):'Over '+n(b.line)+(k==='z2'?' α′ ημ.':'');
+    const when=b.min==null?'':b.min<0?'πριν τη σέντρα':b.min+'′'+(b.sc?' ('+esc(b.sc)+')':'');
+    return `<div class="rbor"><span class="rbon">${nm}</span><span class="rbow">${what} <b>@${(+b.odd).toFixed(2)}</b>${b.est?' 📐':''}${when?' · '+when:''}${b.stake!=null?' · '+eu(b.stake):''}</span>${st}</div>`};
+  const open=L.some(x=>!x.b.res&&!fin);
+  return `<div class="rbo2${big?' big':''}${open?' on':''}"><div class="rboh">🤖 ${L.length===1?'Πόνταρε 1 ρομπότ':'Πόνταραν '+L.length+' ρομπότ'} σε αυτό το ματς</div>${L.map(row).join('')}</div>`}
 function card(fx,live){
   const r=predict(fx,live),o=r.o,st=fx.fixture.status;
   const t=live?`${st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+"'"}`:new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -653,6 +672,7 @@ function card(fx,live){
   for(const [M,l] of [[o.MH,'Γηπ'],[o.MA,'Φιλ']])if(M)tags.push(`<span class="${M.hi?'mo':''}">${l}: ${M.tags.join(', ')}</span>`);
   return`<div class="m${r.any>=0.5&&!done?' hot':''}${isV?' vm':''}${ad?(ad.top?' adm adtop':' adm'):''}" data-id="${fx.fixture.id}">
 <div class="lg">${hotLg(fx.league.id)}${fx.league.flag?`<img src="${esc(fx.league.flag)}" alt="">`:''}<span>${esc(fx.league.country)} · ${esc(fx.league.name)}</span><span class="min${live?' lv':''}">${esc(t)}</span>${favBtn(fx)}</div>
+${rbOnBox(fx)}
 <div class="mrow"><div class="tms"><div class="tm">${logo(fx.teams.home.logo)}<span class="nm tmk" data-tm="h" data-fx="${fx.fixture.id}">${esc(fx.teams.home.name)}</span>${t3Sup(fx,'h')}${h2Sup(fx,'h')}${f15Sup(fx,'h')}${f25Sup(fx,'h')}${f35Sup(fx,'h')}${g5Sup(fx,'h')}${rkN(fx.teams.home.id)}</div><div class="tm">${logo(fx.teams.away.logo)}<span class="nm tmk" data-tm="a" data-fx="${fx.fixture.id}">${esc(fx.teams.away.name)}</span>${t3Sup(fx,'a')}${h2Sup(fx,'a')}${f15Sup(fx,'a')}${f25Sup(fx,'a')}${f35Sup(fx,'a')}${g5Sup(fx,'a')}${rkN(fx.teams.away.id)}</div></div>
 <div class="scs">${live?`<span>${fx.goals.home??0}</span><span>${fx.goals.away??0}</span>`:''}</div>
 <div class="ring" style="--p:${done?0:r.any.toFixed(3)};--c:${pcol(r.any)}"><div><b>${done?'–':pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div></div>
@@ -1594,7 +1614,7 @@ function renderDetail0(){
   const img=u=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:'';
   v.innerHTML=`<button class="back" id="bk">‹ Πίσω</button>
 <div class="hd">${favBtn(fx,'hdfav')}<div class="note">${hotLg(fx.league.id)}${esc(fx.league.country)} · ${esc(fx.league.name)}${fx.league.round?' · '+esc(fx.league.round):''}</div>${t3Tag(fx)?`<div class="ovt3" style="justify-content:center;margin-top:6px">${t3Tag(fx)}</div>`:''}
-<div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}<span class="tmk" data-tm="h" data-fx="${fx.fixture.id}">${esc(fx.teams.home.name)} ⓘ</span>${t3Sup(fx,'h')}${fgSup(fx,'h')}${h2Sup(fx,'h')}${f15Sup(fx,'h')}${f25Sup(fx,'h')}${f35Sup(fx,'h')}${g5Sup(fx,'h')}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="scw"><div class="sc2${live?'':' ko'}">${live?`<span class="gn gh">${fx.goals.home??0}</span>-<span class="gn ga">${fx.goals.away??0}</span>`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</div>${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;flex-direction:column;align-items:center;margin-top:10px"><span class="min lv" style="font-size:38px">${st.short==='HT'?'ΗΜ':esc(st.elapsed||0)+"'"}</span>${st.short!=='HT'&&st.extra?`<span class="xtra">+${esc(st.extra)}'</span>`:''}</div>`:''}</div><div>${img(fx.teams.away.logo)}<span class="tmk" data-tm="a" data-fx="${fx.fixture.id}">${esc(fx.teams.away.name)} ⓘ</span>${t3Sup(fx,'a')}${fgSup(fx,'a')}${h2Sup(fx,'a')}${f15Sup(fx,'a')}${f25Sup(fx,'a')}${f35Sup(fx,'a')}${g5Sup(fx,'a')}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
+${rbOnBox(fx,1)}<div class="tt" style="margin-top:8px"><div>${img(fx.teams.home.logo)}<span class="tmk" data-tm="h" data-fx="${fx.fixture.id}">${esc(fx.teams.home.name)} ⓘ</span>${t3Sup(fx,'h')}${fgSup(fx,'h')}${h2Sup(fx,'h')}${f15Sup(fx,'h')}${f25Sup(fx,'h')}${f35Sup(fx,'h')}${g5Sup(fx,'h')}${posTxt(fx,fx.teams.home.id)}${gaTxt(fx,'h')}</div><div class="scw"><div class="sc2${live?'':' ko'}">${live?`<span class="gn gh">${fx.goals.home??0}</span>-<span class="gn ga">${fx.goals.away??0}</span>`:esc(new Date(fx.fixture.date).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</div>${live&&!['FT','AET','PEN'].includes(st.short)?`<div style="display:flex;flex-direction:column;align-items:center;margin-top:10px"><span class="min lv" style="font-size:38px">${st.short==='HT'?'ΗΜ':esc(st.elapsed||0)+"'"}</span>${st.short!=='HT'&&st.extra?`<span class="xtra">+${esc(st.extra)}'</span>`:''}</div>`:''}</div><div>${img(fx.teams.away.logo)}<span class="tmk" data-tm="a" data-fx="${fx.fixture.id}">${esc(fx.teams.away.name)} ⓘ</span>${t3Sup(fx,'a')}${fgSup(fx,'a')}${h2Sup(fx,'a')}${f15Sup(fx,'a')}${f25Sup(fx,'a')}${f35Sup(fx,'a')}${g5Sup(fx,'a')}${posTxt(fx,fx.teams.away.id)}${gaTxt(fx,'a')}</div></div>
 ${hdEvents(fx)}<div class="note" style="margin-top:6px">${esc(st.long||'')}${fx.score?.halftime?.home!=null?` · ΗΜ ${fx.score.halftime.home}-${fx.score.halftime.away}`:''}</div>
 <div class="note">${esc(fx.fixture.venue?.name||'')}${fx.fixture.venue?.city?', '+esc(fx.fixture.venue.city):''}${fx.fixture.referee?' · Διαιτητής: '+esc(fx.fixture.referee):''}</div><div>${lamTag(fx,true)}</div>${sptLinks(fx)}</div>
 ${live?pulseSec(fx):''}${sec('Πίεση (momentum) · τελευταία 10\'',momSec(r.o,fx))}${lateRep(fx)}${live?valBar(fx):''}${fgBar(fx)}${live?h1Bar(fx):''}${live?'':sec('⚽ Πρώτο γκολ',fgSec(fx))}${live?'':expSec(fx,false)}${live?'':sec('Πριν τον αγώνα',preSec(fx))}${sec('Πιθανότητα late goal',`<div class="cols2" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="--p:${r.any.toFixed(3)};--c:${pcol(r.any)};width:92px;height:92px"><div><b style="font-size:28px">${pc(r.any)}</b><small>@${r.any>0.01?(1/r.any).toFixed(2):'–'}</small></div></div><div class="note">Γκολ μετά το ${thr===90?"90'":thr+"'"}</div></div><div class="note">Γηπ. ${pc(r.ph)} · Φιλ. ${pc(r.pa)} · xG παράθυρο ${r.xgWin.toFixed(2)}</div></div>${lateSec(fx)}`)}${live&&!['FT','AET','PEN'].includes(st.short)?sec('Real Index',riSec(fx)):''}${live?sec('⚽ Πρώτο γκολ',fgSec(fx)):''}
