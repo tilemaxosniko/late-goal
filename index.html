@@ -277,7 +277,21 @@ header h1.rfr{animation:rfr .6s ease}@keyframes rfr{0%{opacity:1}40%{opacity:.45
 #tmS .tmh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#tmS .tmh img{width:34px;height:34px}#tmS .tmh b{font-size:19px}#tmS .tmx{margin-left:auto;background:none;border:1px solid var(--line,#2a3a30);color:var(--ink);border-radius:10px;padding:4px 10px;font-size:15px}
 #tmS h4{margin:14px 0 6px;font-size:14px;color:#c8f53b;letter-spacing:.02em}#tmS table{width:100%;border-collapse:collapse;font-size:14px}#tmS td{padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.06)}#tmS td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 #tmS .g{color:#1db954}#tmS .r{color:#ff6b5a}#tmS .tmv{display:flex;gap:8px;margin-top:4px}#tmS .tmv div{flex:1;text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 4px}#tmS .tmv em{display:block;font-style:normal;font-size:22px;font-weight:700}#tmS .tmv small{opacity:.75}
-#rbB{position:relative;z-index:5;display:flex;flex-direction:column;gap:6px;margin:0 8px}#rbB:not(:empty){padding:6px 0 2px}.rbb.rbe{color:var(--mut);padding:6px 10px}#rbB.rbst{position:sticky;top:var(--hdh,64px)}.rbb.rbd{animation:none;background:rgba(10,30,18,.9)}.rbb.rbwt{border-color:var(--line)}.rbb.rbdw{border-color:rgba(29,185,84,.55)}.rbb.rbdl{border-color:rgba(255,90,95,.55)}.rbb.rbd .rbo{color:var(--mut);font-size:17px}.rbr{font:700 15px Inter,sans-serif;margin-top:3px;white-space:nowrap}.rbw{color:#1db954}.rbl{color:#ff5a5f}
+#rbB{position:relative;z-index:5;display:flex;flex-direction:column;gap:6px;margin:0 8px}#rbB:not(:empty){padding:6px 0 2px}
+#rbB.rbcl .rbc{display:none}
+#rbT{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:10px 14px;font:inherit;color:#1a0d00;text-align:left;cursor:pointer;background:linear-gradient(135deg,#ffb020 0%,#ff7a1a 55%,#ff4d00 100%);box-shadow:0 6px 18px rgba(255,110,20,.38),inset 0 1px 0 rgba(255,255,255,.45);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#rbT:active{transform:scale(.98)}
+#rbT .rbTi{font-size:24px;line-height:1}
+#rbT .rbTm{flex:1;display:flex;flex-direction:column;min-width:0}
+#rbT .rbTm b{font-size:16px;font-weight:800;letter-spacing:.2px}
+#rbT .rbTm i{font-style:normal;font-size:13px;font-weight:600;opacity:.82;display:flex;align-items:center;gap:6px}
+#rbT .rbTm u{width:9px;height:9px;border-radius:50%;background:#0b3d16;box-shadow:0 0 0 0 rgba(11,61,22,.6);animation:rbTd 1.2s infinite}
+#rbT .rbTn{font:800 14px var(--num,inherit);background:rgba(26,13,0,.16);border-radius:999px;padding:3px 10px}
+#rbT .rbTc{font-size:18px;font-weight:800}
+#rbT.on{animation:rbTg 1.6s ease-in-out infinite}
+#rbT.on .rbTm i{opacity:1;font-weight:800}
+@keyframes rbTd{0%{box-shadow:0 0 0 0 rgba(11,61,22,.6)}100%{box-shadow:0 0 0 9px rgba(11,61,22,0)}}
+@keyframes rbTg{0%,100%{box-shadow:0 6px 18px rgba(255,110,20,.38),inset 0 1px 0 rgba(255,255,255,.45)}50%{box-shadow:0 6px 26px rgba(255,150,40,.85),0 0 0 3px rgba(182,255,26,.55),inset 0 1px 0 rgba(255,255,255,.45)}}.rbb.rbe{color:var(--mut);padding:6px 10px}#rbB.rbst{position:sticky;top:var(--hdh,64px)}.rbb.rbd{animation:none;background:rgba(10,30,18,.9)}.rbb.rbwt{border-color:var(--line)}.rbb.rbdw{border-color:rgba(29,185,84,.55)}.rbb.rbdl{border-color:rgba(255,90,95,.55)}.rbb.rbd .rbo{color:var(--mut);font-size:17px}.rbr{font:700 15px Inter,sans-serif;margin-top:3px;white-space:nowrap}.rbw{color:#1db954}.rbl{color:#ff5a5f}
 .rbb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid #1db954;background:rgba(10,30,18,.96);color:var(--ink);font:500 15.5px/1.3 Inter,sans-serif;cursor:pointer;animation:rbg 1.1s ease-in-out infinite;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .rbb .rbm{flex:1;min-width:0}.rbb .rbt{white-space:normal;overflow-wrap:anywhere}.rbb .rbs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .rbb .rbs span{font-size:13px;padding:2px 7px;border-radius:7px;background:rgba(29,185,84,.22);color:#b6ff1a;white-space:nowrap}.rbb .rbo{font:400 19px Inter,sans-serif;letter-spacing:.2px;color:#b6ff1a;text-align:right;white-space:nowrap}
@@ -677,11 +691,12 @@ function rbBar(){try{let el=document.getElementById('rbB');if(!el){el=document.c
     const res=op?'':b.wt?'<div class="rbr" style="color:var(--mut)">⏳ Τέλος αγώνα</div>':'<div class="rbr '+(w?'rbw':'rbl')+'">'+(b.sx&&st==null?(w?'✅ Κερδήθηκε':'❌ Χάθηκε'):w?'✅ Κερδήθηκε +'+eur(st*(b.odd-1)):'❌ Χάθηκε −'+eur(st))+'</div>';
     return '<div class="rbb'+(op?'':' rbd '+(b.wt?'rbwt':w?'rbdw':'rbdl'))+'" data-rbf="'+(fx?fx.fixture.id:'')+'"><div class="rbm">'+(op&&nowM?'<div class="rbnow">⏱ '+nowM+' · ΠΑΙΖΕΙ ΤΩΡΑ</div>':'')+'<div class="rbt"><b>'+nm+(op?(nowM?'':' · ΠΑΙΖΕΙ ΤΩΡΑ'):(i?'':' · τελευταίο'))+'</b> · '+esc(b.h)+' – '+esc(b.a)+'</div><div class="rbt" style="color:var(--mut);white-space:normal">'+(op?'':ago(b.t)+' · ')+'πόνταρε στο '+mn+'′ · '+esc(sc)+' · Over '+b.line+(b.z2?' α′ ημ.':'')+' · '+(b.z5?'value +'+Math.round((b.p*b.odd-1)*100)+'%'+(sxSt(b)!=null?' · '+eur(sxSt(b)):''):b.sx?(sxSt(b)!=null?eur(sxSt(b))+' σκιώδης':'σκιώδης'):eur(b.stake))+(op?' · Sporttip ≥ '+(b.odd*0.93).toFixed(2):'')+'</div><div class="rbs">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div></div><div style="text-align:right">'+(i===0?bkOf(b):'')+'<div class="rbo">@'+(+b.odd).toFixed(2)+'</div>'+res+(n>1?'<div class="rbi">'+(i?'← ':'↔ ')+(i+1)+'/'+n+'</div>':'')+'</div></div>'};
   
-  el.innerHTML=G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
+  /* v264 (user): bars hidden behind an orange toggle button; it shows how many robots have an open bet */const rbO=!!LS.get('rbOpen',false),nOp=G.filter(g=>{const b=g.arr[0];return !b.res&&!b.none&&!b.wt}).length;el.classList.toggle('rbcl',!rbO);
+  el.innerHTML='<button id="rbT" class="'+(nOp?'on':'')+(rbO?' op':'')+'"><span class="rbTi">🤖</span><span class="rbTm"><b>Ρομπότ</b><i>'+(nOp?'<u></u>'+(nOp===1?'1 παίζει τώρα':nOp+' παίζουν τώρα'):'κανένα ανοιχτό στοίχημα')+'</i></span><span class="rbTn">'+G.length+'</span><span class="rbTc">'+(rbO?'▴':'▾')+'</span></button>'+G.map(g=>'<div class="rbc" data-k="'+g.k+'">'+g.arr.map((b,i)=>card(b,i,g.arr.length)).join('')+'</div>').join('');
   el.querySelectorAll('.rbc').forEach(c=>{const k=c.dataset.k,u=()=>RBI[k]=Date.now();c.addEventListener('touchstart',u,{passive:true});c.addEventListener('touchmove',u,{passive:true});c.addEventListener('wheel',u,{passive:true});if(sv[k]&&Date.now()-(RBI[k]||0)<30000)c.scrollLeft=sv[k]});
   nw.forEach(b=>{try{avBet(b)}catch(_){}});
   document.body.style.setProperty('--hdh',document.querySelector('header').offsetHeight+'px');
-  el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)})}catch(_){}}
+  el.querySelectorAll('.rbb').forEach(x=>x.onclick=()=>{if(x.dataset.rbf)openMatch(+x.dataset.rbf)});const rt=document.getElementById('rbT');if(rt)rt.onclick=()=>{LS.set('rbOpen',!LS.get('rbOpen',false));rbBar()}}catch(_){}}
 function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{rbBar()}catch(_){}
   $('thrBox').style.display=tab==='set'?'none':'flex';
   $('thrBox').innerHTML='<span>Γκολ μετά</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
@@ -764,7 +779,7 @@ function renderFav(){favSync();favRefresh(false);const v=$('view');const L=[],P=
 function findFx(id){return S.live.find(f=>f.fixture.id==id)||S.pre.find(f=>f.fixture.id==id)}
 function findAny(id){return findFx(id)||(FAV[id]&&FAV[id].fx)||null}
 async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.gsc=null;D.gfx=null;D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);render();/* v260 (user): open the match under the robot bars, not at the top */const y0=detTop();await loadDetail(true);if(Math.abs(window.scrollY-y0.y)<2&&y0.y<y0.t-2)detTop()}
-function detTop(){let t=0;try{const r=document.getElementById('rbB'),hd=document.querySelector('header');if(r&&r.offsetHeight&&getComputedStyle(r).display!=='none')t=Math.max(0,Math.round(r.getBoundingClientRect().bottom+window.scrollY-(hd?hd.getBoundingClientRect().height:0)))}catch(_){}window.scrollTo(0,t);return{t,y:window.scrollY}}
+function detTop(){let t=0;try{const r=document.getElementById('rbB'),hd=document.querySelector('header');if(r&&r.offsetHeight&&!r.classList.contains('rbcl')&&getComputedStyle(r).display!=='none')t=Math.max(0,Math.round(r.getBoundingClientRect().bottom+window.scrollY-(hd?hd.getBoundingClientRect().height:0)))}catch(_){}window.scrollTo(0,t);return{t,y:window.scrollY}}
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
   await safe(async()=>{
