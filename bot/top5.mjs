@@ -13,12 +13,13 @@ for(const f of fs.readdirSync(HIST).filter(f=>f.endsWith('.jsonl.gz'))){let txt=
   for(const l of txt.split('\n')){if(!l)continue;let m;try{m=JSON.parse(l)}catch(_){continue}
     if(!m.ft||m.ft[0]==null||m.t<T0||!['FT','AET','PEN'].includes(m.st))continue;nm++;
     const g=LG[m.lg]||(LG[m.lg]={n:0,g:0});g.n++;g.g+=m.ft[0]+m.ft[1];const tl=T[m.lg]||(T[m.lg]={});
-    [[m.h,m.hn,0],[m.a,m.an,1]].forEach(([id,name,s])=>{const x=tl[id]||(tl[id]={n:0,f:0,last:0,nm:''});if(m.t>=x.last){x.nm=name;x.last=m.t}x.n++;x.f+=m.ft[s]})}}
+    [[m.h,m.hn,0],[m.a,m.an,1]].forEach(([id,name,s])=>{const x=tl[id]||(tl[id]={n:0,f:0,a:0,last:0,nm:''});if(m.t>=x.last){x.nm=name;x.last=m.t}x.n++;x.f+=m.ft[s];x.a+=m.ft[1-s]})}}
 const cur={};for(const lg in T)for(const id in T[lg]){if(!(id in cur)||T[lg][id].last>T[cur[id]][id].last)cur[id]=lg}
-const teams=[];let nl=0;
+const teams=[],conc=[];let nl=0; // conc (v279, user): the 5 teams of every league that CONCEDE the most → conc5.json
 for(const lg in T){if(!LN[lg])continue;const avg=LG[lg].g/LG[lg].n/2,rows=[];
-  for(const id in T[lg]){const x=T[lg][id];if(cur[id]!==lg||x.n<20||now-x.last>200*86400)continue;rows.push([(x.f+K*avg)/(x.n+K),x.nm])}
-  rows.sort((a,b)=>b[0]-a[0]);if(rows.length){nl++;for(const r of rows.slice(0,5))teams.push(LN[lg]+'|'+r[1])}}
+  for(const id in T[lg]){const x=T[lg][id];if(cur[id]!==lg||x.n<20||now-x.last>200*86400)continue;rows.push([(x.f+K*avg)/(x.n+K),x.nm,(x.a+K*avg)/(x.n+K)])}
+  rows.sort((a,b)=>b[0]-a[0]);if(rows.length){nl++;for(const r of rows.slice(0,5))teams.push(LN[lg]+'|'+r[1]);for(const r of rows.slice().sort((a,b)=>b[2]-a[2]).slice(0,5))conc.push(LN[lg]+'|'+r[1])}}
 console.log('matches',nm,'leagues',nl,'teams',teams.length);
 if(teams.length<200){console.log('too few teams: keeping the old list');process.exit(0)}
 fs.writeFileSync(path.join(DATA,'top5.json'),JSON.stringify({made:new Date().toISOString().slice(0,10),n:nm,teams}));
+fs.writeFileSync(path.join(DATA,'conc5.json'),JSON.stringify({made:new Date().toISOString().slice(0,10),n:nm,teams:conc}));
