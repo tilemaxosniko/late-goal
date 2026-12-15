@@ -29,7 +29,7 @@ export async function zone7({KEY,store,meta,ht}){const now=Date.now(),get=k=>{tr
   const early=B.filter(b=>!b.res&&now>b.ko+60*6e4&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
   const need=[...new Set(B.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C).filter(([k,c])=>c.odd&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
   if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,h=f.score&&f.score.halftime,ft=f.score&&f.score.fulltime;let r=null,g2=null;
-      if(['FT','AET','PEN'].includes(st)&&h&&ft&&h.home!=null&&ft.home!=null){g2=(ft.home+ft.away)-(h.home+h.away);r=g2>=2?'W':'L'}else if(['PST','CANC','ABD','AWD','WO'].includes(st))r='V';
+      if(['FT','AET','PEN','ET','BT','P'].includes(st)&&h&&ft&&h.home!=null&&ft.home!=null){g2=(ft.home+ft.away)-(h.home+h.away);r=g2>=2?'W':'L'}else if(['PST','CANC','ABD','AWD','WO'].includes(st))r='V';
       const c=C[f.fixture.id];if(c&&r){c.chk=now;c.res=r;c.g2=g2}else if(c)c.chk=now;
       for(const b of B)if(b.fid===f.fixture.id&&!b.res&&r){b.res=r;b.g2=g2;b.fs=ft&&ft.home!=null?`${h.home}-${h.away} / ${ft.home}-${ft.away}`:null}
       const gl=f.goals;if(!r&&gl&&gl.home!=null)for(const b of B)if(b.fid===f.fixture.id&&!b.res&&gl.home+gl.away>b.line){const h0=b.sc.split('-').map(Number);b.res='W';b.early=1;b.g2=gl.home+gl.away-h0[0]-h0[1];b.fs=`${b.sc} / ${gl.home}-${gl.away} (${f.fixture.status.elapsed||''}')`}}}catch(e){console.log('z7 settle',e.message)}
@@ -82,7 +82,7 @@ export async function zone8({DATA,KEY,store,meta,l70}){const now=Date.now(),get=
   // settle: win at the next goal after the bet minute (live), loss after full time
   const early=B.filter(b=>!b.res&&now<=b.ko+115*6e4&&now-(b.chk||0)>2*6e4);for(const b of early)b.chk=now;
   const need=[...new Set(B.filter(b=>!b.res&&now>b.ko+115*6e4).map(b=>b.fid).concat(early.map(b=>b.fid)).concat(Object.entries(C).filter(([k,c])=>c.odd&&c.res==null&&now>c.ko+115*6e4&&now-(c.chk||0)>20*6e4).map(([k])=>+k)))].slice(0,20);
-  if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,ft=f.score&&f.score.fulltime,gl=f.goals,fin=['FT','AET','PEN'].includes(st)&&ft&&ft.home!=null,vd=['PST','CANC','ABD','AWD','WO'].includes(st);
+  if(need.length)try{for(const f of await api('/fixtures?ids='+need.join('-'))){const st=f.fixture.status.short,ft=f.score&&f.score.fulltime,gl=f.goals,fin=['FT','AET','PEN','ET','BT','P'].includes(st)&&ft&&ft.home!=null,vd=['PST','CANC','ABD','AWD','WO'].includes(st);
       const c=C[f.fixture.id];if(c){c.chk=now;if(fin){c.res=(ft.home+ft.away)>c.line?'W':'L';c.fs=`${c.sc} → ${ft.home}-${ft.away}`}else if(vd)c.res='V'}
       for(const b of B){if(b.fid!==f.fixture.id||b.res)continue;if(gl&&gl.home!=null&&gl.home+gl.away>b.line){b.res='W';b.early=fin?0:1;b.fs=`${b.sc} → ${gl.home}-${gl.away}${fin?'':' ('+(f.fixture.status.elapsed||'')+'\')'}`}else if(fin){b.res='L';b.fs=`${b.sc} → ${ft.home}-${ft.away}`}else if(vd)b.res='V'}}}catch(e){console.log('z8 settle',e.message)}
   for(const k in C)if(C[k].ko&&now-C[k].ko>30*864e5)delete C[k];
