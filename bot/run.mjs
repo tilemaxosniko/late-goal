@@ -354,7 +354,10 @@ const strats3=[sim('Κύρια','¼ Kelly, καλύτερη απόδοση αγ�
   sim('Απόδοση Sporttip −7%','μόνο όπου υπάρχει value και με 7% χαμηλότερη απόδοση',b=>b.p*b.odd*SPT_F-1>=EDGE?{p:b.p,odd:b.odd*SPT_F}:null,z3.bets),
   sim('Μόνο ομάδες','χωρίς στοιχήματα στο «Κανένα γκολ»',b=>b.k!=='n'?{flat:b.stake,odd:b.odd}:null,z3.bets),
   sim('Μόνο top 300','ίδιοι κανόνες με την Κύρια, μόνο όταν παίζει ομάδα από το top 300 γκολ 70\'-90\'',b=>isT3(b)?{p:b.p,odd:b.odd}:null,z3.bets),
-  sim('Μόνο λίστα πρώτου γκολ','μόνο όταν η επιλογή είναι ομάδα του top 300 «σκοράρει πρώτη», μετράει από 9/12',b=>b.fgl?{p:b.p,odd:b.odd}:null,z3.bets)];
+  sim('Μόνο λίστα πρώτου γκολ','μόνο όταν η επιλογή είναι ομάδα του top 300 «σκοράρει πρώτη», μετράει από 9/12',b=>b.fgl?{p:b.p,odd:b.odd}:null,z3.bets),
+  /* v263 (user): three record-only shadows on the 5-10% rule bets */sim('Εκτός λίστας 🥇 €1','μόνο όταν η επιλογή ΔΕΝ είναι ομάδα της λίστας «σκοράρει πρώτη», €1 το καθένα',b=>!b.fgl?{flat:1,odd:b.odd}:null,z3.bets),
+  sim('Value 7,5-10% €1','μόνο στοιχήματα με value από 7,5% έως 10%, €1 το καθένα',b=>b.edge>=0.075?{flat:1,odd:b.odd}:null,z3.bets),
+  sim('Μόνο 6′-15′ €1','μόνο στοιχήματα που μπήκαν από το 6′ έως το 15′, €1 το καθένα',b=>b.min>=6&&b.min<=15?{flat:1,odd:b.odd}:null,z3.bets)];
 const an3={pick:groups(b=>b.k==='n'?'Κανένα γκολ':b.k==='h'?'Γηπεδούχος':'Φιλοξενούμενος',z3.bets),min:groups(b=>b.min<=15?"1'-15'":b.min<=30?"16'-30'":b.min<=45?"31'-45'":b.min<=60?"46'-60'":b.min<=75?"61'-75'":"76'+",z3.bets),odd:groups(b=>b.odd<1.4?'έως 1.39':b.odd<2?'1.40-1.99':b.odd<3?'2.00-2.99':'3.00-4.00',z3.bets),lg:groups(b=>b.lg,z3.bets)};
 const strats4=[sim('Κύρια','½ Kelly μικτής πιθανότητας, απόδοση Sporttip (API −7%)',b=>({flat:b.stake,odd:b.odd}),z4.bets),sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd}),z4.bets),
   sim('Με απόδοση API','ίδια ποσά, αν έπαιρνες την απόδοση του API αντί για Sporttip',b=>({flat:b.stake,odd:b.api||b.odd}),z4.bets),
