@@ -134,7 +134,10 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
 .lgl label{display:flex;gap:10px;align-items:center;margin:0;padding:8px;color:var(--ink);font-size:14px}
 .lgl input{width:18px;height:18px;min-height:0;accent-color:var(--lime)}
 .edge{color:var(--ok);font-weight:700}
-@media(prefers-reduced-motion:reduce){.min.lv::before{animation:none}.m{transition:none}}
+@media(prefers-reduced-motion:reduce){.min.lv::before{animation:none}.m{transition:none}#view.vinr,#view.vinl,#view.vinf{animation:none}}
+#view.vinr{animation:vinr .32s cubic-bezier(.2,.8,.2,1)}#view.vinl{animation:vinl .32s cubic-bezier(.2,.8,.2,1)}#view.vinf{animation:vinf .26s ease-out}
+@keyframes vinr{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:none}}@keyframes vinl{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}@keyframes vinf{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+nav button{transition:transform .12s ease}nav button:active{transform:scale(.93)}
 .det span.ad{border-color:#b98cff;color:#d4b8ff;font-weight:700;background:rgba(185,140,255,.12)}
 .m.adm{border-left:4px solid #b98cff}
 .tb{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;font:800 11px Inter,system-ui;letter-spacing:.3px;white-space:nowrap;vertical-align:middle}.tb3{background:#ff7a1a;color:#1a0d00}.tbf{background:#2f8cff;color:#fff}.tbh{background:#b98cff;color:#16062e}.tbo{background:#2fd47a;color:#04210f}.tb5{background:#ffd23f;color:#2a1f00}.tb6{background:#ff4fa3;color:#2a0016}.tb7{background:#37d5ff;color:#012330}.tb8{background:#ff5f7a;color:#2b0009}.tm .nm{flex:0 1 auto;min-width:0}.tm .tb3{min-width:2.2em;flex:0 1000 auto}.tm .tbh{flex:none;padding:2px 5px;margin-left:0}.hd .tb{display:block;width:max-content;margin:4px auto 0;font-size:13px}.t3s{font:600 11px Inter,system-ui;color:#ffb067;margin-left:4px;vertical-align:super;white-space:nowrap;letter-spacing:0}.hd .t3s{display:block;vertical-align:baseline;margin:2px 0 0;font-size:13px}.det span.t3,.t3{border:1px solid #ff9f43!important;color:#ffc58a!important;background:rgba(255,159,67,.10)}.det span.t3x,.t3x{border:1px solid #ff7a00!important;color:#1a0d00!important;font-weight:700;background:linear-gradient(90deg,#ffc400,#ff7a00)!important}.ovt3{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ovt3 span{font-size:12px;padding:3px 9px;border-radius:999px}.adbar button.t3b{border-color:#ff9f43;background:rgba(255,159,67,.12);color:#ffc58a}.adbar button.t3b.on{background:#ff9f43;color:#1a0d00}
@@ -2166,6 +2169,8 @@ ${BK.mode!=='kelly'&&done.length<50?'':''}${fld('b1','Αρχικό ταμείο 
   $('bClr').onclick=()=>{if(!bkReset){bkReset=true;render();return}bkReset=false;BETS=[];bkSave();render()};
 }
 $('tBk').onclick=()=>{tab='bk';render();safe(settleBets)};
+/* v280 (user: lifting, motion only): soft transition when the screen changes. Opening a match slides in from the right, going back slides from the left, switching tabs fades up. Refreshes of the same screen do not animate. */
+{const r0=render;let vk=null;render=function(){const r=r0.apply(this,arguments);try{const k=tab==='det'?'det'+D.id:tab;if(vk!==null&&k!==vk){const v=$('view'),c=k.startsWith('det')?'vinr':vk.startsWith('det')?'vinl':'vinf';v.classList.remove('vinr','vinl','vinf');void v.offsetWidth;v.classList.add(c);clearTimeout(render.vt);render.vt=setTimeout(()=>v.classList.remove('vinr','vinl','vinf'),420)}vk=k}catch(_){}return r}}
 // Demo data for testing without a key
 const Demo={api(p){const now=Date.now();
   if(p.startsWith('/leagues'))return[['England','Premier League',39],['Greece','Super League 1',197],['Switzerland','Super League',207],['Germany','Bundesliga',78],['Germany','2. Bundesliga',79]].map(([c,n,id])=>({league:{id,name:n},country:{name:c},seasons:[{year:2026,current:true}]}));
