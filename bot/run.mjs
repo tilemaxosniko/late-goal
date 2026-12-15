@@ -161,6 +161,7 @@ async function zone45(open){const B4=LS.get('bets4',[]),B5=LS.get('bets5',[]),B1
   const plx=b=>b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0,bankOf=A=>100+A.reduce((a,b)=>a+plx(b),0),openOf=A=>A.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0);
   const settle=(b,f)=>{const sh=f.fixture.status.short;if(['PST','CANC','ABD','AWD','WO'].includes(sh)){b.res='V';return}
     if(['FT','AET','PEN'].includes(sh)){const ft=f.score&&f.score.fulltime,h=ft&&ft.home!=null?ft.home:(f.goals.home||0),a=ft&&ft.away!=null?ft.away:(f.goals.away||0);b.res=(h+a)>b.line?'W':'L';b.fs=h+'-'+a;return}
+    /* v294 (user): once extra time starts the bet is settled on the 90′ score */if(['ET','BT','P'].includes(sh)){const ft=f.score&&f.score.fulltime;if(ft&&ft.home!=null&&ft.away!=null){b.res=(ft.home+ft.away)>b.line?'W':'L';b.fs=ft.home+'-'+ft.away}return}
     if(sh==='2H'||sh==='1H'||sh==='HT'){const g=(f.goals.home||0)+(f.goals.away||0);if(g>b.line){b.res='W';b.fs=f.goals.home+'-'+f.goals.away+' στο '+(f.fixture.status.elapsed||0)+"'"}}};
   const need=[];for(const b of B4.concat(B5,B14,B15,B16,B17,B18,B20,B21)){if(b.res)continue;const fx=S.live.find(f=>f.fixture.id===b.fid);if(fx)settle(b,fx);if(!b.res&&!fx)need.push(b.fid)}
   if(need.length)try{const R=await api('/fixtures?ids='+[...new Set(need)].slice(0,20).join('-'));for(const f of R||[])for(const b of B4.concat(B5,B14,B15,B16,B17,B18,B20,B21))if(!b.res&&b.fid===f.fixture.id)settle(b,f)}catch(_){}
