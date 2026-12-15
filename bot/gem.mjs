@@ -4,7 +4,7 @@
 // Near misses are kept as candidates (record only) to check later whether the thresholds are too strict.
 import {lineOdd} from './pg2h.mjs';
 const API='https://v3.football.api-sports.io';
-const SPT_F=0.93,MIN_ODD=1.01,MAX_ODD=5,PCT=0.02,DAYS=14,TH={xg:1.25,box:7,sot:4,cor:5};
+const SPT_F=1/* v291 (user): API odd, no Sporttip −7% */,MIN_ODD=1.01,MAX_ODD=5,PCT=0.02,DAYS=14,TH={xg:1.25,box:7,sot:4,cor:5};
 export function gemEval(x){// x = half-time list item from run.mjs (2H 46'-50', score = HT score)
   const g=x.g,sc=g.join('-'),okS=['0-0','1-0','0-1','1-1'].includes(sc),s=x.st,s1=x.s1;
   if(!s||!s.h||!s.a)return{nost:1};const v=k=>(s.h[k]==null&&s.a[k]==null)?null:(s.h[k]||0)+(s.a[k]||0);
@@ -48,7 +48,7 @@ export function summary7(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
     Object.assign({name:'Όλα με σωστό σκορ €1',desc:'κάθε 0-0/1-0/0-1/1-1 στο 45′-50′ με απόδοση ≥1.60, τυφλά'},fl(C.filter(c=>c.pass&&c.pass.sc&&okO(c)))),
     Object.assign({name:'Μόνο πραγματική απόδοση €1',desc:'στοιχήματα με απόδοση από το API-Football'},fl(dn.filter(b=>!b.est))),
     Object.assign({name:'📐 Μόνο με εκτίμηση €1',desc:'στοιχήματα όπου το API δεν έδινε απόδοση και το ρομπότ την εκτίμησε'},fl(dn.filter(b=>b.est))),
-    Object.assign({name:'Με το παλιό όριο απόδοσης (≥1.60) €1',desc:'από τα στοιχήματα, μόνο όσα είχαν απόδοση Sporttip 1.60 και πάνω (ο κανόνας πριν τη v232)'},fl(dn.filter(b=>b.odd>=1.60)))];
+    Object.assign({name:'Με το παλιό όριο απόδοσης (≥1.60) €1',desc:'από τα στοιχήματα, μόνο όσα είχαν απόδοση 1.60 και πάνω (ο κανόνας πριν τη v232)'},fl(dn.filter(b=>b.odd>=1.60)))];
   const all=Object.values(z.cand),nst=all.filter(c=>c.nost).length,ev=all.filter(c=>c.pass);
   const pr=k=>ev.length?+(ev.filter(c=>c.pass[k]).length/ev.length).toFixed(2):null;
   return{start:meta.start7,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats,
@@ -98,7 +98,7 @@ export function summary8(z,meta){const B=z.bets,dn=B.filter(b=>b.res==='W'||b.re
     Object.assign({name:'Όλα με σωστό σκορ €1',desc:'κάθε ισοπαλία ή διαφορά 1 στο 70′ με απόδοση ≥1.35, τυφλά'},fl(C.filter(c=>c.sc1&&okO(c)))),
     Object.assign({name:'Μόνο πραγματική απόδοση €1',desc:'στοιχήματα με απόδοση από το API-Football'},fl(dn.filter(b=>!b.est))),
     Object.assign({name:'📐 Μόνο με εκτίμηση €1',desc:'στοιχήματα όπου το API δεν έδινε απόδοση και το ρομπότ την εκτίμησε'},fl(dn.filter(b=>b.est))),
-    Object.assign({name:'Με το παλιό όριο απόδοσης (≥1.35) €1',desc:'από τα στοιχήματα, μόνο όσα είχαν απόδοση Sporttip 1.35 και πάνω (ο κανόνας πριν τη v232)'},fl(dn.filter(b=>b.odd>=1.35)))];
+    Object.assign({name:'Με το παλιό όριο απόδοσης (≥1.35) €1',desc:'από τα στοιχήματα, μόνο όσα είχαν απόδοση 1.35 και πάνω (ο κανόνας πριν τη v232)'},fl(dn.filter(b=>b.odd>=1.35)))];
   const all=Object.values(z.cand),ev=all.filter(c=>c.p1),pr=k=>ev.length?+(ev.filter(c=>c.p1[k]).length/ev.length).toFixed(2):null;
   return{start:meta.start8,end:z.end,open:z.open,bank:+z.bank.toFixed(2),wins:B.filter(b=>b.res==='W').length,losses:B.filter(b=>b.res==='L').length,pending:B.filter(b=>!b.res).length,staked:+st.toFixed(2),bets:B.slice(-200),strats,
     lg:{seen:all.length,nostats:all.filter(c=>c.nost).length,nobase:all.filter(c=>c.nobase).length,checked:ev.length,t1:ev.filter(c=>c.tier>=1).length,t2:ev.filter(c=>c.tier===2).length,passRate:{sc:ev.length?+(ev.filter(c=>c.sc1).length/ev.length).toFixed(2):null,box:pr('box'),sot:pr('sot'),cor:pr('cor'),pos:pr('pos'),xg:pr('xg')}}}}
