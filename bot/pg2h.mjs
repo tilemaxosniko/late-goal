@@ -85,7 +85,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   let M15=null;try{M15=ld('o15f-model.json','o15f-model-live.json')}catch(_){}
   let TR10=get('pg10tr'),LM10=get('pg10lm');if(M15&&(!TR10||now-TR10.t>7*864e5)){try{TR10=retrain15(DATA,M15);console.log('z10 retrain',JSON.stringify(TR10));M15=ld('o15f-model.json','o15f-model-live.json')}catch(e){TR10={t:now,err:String(e.message||e)}}store.pg10tr=JSON.stringify(TR10)}
   if(TR10)TR10.cur={made:M15&&M15.made||null,src:M15&&M15.src||'αρχικό'};
-  const B10=get('bets10')||[],placed10=[];if(!meta.start10)meta.start10=now;const end10=meta.start10+DAYS6*864e5,open10=true;
+  const B10=get('bets10')||[],placed10=[];if(!meta.start10)meta.start10=now;const end10=meta.start10+DAYS6*864e5,open10=false;/* v317 (user 2026-12-16): Over 1,5 πριν τη σέντρα archived (88% hit rate at average odd 1.09, no profitable filter in 280 matches) */
   // v186 ⚽ Over 2.5 πριν τη σέντρα (user, 2026-12-12: «στις ίδιες τροποποιήσεις με το Over 1,5»): model ≥62%, pre-match or live ≤10′, odd only recorded, 2%
   let M25=null;try{M25=ld('o25f-model.json','o25f-model-live.json')}catch(_){}
   let TR11=get('pg11tr'),LM11=get('pg11lm');if(M25&&(!TR11||now-TR11.t>7*864e5)){try{TR11=retrain15(DATA,M25,3,'o25f-model-live.json');console.log('z11 retrain',JSON.stringify(TR11));M25=ld('o25f-model.json','o25f-model-live.json')}catch(e){TR11={t:now,err:String(e.message||e)}}store.pg11tr=JSON.stringify(TR11)}
