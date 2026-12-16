@@ -70,7 +70,7 @@ export function lgEval(x,fav){const c=x.cur,b=x.base;if(!c||!b||!c.h||!c.a||!b.h
   const tier=sc1&&n1===5?1:0;/* Tier 2 removed by user (2026-12-12) */return{m,fav,sc1,sc2,p1,n1,n2,tier}}
 export async function zone8({DATA,KEY,store,meta,l70}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start8)meta.start8=now;const end8=meta.start8+DAYS*864e5,open8=true;let tab=null;try{tab=JSON.parse(fs.readFileSync(path.join(DATA,'pg2h.json'),'utf8'))}catch(_){}
+  if(!meta.start8)meta.start8=now;const end8=meta.start8+DAYS*864e5,open8=false;/* v310 (user 2026-12-16): archived, BMW (z25) replaces it; history kept */let tab=null;try{tab=JSON.parse(fs.readFileSync(path.join(DATA,'pg2h.json'),'utf8'))}catch(_){}
   const B=get('bets8')||[],C=get('cand8')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
   for(const x of l70||[]){const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=6)continue;c.n++;
