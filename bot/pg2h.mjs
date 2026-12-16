@@ -90,7 +90,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   let M25=null;try{M25=ld('o25f-model.json','o25f-model-live.json')}catch(_){}
   let TR11=get('pg11tr'),LM11=get('pg11lm');if(M25&&(!TR11||now-TR11.t>7*864e5)){try{TR11=retrain15(DATA,M25,3,'o25f-model-live.json');console.log('z11 retrain',JSON.stringify(TR11));M25=ld('o25f-model.json','o25f-model-live.json')}catch(e){TR11={t:now,err:String(e.message||e)}}store.pg11tr=JSON.stringify(TR11)}
   if(TR11)TR11.cur={made:M25&&M25.made||null,src:M25&&M25.src||'αρχικό'};
-  const B11=get('bets11')||[],placed11=[];if(!meta.start11)meta.start11=now;const end11=meta.start11+DAYS6*864e5,open11=true;
+  const B11=get('bets11')||[],placed11=[];if(!meta.start11)meta.start11=now;const end11=meta.start11+DAYS6*864e5,open11=false;/* v318 (user 2026-12-16): Over 2,5 πριν τη σέντρα archived, BYD (z29, run.mjs) replaces it */
   // v187 ⚽ Over 3.5 πριν τη σέντρα (user, 2026-12-12: «στις ίδιες τροποποιήσεις με το Over 1,5»): model ≥42%, pre-match or live ≤10′, odd only recorded, 2%
   let M35=null;try{M35=ld('o35f-model.json','o35f-model-live.json')}catch(_){}
   let TR12=get('pg12tr'),LM12=get('pg12lm');if(M35&&(!TR12||now-TR12.t>7*864e5)){try{TR12=retrain15(DATA,M35,4,'o35f-model-live.json');console.log('z12 retrain',JSON.stringify(TR12));M35=ld('o35f-model.json','o35f-model-live.json')}catch(e){TR12={t:now,err:String(e.message||e)}}store.pg12tr=JSON.stringify(TR12)}
