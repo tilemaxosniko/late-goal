@@ -1,5 +1,5 @@
 {
- "updated": 1797426789410,
+ "updated": 1797426848806,
  "start": 1796626909578,
  "end": 1797231709578,
  "open": true,
@@ -32854,14 +32854,14 @@
    }
   },
   "learn": {
-   "n": 265,
+   "n": 276,
    "need": 200,
    "ready": true,
    "check": {
-    "n": 80,
-    "learner": 0.1342,
-    "model": 0.1356,
-    "market": 0.133
+    "n": 83,
+    "learner": 0.1419,
+    "model": 0.1406,
+    "market": 0.1403
    },
    "wins": false,
    "err": null
