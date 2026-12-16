@@ -26,6 +26,10 @@ try{const h=Buffer.from(gh(`repos/${REPO}/contents/index.html?ref=main`).content
   let src=h;if(!src){src=execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/index.html?ref=main"`,{encoding:'utf8',maxBuffer:1<<26})}
   const m=src.match(/<script>([\s\S]*?)<\/script>/);new Function(m[1]);ok.push('✅ κώδικας χωρίς συντακτικά λάθη')}
 catch(e){try{const src=execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/index.html?ref=main"`,{encoding:'utf8',maxBuffer:1<<26});const m=src.match(/<script>([\s\S]*?)<\/script>/);new Function(m[1]);ok.push('✅ κώδικας χωρίς συντακτικά λάθη')}catch(e2){bad.push('💥 Συντακτικό λάθος στον κώδικα της εφαρμογής: '+String(e2.message).slice(0,80))}}
+// 3b) robot code: build the script run.mjs generates (its template + the app code) and compile it (2026-12-16 outage: a lost backslash stopped every robot)
+try{const raw=f=>execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/${f}?ref=main"`,{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']});
+  const {robotCheck}=await import('./check.mjs');const r=robotCheck(raw('bot/run.mjs'),raw('index.html'));
+  if(r)bad.push('💥 Ο κώδικας του ρομπότ δεν τρέχει: '+r);else ok.push('✅ κώδικας ρομπότ εντάξει')}catch(e){console.log('robot check skipped',String(e.message).slice(0,80))}
 // 4) API-Football account: calls left today, subscription end (1 call)
 if(KEY)try{const r=await fetch('https://v3.football.api-sports.io/status',{headers:{'x-apisports-key':KEY}});const j=await r.json();const s=j.response||{};
   const used=s.requests?.current??null,lim=s.requests?.limit_day??null,end=s.subscription?.end,active=s.subscription?.active;

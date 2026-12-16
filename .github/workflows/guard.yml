@@ -15,7 +15,7 @@ on:
         default: '1'
   push:
     branches: [main]
-    paths: ['index.html','model.js','sw.js']
+    paths: ['index.html','model.js','sw.js','bot/**']
 permissions:
   contents: write
   actions: write

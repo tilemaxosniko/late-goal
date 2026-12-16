@@ -1,0 +1,20 @@
+name: Check (robot code)
+# Runs on every pull request: the robot code must compile exactly as the robot builds it, before anything is merged.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax of every robot file
+        run: for f in bot/*.mjs; do node --check "$f"; done
+      - name: Robot code as the robot builds it
+        run: node bot/check.mjs
