@@ -69,7 +69,7 @@ function o15(R){// average pre-match odd of Over 1.5 in a 2nd-half O/U market ov
   return{odd:odds.length?odds.reduce((s,v)=>s+v,0)/odds.length:null,best:odds.length?Math.max(...odds):null,nb:odds.length,names:[...names]}}
 export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start6)meta.start6=now;const end6=meta.start6+DAYS6*864e5,open6=true;/* v259 (user): no end date */
+  if(!meta.start6)meta.start6=now;const end6=meta.start6+DAYS6*864e5,open6=false;/* v307 (user 2026-12-16): old Xiaomi rule archived, no new bets, history kept */
   // models: weekly self-trained copy in DATA (only written when it beat the one in use), else the repo file
   const ld=(f,live)=>{try{return JSON.parse(fs.readFileSync(path.join(DATA,live),'utf8'))}catch(_){return JSON.parse(fs.readFileSync(path.join(ROOT,'bot',f),'utf8'))}};
   let M=ld('pg2h-model.json','pg2h-model-live.json'),MH=ld('pg2h-ht.json','pg2h-ht-live.json');
@@ -95,7 +95,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   let M35=null;try{M35=ld('o35f-model.json','o35f-model-live.json')}catch(_){}
   let TR12=get('pg12tr'),LM12=get('pg12lm');if(M35&&(!TR12||now-TR12.t>7*864e5)){try{TR12=retrain15(DATA,M35,4,'o35f-model-live.json');console.log('z12 retrain',JSON.stringify(TR12));M35=ld('o35f-model.json','o35f-model-live.json')}catch(e){TR12={t:now,err:String(e.message||e)}}store.pg12tr=JSON.stringify(TR12)}
   if(TR12)TR12.cur={made:M35&&M35.made||null,src:M35&&M35.src||'αρχικό'};
-  const B12=get('bets12')||[],placed12=[];if(!meta.start12)meta.start12=now;const end12=meta.start12+DAYS6*864e5,open12=true;
+  const B12=get('bets12')||[],placed12=[];if(!meta.start12)meta.start12=now;const end12=meta.start12+DAYS6*864e5,open12=false;/* v307 (user 2026-12-16): Over 3.5 archived */
   const B6=get('bets6')||[],C6=get('cand6')||{},FX=get('pg6fx')||{t:0,L:[]},MK=get('pg6mk')||{},placed=[];
   const lg=get('leagues'),ids=new Set(((lg&&lg.list)||[]).filter(l=>!l.cup).map(l=>l.id));
   // fixtures of today + tomorrow (UTC), refreshed every 30'
