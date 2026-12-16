@@ -1961,7 +1961,7 @@ function lbOpen(){const M={};if(!BOT)return M;for(const [k,nm] of LBZ){const a=k
 function renderLb(){$('thrBox').style.display='none';const v=$('view'),L=S.live||[];
   if(!L.length){v.innerHTML='<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const M=lbOpen(),mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
-  const R=L.map(f=>({f,r:M[f.teams.home.name+'|'+f.teams.away.name]||[]})).sort((a,b)=>b.r.length-a.r.length||mn(b.f)-mn(a.f));
+  const R=L.map(f=>({f,r:M[f.teams.home.name+'|'+f.teams.away.name]||[]}))/* v325 (user): matches with robots first, and among them the most minutes played first (not the most robots) */.sort((a,b)=>(b.r.length?1:0)-(a.r.length?1:0)||mn(b.f)-mn(a.f));
   const tot=R.filter(x=>x.r.length).length;
   v.innerHTML=`<div class="note" style="margin:2px 4px 10px">${L.length} live αγώνες · σε ${tot} ποντάρει τώρα τουλάχιστον ένα ρομπότ</div><div class="lbL">`+R.map(x=>{const f=x.f,st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+'′',n=x.r.length;
     return `<button class="lbR${n?' on':''}" data-id="${f.fixture.id}"><span class="lbM">${t}</span><span class="lbT">${esc(f.teams.home.name)} <b>${f.goals.home??0}-${f.goals.away??0}</b> ${esc(f.teams.away.name)}</span><span class="lbN" data-r="${esc(x.r.join(' · '))}">🤖 ${n}</span></button>${n&&LBX[f.fixture.id]?`<div class="lbX">${esc(x.r.join(' · '))}</div>`:''}`}).join('')+'</div>';
