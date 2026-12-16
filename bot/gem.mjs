@@ -17,7 +17,7 @@ export function gemEval(x){// x = half-time list item from run.mjs (2H 46'-50', 
   return{m,act,att,red:[red(0),red(1)],pass,nStat,t1:pass.sc&&nStat===4&&pass.act&&pass.red}}
 export async function zone7({KEY,store,meta,ht}){const now=Date.now(),get=k=>{try{return JSON.parse(store[k]||'null')}catch(_){return null}};let calls=0;
   const api=async p=>{calls++;const r=await fetch(API+p,{headers:{'x-apisports-key':KEY}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.response||[]};
-  if(!meta.start7)meta.start7=now;const end7=meta.start7+DAYS*864e5,open7=true;
+  if(!meta.start7)meta.start7=now;const end7=meta.start7+DAYS*864e5,open7=false;/* v307 (user 2026-12-16): archived, no new bets, history kept */
   const B=get('bets7')||[],C=get('cand7')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
   for(const x of ht||[]){if(!x.m||x.m<45||x.m>50)continue;const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=24)continue;c.n++;
