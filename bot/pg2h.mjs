@@ -81,7 +81,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   const TOP2=new Map((tab&&tab.top2h||[]).map(x=>[x.id,x.r])),TOP15=new Map((tab&&tab.top15||[]).map(x=>[x.id,x.r])),TOP25=new Map((tab&&tab.top25||[]).map(x=>[x.id,x.r])),TOP35=new Map((tab&&tab.top35||[]).map(x=>[x.id,x.r]));
   const B9=get('bets9')||[],placed9=[];if(!meta.start9)meta.start9=now;const end9=meta.start9+DAYS6*864e5,open9=true;
   // v191 🌗 Λίστα 300 · ήσυχο α′ (user, 2026-12-12): same as Λίστα 300 but only when the 1st half ended 0-0 or with one goal
-  const B13=get('bets13')||[],placed13=[];if(!meta.start13)meta.start13=now;const end13=meta.start13+DAYS6*864e5,open13=true;
+  const B13=get('bets13')||[],placed13=[];if(!meta.start13)meta.start13=now;const end13=meta.start13+DAYS6*864e5,open13=false;/* v311 (user 2026-12-16): archived, Audi (z26) replaces it; history kept */
   let M15=null;try{M15=ld('o15f-model.json','o15f-model-live.json')}catch(_){}
   let TR10=get('pg10tr'),LM10=get('pg10lm');if(M15&&(!TR10||now-TR10.t>7*864e5)){try{TR10=retrain15(DATA,M15);console.log('z10 retrain',JSON.stringify(TR10));M15=ld('o15f-model.json','o15f-model-live.json')}catch(e){TR10={t:now,err:String(e.message||e)}}store.pg10tr=JSON.stringify(TR10)}
   if(TR10)TR10.cur={made:M15&&M15.made||null,src:M15&&M15.src||'αρχικό'};
