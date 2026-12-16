@@ -1962,6 +1962,8 @@ function renderLb(){$('thrBox').style.display='none';const v=$('view'),L=S.live|
   if(!L.length){v.innerHTML='<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
   const M=lbOpen(),mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
   const R=L.map(f=>({f,r:M[f.teams.home.name+'|'+f.teams.away.name]||[]}))/* v325 (user): matches with robots first, and among them the most minutes played first (not the most robots) */.sort((a,b)=>(b.r.length?1:0)-(a.r.length?1:0)||mn(b.f)-mn(a.f));
+  /* v326 (user): among the matches with robots, those within about 5 minutes of each other form a group and inside the group the match with the most robots comes first */
+  {const A=R.filter(x=>x.r.length),B=R.filter(x=>!x.r.length),o=[];for(let i=0;i<A.length;){const top=mn(A[i].f);let j=i;while(j<A.length&&top-mn(A[j].f)<=5)j++;o.push(...A.slice(i,j).sort((a,b)=>b.r.length-a.r.length||mn(b.f)-mn(a.f)));i=j}R.length=0;R.push(...o,...B)}
   const tot=R.filter(x=>x.r.length).length;
   v.innerHTML=`<div class="note" style="margin:2px 4px 10px">${L.length} live αγώνες · σε ${tot} ποντάρει τώρα τουλάχιστον ένα ρομπότ</div><div class="lbL">`+R.map(x=>{const f=x.f,st=f.fixture.status,t=st.short==='HT'?'ΗΜ':(st.elapsed||0)+(st.extra?'+'+st.extra:'')+'′',n=x.r.length;
     return `<button class="lbR${n?' on':''}" data-id="${f.fixture.id}"><span class="lbM">${t}</span><span class="lbT">${esc(f.teams.home.name)} <b>${f.goals.home??0}-${f.goals.away??0}</b> ${esc(f.teams.away.name)}</span><span class="lbN" data-r="${esc(x.r.join(' · '))}">🤖 ${n}</span></button>${n&&LBX[f.fixture.id]?`<div class="lbX">${esc(x.r.join(' · '))}</div>`:''}`}).join('')+'</div>';
