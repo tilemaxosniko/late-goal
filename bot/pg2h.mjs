@@ -98,10 +98,11 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
   const B12=get('bets12')||[],placed12=[];if(!meta.start12)meta.start12=now;const end12=meta.start12+DAYS6*864e5,open12=false;/* v307 (user 2026-12-16): Over 3.5 archived */
   const B6=get('bets6')||[],C6=get('cand6')||{},FX=get('pg6fx')||{t:0,L:[]},MK=get('pg6mk')||{},placed=[];
   const lg=get('leagues'),ids=new Set(((lg&&lg.list)||[]).filter(l=>!l.cup).map(l=>l.id));
+  /* v328: all six robots of this file are archived, so no new candidates are collected (saves the /fixtures, /odds and /predictions calls and the growing candidate list); pending ones are still settled below */const ACT6=open6||open9||open10||open11||open12||open13;
   // fixtures of today + tomorrow (UTC), refreshed every 30'
-  if(now-FX.t>30*6e4&&ids.size){const L=[];for(const off of [0,1]){const ds=new Date(now+off*864e5).toISOString().slice(0,10);try{for(const f of await api('/fixtures?date='+ds))if(ids.has(f.league.id)&&f.fixture.status.short==='NS')L.push({id:f.fixture.id,ko:new Date(f.fixture.date).getTime(),lg:f.league.id,lgn:f.league.country+' · '+f.league.name,h:f.teams.home.id,a:f.teams.away.id,hn:f.teams.home.name,an:f.teams.away.name})}catch(e){console.log('z6 fixtures',e.message)}}FX.t=now;FX.L=L}
+  if(ACT6&&now-FX.t>30*6e4&&ids.size){const L=[];for(const off of [0,1]){const ds=new Date(now+off*864e5).toISOString().slice(0,10);try{for(const f of await api('/fixtures?date='+ds))if(ids.has(f.league.id)&&f.fixture.status.short==='NS')L.push({id:f.fixture.id,ko:new Date(f.fixture.date).getTime(),lg:f.league.id,lgn:f.league.country+' · '+f.league.name,h:f.teams.home.id,a:f.teams.away.id,hn:f.teams.home.name,an:f.teams.away.name})}catch(e){console.log('z6 fixtures',e.message)}}FX.t=now;FX.L=L}
   // evaluate matches 10'-65' before kick-off, every 10' until odds are found (max 6 tries)
-  let ev=0;if(tab)for(const f of FX.L){const m=(f.ko-now)/6e4;if(m<10||m>65)continue;const c=C6[f.id]||{tries:0,last:0};if(c.done||c.tries>=6||now-c.last<9.5*6e4||ev>=15)continue;
+  let ev=0;if(tab&&ACT6)for(const f of FX.L){const m=(f.ko-now)/6e4;if(m<10||m>65)continue;const c=C6[f.id]||{tries:0,last:0};if(c.done||c.tries>=6||now-c.last<9.5*6e4||ev>=15)continue;
     const q=prob(M,tab,f.lg,f.h,f.a);c.tries++;c.last=now;Object.assign(c,{ko:f.ko,lg:f.lgn,h:f.hn,a:f.an});if(!q){c.done=1;c.p=null;C6[f.id]=c;continue}
     ev++;let o={odd:null,nb:0,names:[]},of={odd:null,nb:0},of25={odd:null,nb:0},of35={odd:null,nb:0};try{const R=await api('/odds?fixture='+f.id);o=o15(R);of=o15full(R);of25=o15full(R,'2.5');of35=o15full(R,'3.5')}catch(e){console.log('z6 odds',e.message)}
     {const q15=prob15(M15,tab,f.lg,f.h,f.a),F=c.f15||(c.f15={});if(q15){F.p=+q15.p.toFixed(4);F.lr=lr15(tab,f.lg);F.l15=[TOP15.get(f.h)||0,TOP15.get(f.a)||0];if(of.odd&&!F.odd){F.odd=+of.odd.toFixed(3);F.nb=of.nb;F.t=now;const lp=learnP15(LM10,c);if(lp!=null)F.ps=+lp.toFixed(4)}}
@@ -152,7 +153,7 @@ export async function zone6({DATA,ROOT,KEY,store,meta,push,eu,ht,e10}){const now
     let s=Math.max(0.5,Math.round(bank*F35.PCT*2)/2);s=Math.min(s,bank);F.d10=1;F.m=x.m;
     const b={id:now+placed12.length+3100,t:now,fid:x.id,ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,ph:'E10',sc:x.g.join('-'),line:3.5,odd:so,api:ln.odd,der:ln.der||0,stake:s,p:+pl.toFixed(4),pp:F.p,l35:F.l35,est:ln.est||null,edge:+edge.toFixed(4),min:x.m,res:null};B12.push(b);placed12.push(b)}
   // HALF-TIME decision (v164): at HT, model = pre-game + 1st-half state; bet live Over (goals+1.5) full match = 2H Over 1.5
-  let evH=0;if(tab&&Array.isArray(ht))for(const x of ht){if(!ids.has(x.lg))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const H2=c.h2||(c.h2={n:0});
+  let evH=0;if(tab&&ACT6&&Array.isArray(ht))for(const x of ht){if(!ids.has(x.lg))continue;const c=C6[x.id]||(C6[x.id]={tries:0,last:0,ko:x.ko,lg:x.lgn,h:x.hn,a:x.an});const H2=c.h2||(c.h2={n:0});
     const m2=x.m||45;if(H2.done)continue;if(m2>45){H2.n2=(H2.n2||0)+1;if(H2.n2>8)continue}else{if(H2.n>=12)continue;H2.n++}if(!c.ko)c.ko=x.ko;const q=probHT(MH,tab,x.lg,x.h,x.a,x.g,x.ev);if(!q){H2.done=1;H2.p=null;continue}evH++;
     // 46'-50' (user, 2026-12-11: markets are often locked at HT): same HT state, probability scaled for the minutes already gone (Poisson, 2H ≈ 48')
     if(m2>45){const P2=l=>1-Math.exp(-l)*(1+l);let lo=0.01,hi=8;for(let i=0;i<40;i++){const md=(lo+hi)/2;if(P2(md)<q.p)lo=md;else hi=md}q.p=P2(lo*Math.max(0.5,(48-(m2-45))/48))}
