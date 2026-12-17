@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Late Goal · Ζωντανή ανάλυση</title>
+<link rel="icon" href="icon.svg">
+<style>
+/* Broadcast screen (user 2026-12-17): a view-only vertical page for a live stream. It shows what the robots see as match analysis:
+   no odds, no stakes, no bank, no betting words. Data = the public bets.json the robots already write. ?demo = sample cards. */
+:root{--bg:#06120c;--card:#0d1f16;--line:rgba(255,255,255,.1);--tx:#f2f7f3;--mut:#8ea597;--lime:#b6ff1a;--gold:#ffc61a;--red:#ff6b6b;--grn:#2fd47a;--num:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020705;color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#st{position:relative;margin:0 auto;height:100vh;height:100dvh;aspect-ratio:9/16;max-width:100vw;background:radial-gradient(120% 60% at 50% 0%,#12301f 0%,var(--bg) 60%);display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+header{display:flex;align-items:center;gap:3cqw;padding:4cqw 4.5cqw 3cqw}
+h1{margin:0;font:800 italic 8cqw/1 var(--num);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+h1 b{color:var(--lime)}
+.on{margin-left:auto;white-space:nowrap;display:flex;align-items:center;gap:1.6cqw;font:600 3.6cqw/1 var(--num);letter-spacing:.08em;color:var(--mut);font-variant-numeric:tabular-nums}
+.on i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--red);animation:pu 1.4s ease-in-out infinite}
+@keyframes pu{50%{opacity:.25}}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;padding:0 4.5cqw 3cqw}
+.sum div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:3cqw;padding:2.2cqw 1cqw;text-align:center}
+.sum b{display:block;font:700 7.5cqw/1 var(--num);font-variant-numeric:tabular-nums}
+.sum span{display:block;margin-top:1cqw;font-size:2.9cqw;color:var(--mut)}
+main{flex:1;min-height:0;overflow:hidden;padding:0 4.5cqw;display:flex;flex-direction:column;gap:2.6cqw}
+h2{margin:1cqw 0 0;font:700 4cqw/1 var(--num);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:4cqw;padding:2.8cqw 3.4cqw}
+.c.op{border-color:rgba(182,255,26,.65);box-shadow:0 0 6cqw rgba(182,255,26,.16)}
+.c.new{animation:in .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes in{from{transform:translateY(6cqw) scale(.96);opacity:0}}
+.lg{font-size:3cqw;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{margin:1cqw 0 1.2cqw;font:700 5.8cqw/1.08 var(--num);overflow-wrap:anywhere;text-wrap:balance}
+.at{font-size:3.2cqw;color:var(--mut);font-variant-numeric:tabular-nums}
+.at b{color:var(--gold);font-weight:700}
+.say{margin-top:2.2cqw;padding:2.2cqw 2.8cqw;border-radius:2.6cqw;background:rgba(182,255,26,.1);font:700 4.7cqw/1.15 var(--num);color:var(--lime)}
+.rb{display:flex;flex-wrap:wrap;gap:1.4cqw;margin-top:2.2cqw}
+.rb span{padding:1cqw 2.2cqw;border-radius:99px;background:rgba(255,255,255,.07);font-size:3cqw;white-space:nowrap}
+.rb em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+.r{display:flex;align-items:center;gap:2.4cqw;padding:1.6cqw 3cqw;border-radius:3cqw;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.r .ic{font-size:5cqw;flex:none}
+.r .mt{flex:1;min-width:0;font:600 4.2cqw/1.15 var(--num);overflow-wrap:anywhere}
+.r .mt small{display:block;font:400 2.8cqw/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
+.r .rs{flex:none;font:700 4cqw/1 var(--num);font-variant-numeric:tabular-nums}
+.r.w .rs{color:var(--grn)}.r.l .rs{color:var(--red)}
+.emp{text-align:center;color:var(--mut);font-size:3.6cqw;line-height:1.45;padding:3cqw 2cqw}
+.emp b{display:block;font:700 7cqw/1.1 var(--num);color:var(--tx);margin-bottom:2cqw}
+footer{padding:2.6cqw 4.5cqw 3.6cqw;font-size:2.6cqw;line-height:1.4;color:var(--mut);text-align:center}
+@media (prefers-reduced-motion:reduce){.on i,.c.new{animation:none}}
+</style>
+</head>
+<body>
+<div id="st">
+  <header><h1>Late <b>Goal</b></h1><div class="on"><i></i><span>LIVE · <span id="ck">--:--</span></span></div></header>
+  <div class="sum" id="sum"></div>
+  <main id="mn"></main>
+  <footer>Στατιστική ανάλυση αγώνων από αυτόματα μοντέλα. Δεν είναι συμβουλή ούτε προτροπή για στοίχημα. 18+</footer>
+</div>
+<script>
+const API='https://api.github.com/repos/tilemaxosniko/late-goal/contents/bot-data/bets.json?ref=bot-data',RAW='https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/bets.json';
+const Z=[['z21','🎓 La Professor V1'],['z31','🎓 La Professor V2'],['z22','🚙 Toyota'],['z23','🚗 Volvo'],['z24','📱 Xiaomi'],['z25','🏎 BMW'],['z26','🛻 Audi'],['z27','📺 Sony'],['z28','🦉 Athina'],['z29','🔋 BYD'],['z30','🐂 Lamborghini'],['z20','⚡ Tesla'],['z18','🚘 Mercedes'],['z17','🚛 Scania'],['z16','🇦🇱 Albanian'],['z15','👑 Καίσαρας'],['z14','🇨🇭 Niko'],['z1','🌴 Lucia'],['z2','🎭 Nairobi']];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEMO=/[?&#]demo/.test(location.href);let J=null,apiOff=0,seen=null;
+/* what the robot expects, in plain football words */
+function say(b,k){if(b.line==null&&b.pick)return'Σκοράρει πρώτη: '+b.pick;const g=String(b.sc||'').split('-').map(Number),tot=g.length===2&&g.every(Number.isFinite)?g[0]+g[1]:0,n=Math.max(1,Math.ceil(b.line)-tot),when=k==='z2'?' στο α′ ημίχρονο':(b.min!=null&&b.min<=10&&tot===0)?' στον αγώνα':' ως το τέλος';return(tot===0&&b.min<=10?'Τουλάχιστον '+n+' γκολ':n===1?'Ακόμα ένα γκολ':'Ακόμα '+n+' γκολ')+when}
+function rows(){const R=[];if(!J)return R;for(const [k,nm] of Z){const z=k==='z1'?J:J[k];if(!z)continue;const s=(z.strats||[])[0]||{},hr=s.w+s.l>=5?Math.round(100*s.w/(s.w+s.l)):null;for(const b of z.bets||[]){if(b.res==='V'||(k==='z2'&&b.sc!=='0-0'))continue;R.push({k,nm,hr,b,say:say(b,k)})}}return R}
+function draw(){const now=Date.now(),R=rows(),zd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'}),today=zd(now);
+  const grp=L=>{const M=new Map();for(const x of L){const q=x.b.h+'|'+x.b.a+'|'+x.say;if(!M.has(q))M.set(q,{b:x.b,say:x.say,rb:[],t:x.b.t,res:x.b.res});const g=M.get(q);g.rb.push(x);g.t=Math.max(g.t,x.b.t)}return[...M.values()].sort((a,b)=>b.t-a.t)};
+  const op=grp(R.filter(x=>!x.b.res&&now-x.b.t<130*60000)),dn=grp(R.filter(x=>(x.b.res==='W'||x.b.res==='L')&&now-x.b.t<36*36e5)),td=dn.filter(g=>zd(g.t)===today),w=td.filter(g=>g.res==='W').length;
+  document.getElementById('sum').innerHTML='<div><b>'+op.length+'</b><span>αγώνες τώρα</span></div><div><b>'+(td.length?w+'/'+td.length:'–')+'</b><span>σωστές σήμερα</span></div><div><b>'+(td.length?Math.round(100*w/td.length)+'%':'–')+'</b><span>ευστοχία σήμερα</span></div>';
+  const fresh=seen?op.filter(g=>!seen.has(g.b.h+'|'+g.b.a+'|'+g.say)):[];seen=new Set(op.map(g=>g.b.h+'|'+g.b.a+'|'+g.say));
+  const card=g=>{const b=g.b,ago=Math.max(0,Math.round((now-g.t)/60000));return'<div class="c op'+(fresh.includes(g)?' new':'')+'"><div class="lg">'+esc(b.lg||'')+'</div><div class="tm">'+esc(b.h)+' – '+esc(b.a)+'</div><div class="at">Στο <b>'+esc(b.min)+'′</b>'+(b.sc?' με σκορ <b>'+esc(b.sc)+'</b>':'')+' · πριν '+ago+'′</div><div class="say">'+esc(g.say)+'</div><div class="rb">'+g.rb.slice(0,6).map(x=>'<span>'+esc(x.nm)+(x.hr!=null?' <em>'+x.hr+'%</em>':'')+'</span>').join('')+(g.rb.length>1?'<span><em>'+g.rb.length+' μοντέλα συμφωνούν</em></span>':'')+'</div></div>'};
+  const row=g=>{const b=g.b,ok=g.res==='W';return'<div class="r '+(ok?'w':'l')+'"><span class="ic">'+(ok?'✅':'❌')+'</span><span class="mt">'+esc(b.h)+' – '+esc(b.a)+'<small>'+esc(g.say)+' · από το '+esc(b.min)+'′'+(g.rb.length>1?' · '+g.rb.length+' μοντέλα':' · '+esc(g.rb[0].nm))+'</small></span><span class="rs">'+(ok?'ΣΩΣΤΟ':'ΛΑΘΟΣ')+'</span></div>'};
+  const nOp=Math.min(op.length,3),nDn=8;
+  document.getElementById('mn').innerHTML=(op.length?'<h2>Τι βλέπουν τώρα τα μοντέλα</h2>'+op.slice(0,nOp).map(card).join('')+(op.length>nOp?'<div class="lg" style="text-align:center">και '+(op.length-nOp)+' ακόμα αγώνες</div>':''):'<div class="emp"><b>Τα μοντέλα παρακολουθούν</b>Μόλις κάποιο δει αγώνα που ταιριάζει στα κριτήριά του, η ανάλυση εμφανίζεται εδώ.</div>')+(dn.length?'<h2>Τελευταία αποτελέσματα</h2>'+dn.slice(0,nDn).map(row).join(''):'');
+  /* keep everything inside the frame: drop the oldest result rows (then the heading, then extra cards) until it fits */const mn=document.getElementById('mn');for(let i=0;i<12&&mn.scrollHeight>mn.clientHeight+1;i++){const r=mn.querySelectorAll('.r'),c=mn.querySelectorAll('.c');if(r.length)r[r.length-1].remove();else if(mn.lastElementChild&&mn.lastElementChild.tagName==='H2')mn.lastElementChild.remove();else if(c.length>1)c[c.length-1].remove();else break}{const l=mn.lastElementChild;if(l&&l.tagName==='H2')l.remove()}}
+function tick(){document.getElementById('ck').textContent=new Date().toLocaleTimeString('el-GR',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hour12:false})}
+async function load(){if(DEMO){if(!J)J=demo();draw();return}let j=null;
+  if(Date.now()>apiOff){try{const r=await fetch(API,{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});if(r.ok)j=await r.json();else apiOff=Date.now()+30*60000}catch(_){apiOff=Date.now()+10*60000}}
+  if(!j){try{const r=await fetch(RAW+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(r.ok)j=await r.json()}catch(_){}}
+  if(j&&(!J||(j.updated||0)>=(J.updated||0)))J=j;draw()}
+function demo(){const t=Date.now(),m=x=>t-x*60000,S=(w,l)=>[{w,l}];return{updated:t,bets:[{t:m(250),h:'Ajax',a:'Feyenoord',lg:'Netherlands · Eredivisie',line:2.5,min:66,sc:'1-1',res:'W'}],strats:S(97,41),
+  z18:{strats:S(11,1),bets:[{t:m(4),h:'Bayern München',a:'VfB Stuttgart',lg:'Germany · Bundesliga',line:2.5,min:66,sc:'1-1'},{t:m(190),h:'Porto',a:'Braga',lg:'Portugal · Primeira Liga',line:1.5,min:65,sc:'1-0',res:'W'}]},
+  z17:{strats:S(14,3),bets:[{t:m(4),h:'Bayern München',a:'VfB Stuttgart',lg:'Germany · Bundesliga',line:2.5,min:66,sc:'1-1'},{t:m(210),h:'Lazio',a:'Torino',lg:'Italy · Serie A',line:0.5,min:67,sc:'0-0',res:'L'}]},
+  z15:{strats:S(11,2),bets:[{t:m(3),h:'Bayern München',a:'VfB Stuttgart',lg:'Germany · Bundesliga',line:2.5,min:67,sc:'1-1'}]},
+  z28:{strats:S(10,0),bets:[{t:m(9),h:'PSV Eindhoven',a:'Heracles',lg:'Netherlands · Eredivisie',min:3,sc:'0-0',pick:'PSV Eindhoven'},{t:m(170),h:'Sporting CP',a:'Estoril',lg:'Portugal · Primeira Liga',min:2,sc:'0-0',pick:'Sporting CP',res:'W'}]},
+  z29:{strats:S(8,2),bets:[{t:m(160),h:'Real Madrid',a:'Getafe',lg:'Spain · La Liga',line:2.5,min:4,sc:'0-0',res:'W'}]},
+  z20:{strats:S(12,6),bets:[{t:m(140),h:'Basel',a:'Luzern',lg:'Switzerland · Super League',line:3.5,min:81,sc:'2-1',res:'W'}]}}}
+tick();setInterval(tick,5000);load();setInterval(load,DEMO?30000:100000);setInterval(draw,20000);
+</script>
+</body>
+</html>
