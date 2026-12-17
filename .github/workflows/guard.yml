@@ -21,7 +21,8 @@ permissions:
   actions: write
 concurrency:
   # the long loop runs in its own group so push checks are not queued behind it
-  group: guard-${{ github.event_name == 'push' && 'push' || 'loop' }}
+  # a manual full report (morning=1, loop=0) has its own group too, so it runs at once instead of waiting hours behind the loop
+  group: guard-${{ github.event_name == 'push' && 'push' || (github.event.inputs.morning == '1' && github.event.inputs.loop == '0') && 'report' || 'loop' }}
   cancel-in-progress: false
 jobs:
   check:
