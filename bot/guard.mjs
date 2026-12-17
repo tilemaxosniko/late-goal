@@ -2,13 +2,15 @@
 // Env: GH_TOKEN, REPO, API_FOOTBALL_KEY, NTFY_TOPIC, MORNING=1 for the daily 08:00 summary.
 import { execSync } from 'node:child_process';
 const SLOT=process.env.SLOT||'05:00',REPO=process.env.REPO,TOPIC=process.env.NTFY_TOPIC||'',KEY=process.env.API_FOOTBALL_KEY||'',MORNING=process.env.MORNING==='1';
-const gh=p=>JSON.parse(execSync(`gh api "${p}"`,{encoding:'utf8',stdio:['ignore','pipe','ignore']}));
+const gh=p=>JSON.parse(execSync(`gh api "${p}"`,{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']}));
+// bets.json grew past the 1 MB limit of the contents API and of execSync's default buffer (2026-12-16): read it raw
+const ghBets=()=>JSON.parse(execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/bets.json?ref=bot-data"`,{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']}));
 const ghRun=f=>{if(process.env.DRY)return false;try{execSync(`gh workflow run ${f} --repo ${REPO} --ref main`,{stdio:'ignore'});return true}catch(_){return false}};
 async function push(title,message,tags){console.log('NTFY',title,'|',message);if(!TOPIC)return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
 const bad=[],ok=[],fixed=[];
 const minsAgo=t=>Math.round((Date.now()-t)/60000);
 // 1) betting robot alive: bets.json updated recently + a bot.yml run queued/in progress
-try{const j=JSON.parse(Buffer.from(gh(`repos/${REPO}/contents/bets.json?ref=bot-data`).content,'base64').toString());
+try{const j=ghBets();
   const m=minsAgo(j.updated);
   const runs=gh(`repos/${REPO}/actions/workflows/bot.yml/runs?per_page=5`).workflow_runs||[];
   const active=runs.some(r=>['queued','in_progress','waiting','pending'].includes(r.status));
@@ -48,7 +50,7 @@ if(MORNING){
       if(n>0)ready.push(`📅 ${n} αγώνες σήμερα στο API`);else bad.push('📅 Το API δεν δίνει αγώνες για σήμερα')}catch(_){bad.push('📅 Αποτυχία λήψης αγώνων ημέρας')}
     try{const r=await(await fetch('https://v3.football.api-sports.io/odds/live',H)).json();const n=(r.response||[]).length;
       ready.push(n>0?`💹 live αποδόσεις: ${n} αγώνες τώρα`:'💹 live αποδόσεις: κανένας αγώνας live αυτή τη στιγμή (κανονικό αν δεν παίζεται κάτι)')}catch(_){bad.push('💹 Δεν απαντά το feed live αποδόσεων')}}
-  try{const j=JSON.parse(Buffer.from(gh(`repos/${REPO}/contents/bets.json?ref=bot-data`).content,'base64').toString());
+  try{const j=ghBets();
     const Z=[['65\'-80\'',j],['17\'-30\'',j.z2],['Πρώτο γκολ',j.z3],['👯 Δίδυμος',j.z4],['🎯 Κυνηγός',j.z5]];
     const live=[],closed=[];for(const [n,z] of Z){if(!z)continue;const b=+(z.bank||0);if(z.open===false||(z.end&&Date.now()>z.end))closed.push(n);else if(b<=0)bad.push(`🤖 ${n}: ταμείο €0, δεν ποντάρει`);else live.push(`${n} €${b.toFixed(0)}`)}
     ready.push('🤖 ανοιχτά: '+(live.join(' · ')||'κανένα')+(closed.length?`\n🤖 έληξαν: ${closed.join(', ')}`:''))}catch(_){bad.push('🤖 Δεν διαβάζω την κατάσταση των ρομπότ')}}
