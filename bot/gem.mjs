@@ -20,7 +20,7 @@ export async function zone7({KEY,store,meta,ht}){const now=Date.now(),get=k=>{tr
   if(!meta.start7)meta.start7=now;const end7=meta.start7+DAYS*864e5,open7=false;/* v307 (user 2026-12-16): archived, no new bets, history kept */
   const B=get('bets7')||[],C=get('cand7')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
-  for(const x of ht||[]){if(!x.m||x.m<45||x.m>50)continue;const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=24)continue;c.n++;
+  for(const x of (open7?ht:null)||[]){if(!x.m||x.m<45||x.m>50)continue;const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=24)continue;c.n++;
     const e=gemEval(x);c.sc=x.g.join('-');c.min=x.m;if(e.nost){c.nost=1;c.done=1;continue}Object.assign(c,{st:e.m,act:e.act,pass:e.pass,nStat:e.nStat,t1:e.t1});
     const line=x.g[0]+x.g[1]+1.5;let lo=lineOdd(x.ov,line),ok=x.ok;if(!lo&&x.m>=48){const eo=estOdd(x.est,line,x.g[0]+x.g[1]);if(eo){lo={odd:eo,der:0,est:x.est.src};ok=true}}if(!lo||!ok)continue;c.done=1;c.line=line;c.api=lo.odd;c.der=lo.der;if(lo.est)c.est=lo.est;const so=+(lo.odd*SPT_F).toFixed(2);c.odd=so;
     if(e.t1&&open7&&so>=MIN_ODD&&so<=MAX_ODD&&!B.some(b=>b.fid===x.id)){const bank=bankOf();if(bank>0){let st=Math.max(0.5,Math.round(bank*PCT*2)/2);st=Math.min(st,bank);
@@ -73,7 +73,7 @@ export async function zone8({DATA,KEY,store,meta,l70}){const now=Date.now(),get=
   if(!meta.start8)meta.start8=now;const end8=meta.start8+DAYS*864e5,open8=false;/* v310 (user 2026-12-16): archived, BMW (z25) replaces it; history kept */let tab=null;try{tab=JSON.parse(fs.readFileSync(path.join(DATA,'pg2h.json'),'utf8'))}catch(_){}
   const B=get('bets8')||[],C=get('cand8')||{},placed=[];
   const bankOf=()=>{let s=100;for(const b of B){if(b.res==='W')s+=b.stake*(b.odd-1);else if(b.res==='L'||!b.res)s-=b.stake}return s};
-  for(const x of l70||[]){const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=6)continue;c.n++;
+  for(const x of (open8?l70:null)||[]){const c=C[x.id]||(C[x.id]={ko:x.ko,h:x.hn,a:x.an,lg:x.lgn,n:0});if(c.done||c.n>=6)continue;c.n++;
     let fav=null;try{fav=tab?favOf(tab,x.h,x.a):null}catch(_){}const e=lgEval(x,fav);c.sc=x.g.join('-');c.min=x.m;if(e.nost){c.nost=1;c.done=1;continue}if(e.nobase){if(c.n>=3){c.nobase=1;c.done=1}continue}
     Object.assign(c,{st:e.m,fav,sc1:e.sc1,sc2:e.sc2,p1:e.p1,n1:e.n1,n2:e.n2,tier:e.tier});
     const line=x.g[0]+x.g[1]+0.5;let o=(x.ov||[]).find(q=>Math.abs(q[0]-line)<0.01),ok=x.ok,es=null;if(!o&&c.n>=2){const eo=estOdd(x.est,line,x.g[0]+x.g[1]);if(eo){o=[line,eo];ok=true;es=x.est.src}}if(!o||!ok)continue;c.done=1;c.line=line;c.api=o[1];if(es)c.est=es;const so=+(o[1]*SPT_F).toFixed(2);c.odd=so;c.m0=x.m;
