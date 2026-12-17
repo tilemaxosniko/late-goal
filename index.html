@@ -1960,7 +1960,12 @@ const LBZ=[['z21','🎓 La Professor V1'],['z31','🎓 La Professor V2'],['z22',
 const LBX={};
 function lbOpen(){const M={};if(!BOT)return M;for(const [k,nm] of LBZ){const a=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);for(const b of a||[]){if(b.res||(k==='z2'&&b.sc!=='0-0'))continue;const q=b.h+'|'+b.a;(M[q]=M[q]||[]).push(nm)}}return M}
 function renderLb(){$('thrBox').style.display='none';const v=$('view'),L=S.live||[];
-  if(!L.length){v.innerHTML='<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.</div>';return}
+  if(!L.length){/* v333 (user 2026-12-17): no live match → the next matches of the day (from the «Σήμερα» list), one line each; tap = match page */
+    const P=(S.pre||[]).filter(f=>['NS','TBD'].includes(f.fixture.status.short)).slice().sort((x,y)=>(x.fixture.timestamp||0)-(y.fixture.timestamp||0));
+    if(!P.length){if(!S.lbPre&&key){S.lbPre=1;cycle(true)}v.innerHTML='<div class="empty">Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.'+(S.lbPre===1&&!S.pre.length?'<br>Φορτώνω τα επόμενα ματς της μέρας…':'')+'</div>';return}
+    const ko=f=>new Date((f.fixture.timestamp||0)*1000),hm=f=>ko(f).toLocaleTimeString('el-GR',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hour12:false}),inn=f=>{const m=Math.round((ko(f)-Date.now())/60000);return m<=0?'τώρα':m<60?'σε '+m+'′':'σε '+Math.floor(m/60)+'ω'+(m%60?' '+(m%60)+'′':'')};
+    v.innerHTML=`<div class="note" style="margin:2px 4px 10px">Δεν παίζεται τώρα αγώνας · τα επόμενα ${P.length} ματς της μέρας</div><div class="lbL">`+P.map(f=>`<button class="lbR" data-id="${f.fixture.id}"><span class="lbM">${hm(f)}</span><span class="lbT">${esc(f.teams.home.name)} – ${esc(f.teams.away.name)}<small style="display:block;color:var(--mut);font-size:12.5px">${esc(f.league.country)} · ${esc(f.league.name)}</small></span><span class="lbN">${inn(f)}</span></button>`).join('')+'</div>';
+    v.querySelectorAll('.lbR').forEach(b=>b.onclick=()=>openMatch(+b.dataset.id));return}
   const M=lbOpen(),mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
   const R=L.map(f=>({f,r:M[f.teams.home.name+'|'+f.teams.away.name]||[]}))/* v325 (user): matches with robots first, and among them the most minutes played first (not the most robots) */.sort((a,b)=>(b.r.length?1:0)-(a.r.length?1:0)||mn(b.f)-mn(a.f));
   /* v326 (user): among the matches with robots, those within about 5 minutes of each other form a group and inside the group the match with the most robots comes first */
