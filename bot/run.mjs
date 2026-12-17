@@ -495,21 +495,26 @@ const isG5=b=>G5S.has(b.lg+'|'+b.h)||G5S.has(b.lg+'|'+b.a);
 const isT3=b=>{const c=String(b.lg||'').split(' · ')[0];return T3S.has(c+'|'+b.h)||T3S.has(c+'|'+b.a)};
 // v224 (user): per-strategy P/L of the current Zurich day (bets placed today) → strat.day
 const DAY0=(()=>{const n=Date.now(),z=new Date(new Date(n).toLocaleString('en-US',{timeZone:'Europe/Zurich'}));return n-(z.getHours()*3600+z.getMinutes()*60+z.getSeconds())*1000})();
+// v329 (user: «διακόπτης χθες» in Ταμείο ημέρας): P/L of the previous Zurich day (bets placed then) → strat.yd/yw/yl
+const YDAY0=(n=>{const z=new Date(new Date(n).toLocaleString('en-US',{timeZone:'Europe/Zurich'}));return n-(z.getHours()*3600+z.getMinutes()*60+z.getSeconds())*1000})(DAY0-3600e3);
+// v329 (user: «διακόπτης εβδομάδας»): previous full Mon-Sun Zurich week → strat.wd/ww/wl
+const zD0=n=>{const z=new Date(new Date(n).toLocaleString('en-US',{timeZone:'Europe/Zurich'}));return n-(z.getHours()*3600+z.getMinutes()*60+z.getSeconds())*1000};
+const WK1=(()=>{let t=DAY0;for(let i=0;i<7;i++){const wd=new Date(new Date(t+43200e3).toLocaleString('en-US',{timeZone:'Europe/Zurich'})).getDay();if(wd===1)return t;t=zD0(t-3600e3)}return t})(),WK0=(()=>{let t=WK1;for(let i=0;i<7;i++)t=zD0(t-3600e3);return t})();
 // v236: every bet from v236 on (it carries b.ag) is staked by attacking intensity (b.ag % of this strategy's bank) instead of Kelly
 const kv=(b,x)=>b.ag?{pc:(b.ag||1)/100,odd:b.odd}:Object.assign({p:b.p,odd:b.odd},x||{});
-function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
+function sim(name,desc,pick,arr){let B=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0,yd=0,yw=0,yl=0,kd=0,kw=0,kl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){const q=pick(b);if(!q||B<=0)continue;
   const stake=q.pc?Math.min(rd(B*q.pc),B):q.flat?Math.min(q.flat,B):Math.min(rd(B*Math.min((q.kf||KF)*Math.max(0,(q.p*q.odd-1)/(q.odd-1)),q.cap||CAP)),B);if(!(stake>0))continue;n++;sk.push([b.t,+stake.toFixed(2)]);
-  if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;{const x=b.res==='W'?stake*(q.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}}}
-  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl}}
-function simSw(name,desc,pick,arr){let B=100,pk=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
+  if(!b.res){pend++;continue}if(b.res==='V')continue;st+=stake;{const x=b.res==='W'?stake*(q.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}else if(b.t>=YDAY0){yd+=x;if(b.res==='W')yw++;else yl++}if(b.t>=WK0&&b.t<WK1){kd+=x;if(b.res==='W')kw++;else kl++}}}
+  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl,yd:+yd.toFixed(2),yw,yl,kd:+kd.toFixed(2),kw,kl}}
+function simSw(name,desc,pick,arr){let B=100,pk=100,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0,yd=0,yw=0,yl=0,kd=0,kw=0,kl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
   const p=0.5*b.p+0.5/(b.odd*1.05);let f=b.ag?b.ag/100:Math.min(0.5*Math.max(0,(p*b.odd-1)/(b.odd-1)),0.10);const brk=B<pk*0.9;if(brk)f*=0.5;const stake=+(B*f).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
-  const x=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}if(B>pk)pk=B}
-  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl,pk:+pk.toFixed(2),brk:B<pk*0.9?1:0}}
-function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
+  const x=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')w++;else l++;B+=x;if(b.t>=DAY0){dy+=x;if(b.res==='W')dw++;else dl++}else if(b.t>=YDAY0){yd+=x;if(b.res==='W')yw++;else yl++}if(b.t>=WK0&&b.t<WK1){kd+=x;if(b.res==='W')kw++;else kl++}if(B>pk)pk=B}
+  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),day:+dy.toFixed(2),dw,dl,yd:+yd.toFixed(2),yw,yl,kd:+kd.toFixed(2),kw,kl,pk:+pk.toFixed(2),brk:B<pk*0.9?1:0}}
+function simRec(name,desc,pick,arr,step=5,cap=0.10){let B=100,T=100+step,n=0,w=0,l=0,st=0,pend=0,dy=0,dw=0,dl=0,yd=0,yw=0,yl=0,kd=0,kw=0,kl=0;const sk=[];for(const b of (arr||r.bets).slice().sort((x,y)=>x.t-y.t)){if(b.res==='V'||!pick(b)||B<1||!(b.odd>1))continue;
   const stake=+Math.min(Math.ceil((T-B)/(b.odd-1)*100)/100,cap*B).toFixed(2);if(!(stake>0))continue;n++;sk.push([b.t,stake]);if(!b.res){pend++;continue}st+=stake;
-  if(b.t>=DAY0){dy+=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')dw++;else dl++}
+  if(b.t>=DAY0){dy+=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')dw++;else dl++}else if(b.t>=YDAY0){yd+=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')yw++;else yl++}if(b.t>=WK0&&b.t<WK1){kd+=b.res==='W'?stake*(b.odd-1):-stake;if(b.res==='W')kw++;else kl++}
   if(b.res==='W'){w++;B+=stake*(b.odd-1);if(B>=T-0.02)T=B+step}else{l++;B-=stake;T+=step}}
-  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),tg:+T.toFixed(2),day:+dy.toFixed(2),dw,dl}}
+  return{name,desc,bank:+B.toFixed(2),pl:+(B-100).toFixed(2),n,w,l,pend,staked:+st.toFixed(2),roi:st?+((B-100)/st*100).toFixed(1):0,sk:sk.slice(-15),tg:+T.toFixed(2),day:+dy.toFixed(2),dw,dl,yd:+yd.toFixed(2),yw,yl,kd:+kd.toFixed(2),kw,kl}}
 try{const L=JSON.parse(fs.readFileSync(path.join(DATA,'ai-model.json'),'utf8')).live;const C=JSON.parse(store.lsc||'{}');const n=lsFill(DATA,r.bets,L,C);store.lsc=JSON.stringify(C);if(n)console.log('live-stats P filled',n)}catch(e){console.log('lsFill failed',e.message)}
 const strats=[sim('Κύρια','🌴 Lucia (από v248): 65′-69′, δείκτης «Ζωντανό ή ψόφιο» 15′ από 50 και πάνω, τουλάχιστον μία ομάδα στο top-5 σκοραρίσματος του πρωταθλήματος, ποσό 5% (δείκτης 50-64) ή 10% (65+). Πριν: κάθε ματς 65′-69′',b=>({flat:b.stake,odd:b.odd})),
   sim('Σταθερό €1','ίδια στοιχήματα, €1 το καθένα',b=>({flat:1,odd:b.odd})),
