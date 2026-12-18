@@ -86,7 +86,7 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
     rows.push(row)}
   // 💸 pre-match odds drift (≈60', 30', 5' before kick-off) and 🎯 early pressure at 0-0 (≈10', 15') — record only
   try{const PM=LS.get('pmQ',{t:0,L:[],done:{}}),EP=LS.get('epD',{});
-    if(now-PM.t>30*6e4){PM.t=now;let A=null;try{A=active()}catch(_){}const L=[];for(const off of [0,1]){const d=new Date(now+off*864e5),ds=d.toISOString().slice(0,10);try{const R=await api('/fixtures?date='+ds);for(const f of R||[])if((!A||A.has(f.league.id))&&f.fixture.status.short==='NS')L.push([f.fixture.id,new Date(f.fixture.date).getTime(),f.league.season,f.teams.home.id,f.teams.away.id])}catch(_){}}PM.L=L}
+    if(now-PM.t>30*6e4){PM.t=now;let A=null;try{A=active()}catch(_){}const L=[];for(const off of [0,1,2]){const d=new Date(now+off*864e5),ds=d.toISOString().slice(0,10);try{const R=await api('/fixtures?date='+ds);for(const f of R||[])if((!A||A.has(f.league.id))&&f.fixture.status.short==='NS')L.push([f.fixture.id,new Date(f.fixture.date).getTime(),f.league.season,f.teams.home.id,f.teams.away.id,f.teams.home.name,f.teams.away.name,f.league.country+' · '+f.league.name])}catch(_){}}PM.L=L}
     const avg=a=>a.length?Math.round(1000*a.reduce((x,y)=>x+y,0)/a.length)/1000:null;let pmn=0;
     for(const q of PM.L){const id=q[0],mk=(q[1]-now)/6e4;const b=mk>=50&&mk<=70?60:mk>=20&&mk<=40?30:mk>=2&&mk<=10?5:0;if(!b||pmn>=12)continue;const key=id+'_'+b;if(PM.done[key])continue;PM.done[key]=now;pmn++;
       try{const R=await api('/odds?fixture='+id);const W={h:[],d:[],a:[]},F={h:[],n:[],a:[]};let nb=0;
@@ -796,6 +796,7 @@ try{const rc=r.rec||{rows:[],results:[]};if(rc.err)console.log('recorder error',
   if(rc.results.length)fs.appendFileSync(path.join(RD,'results-'+day.slice(0,7)+'.jsonl'),rc.results.map(x=>JSON.stringify(x)).join('\n')+'\n');
   console.log('rec rows='+rc.rows.length+' results='+rc.results.length)}catch(e){console.log('rec write failed',e.message)}
 try{if(!meta.entT||Date.now()-meta.entT>36e5){meta.entry=entryStats();meta.entT=Date.now()}}catch(e){console.log('entry stats failed',e.message)}
+try{if(!meta.schT||Date.now()-meta.schT>18e5){const sc=schedBuild(store);if(sc.L.length){fs.writeFileSync(path.join(DATA,'sched.json'),JSON.stringify(sc));meta.schT=Date.now()}}}catch(e){console.log('sched failed',e.message)}
 try{if(!meta.devT||Date.now()-meta.devT>36e5){meta.devil=devilStats();meta.devT=Date.now()}}catch(e){console.log('devil stats failed',e.message)}
 try{if(!meta.clvT||Date.now()-meta.clvT>36e5){meta.clvB=clvBase();meta.clvT=Date.now()}}catch(e){console.log('clv base failed',e.message)}
 try{if(!meta.prdT||Date.now()-meta.prdT>36e5){meta.pred=predStats();meta.prdT=Date.now()}}catch(e){console.log('pred stats failed',e.message)}
@@ -865,6 +866,16 @@ function devilStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))retur
   const sum=o=>{const L=Object.values(o),n=L.length;if(!n)return{n:0};const pl=k=>L.reduce((a,z)=>a+(z.y?z.odd*k-1:-1),0);
     return{n,hit:+(L.reduce((a,z)=>a+z.y,0)/n).toFixed(3),odd:+(L.reduce((a,z)=>a+z.odd,0)/n).toFixed(2),mk:+(L.reduce((a,z)=>a+z.mk,0)/n).toFixed(3),pr:+(L.reduce((a,z)=>a+z.pr,0)/n).toFixed(3),roi:+(pl(1)/n*100).toFixed(1),roiSpt:+(L.reduce((a,z)=>a+(z.y?z.odd*0.93-1:-1),0)/n*100).toFixed(1)}};
   return{t:Date.now(),from:rows.length?rows[0].t:null,z80:sum(S.z80),z80v:sum(S.z80v),mk8:sum(S.mk8),all65_80:sum(S.all)}}
+// ---- 🗓 v348 (user 2026-12-18): kick-off hours of the next three days with the goal expectation of each match, for the app screen «Ώρες 3+» (bot-data/sched.json, rebuilt every 30'). Exact market expectation when the pre-match odds are already loaded; otherwise an estimate = mean of the two teams' recorded market expectations (recorder files), one team + its league mean, or the league mean alone. Display only.
+function schedBuild(store){const RD=path.join(DATA,'rec');const T={},LG={};
+  if(fs.existsSync(RD))for(const f of fs.readdirSync(RD)){if(f.startsWith('results-'))continue;for(const l of fs.readFileSync(path.join(RD,f),'utf8').split('\n')){if(l.indexOf('"k":"m"')<0)continue;let x;try{x=JSON.parse(l)}catch(_){continue}if(x.k!=='m')continue;
+    const lam=x.tot!=null?+x.tot:(x.lH!=null&&x.lA!=null?x.lH+x.lA:null);if(!(lam>0))continue;for(const tm of [x.h,x.a])if(tm&&tm[0]!=null){const o=T[tm[0]]||(T[tm[0]]={s:0,n:0,seen:{}});if(!o.seen[x.id]){o.seen[x.id]=1;o.s+=lam;o.n++}}
+    if(x.lgn){const g=LG[x.lgn]||(LG[x.lgn]={s:0,n:0,seen:{}});if(!g.seen[x.id]){g.seen[x.id]=1;g.s+=lam;g.n++}}}}
+  let PM={},OD={};try{PM=JSON.parse(store.pmQ||'{}')}catch(_){}try{OD=JSON.parse(store.odds||'{}')}catch(_){}
+  const now=Date.now(),L=[];for(const q of PM.L||[]){if(q.length<8||q[1]<now-3*3600e3)continue;const a=T[q[3]],b=T[q[4]],g=LG[q[7]],o=OD[q[0]];let lam=null,src=0;
+    if(o&&o.tot>0){lam=+o.tot;src=3}else if(a&&b){lam=(a.s/a.n+b.s/b.n)/2;src=2}else if((a||b)&&g){const t=a||b;lam=(t.s/t.n+g.s/g.n)/2;src=1}else if(a||b){const t=a||b;lam=t.s/t.n;src=1}else if(g&&g.n>=3){lam=g.s/g.n;src=0}
+    L.push([q[1],q[5],q[6],q[7],lam==null?null:+lam.toFixed(2),src,q[0]])}
+  L.sort((x,y)=>x[0]-y[0]);return{t:now,L}}
 function entryStats(){const RD=path.join(DATA,'rec');if(!fs.existsSync(RD))return null;const R={},rows=[];
   for(const f of fs.readdirSync(RD)){const L=fs.readFileSync(path.join(RD,f),'utf8').split('\n');for(const l of L){if(!l)continue;let x;try{x=JSON.parse(l)}catch(_){continue}
     if(x.k==='r'){if(['FT','AET','PEN'].includes(x.st)&&x.ft&&x.ft[0]!=null)R[x.id]=x}else if(x.k==='s'&&x.st==='2H'&&x.m>=60&&x.m<=80&&x.ov)rows.push(x)}}
