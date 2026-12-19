@@ -761,7 +761,10 @@ ${live&&!done?(()=>{const q=realIdx(fx);const ai=aiP(fx);return q?`<div class="r
 <div class="tl"><div class="wn" style="left:${ws.toFixed(1)}%;right:0"></div>${live?`<div class="ps" style="width:${(mm/tot*100).toFixed(1)}%"></div><div class="nw" style="left:${(mm/tot*100).toFixed(1)}%"></div>`:''}</div>
 <div class="det"><span>Γηπ ${pc(r.ph)}</span><span>Φιλ ${pc(r.pa)}</span><span>xG παράθυρο ${r.xgWin.toFixed(2)}</span>${tags.join('')}</div></div>`;
 }
-function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;const v=BOT&&BOT.bank;if(typeof v!=='number'){b.hidden=true;return}b.hidden=false;b.textContent='🤖 €'+Math.round(v);b.className='bkp '+(v>=(BOT.startBank||100)?'up':'dn');b.setAttribute('aria-pressed',tab==='bk')}catch(_){}}
+function bkPill(){try{const b=$('bkp');if(!b||!b.setAttribute)return;if(!BOT){b.hidden=true;return}/* v379 (user 2026-12-19): no money here any more: the hit rate of all main robots for the current week, Monday 00:00 to Sunday (Zurich time), starting again every Monday */
+  const now=Date.now(),z=new Date(new Date(now).toLocaleString('en-US',{timeZone:'Europe/Zurich'})),off=z.getTime()-now,m0=new Date(z);m0.setHours(0,0,0,0);m0.setDate(m0.getDate()-((z.getDay()+6)%7));const t0=m0.getTime()-off;let w=0,l=0;
+  for(const [k] of LBZ){const A=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);for(const x of A||[]){if(!(x.t>=t0))continue;if(x.res==='W')w++;else if(x.res==='L')l++}}
+  b.hidden=false;b.textContent='🤖 '+(w+l?Math.round(100*w/(w+l))+'%':'–');b.title='Ευστοχία εβδομάδας: '+w+' κερδισμένα, '+l+' χαμένα';b.className='bkp up';b.setAttribute('aria-label','Ευστοχία των ρομπότ αυτή την εβδομάδα, από Δευτέρα: '+w+' κερδισμένα, '+l+' χαμένα');b.setAttribute('aria-pressed',tab==='bk')}catch(_){}}
 
 // v196 (user 2026-12-13): blinking bar at the top, under the LATE GOAL header, when the 65′-80′ robot places a bet, with the strategies it matches
 // (Κύρια, Κλειστό ματς διαφορά 0-1, Μόνο top 300) and their current ROI. Display only, from bets.json (≈1′ delay).
