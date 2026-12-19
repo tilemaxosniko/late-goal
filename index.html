@@ -247,6 +247,10 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 .hdr b{font:600 24px/1.15 var(--num);color:#8fd0ff}
 .hdr.off{border-color:rgba(255,255,255,.12);background:none}
 .hdr.off b{color:var(--mut)}
+.hdl{display:flex;flex-direction:column;align-items:center;padding:5px 8px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
+.hdl small{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.25}
+.hdl b{font:600 24px/1.15 var(--num)}
+.hdl.off b{color:var(--mut)}
 .hdw.off b{color:var(--mut)}
 .hdo.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 .hdo.off b{color:var(--mut)}
@@ -1678,7 +1682,11 @@ function hdOdd(fx){try{const st=fx.fixture.status.short;if(!['1H','HT','2H'].inc
     /* v377 (user 2026-12-19): one more small card below: how many main robots have an open bet on this match for one goal, until full time (2nd half) or until half-time (1st half) */
     let rob='';try{if(st!=='HT'&&BOT){const h2=st==='2H',W=h2?['ένα ακόμα γκολ']:['Over 0,5 α′ ημ.','ένα γκολ ως ημίχρονο'],q=fx.teams.home.name+'|'+fx.teams.away.name;let n=0;for(const [k] of LBZ){if(!W.includes(ZZM[k]))continue;const A=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);if((A||[]).some(x=>!x.res&&x.h+'|'+x.a===q&&x.line>g))n++}
       rob='<div class="hdr'+(n?'':' off')+'"><small>🤖 ρομπότ που παίζουν<br>ένα γκολ '+(h2?'ως τη λήξη':'ως το ημίχρονο')+'</small><b>'+n+'</b></div>'}}catch(_){}
-    return'<div class="hdO"><i>ένα γκολ · Over '+ln+'</i>'+(st==='1H'?c('ως το ημίχρονο',h1):'')+c('ως τη λήξη',ft)+was+rob+'</div>'}catch(_){return''}}
+    return'<div class="hdO"><i>ένα γκολ · Over '+ln+'</i>'+(st==='1H'?c('ως το ημίχρονο',h1):'')+c('ως τη λήξη',ft)+was+rob+hdLg(fx)+'</div>'}catch(_){return''}}
+/* v383 (user 2026-12-19): one more card under the robots count: the hit rate of all main robots together in this match's league (settled bets, each match + line + half counted once per day) */
+function hdLg(fx){try{if(!BOT)return'';const lk=fx.league.country+' · '+fx.league.name,U={};for(const [k] of LBZ){const A=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);for(const x of A||[]){if(x.lg!==lk||(x.res!=='W'&&x.res!=='L'))continue;U[x.h+'|'+x.a+'|'+x.line+'|'+(x.h1?1:0)+'|'+Math.floor(x.t/864e5)]=x.res}}
+  let w=0,l=0;for(const k in U){if(U[k]==='W')w++;else l++}const n=w+l,p=n?Math.round(100*w/n):null;
+  return'<div class="hdl'+(n?'':' off')+'"><small>🏆 ευστοχία ρομπότ<br>σε αυτό το πρωτάθλημα</small><b'+(n?' style="color:'+(p>=70?'#34d17f':p<55?'#ff6b5e':'#ffc94d')+'"':'')+'>'+(n?p+'%':'–')+'</b>'+(n?'<small>Κ '+w+' · Χ '+l+(n<20?' · μικρό δείγμα':'')+'</small>':'')+'</div>'}catch(_){return''}}
 function an15(fx,raw){try{const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<15)return'';let lh=null,la=null;try{const o=predict(fx,false).o;if(o&&o.lH!=null&&o.lA!=null){lh=+o.lH;la=+o.lA}}catch(_){}if(lh==null||!isFinite(lh)||!isFinite(la))return'';
   const tot=lh+la,imb=Math.abs(lh-la),gT=(fx.goals.home||0)+(fx.goals.away||0),id=fx.fixture.id,inW=el<=19;
   let cor=null,box=null,sot=null;try{const a=S.snap[id],c=a&&a.length?a[a.length-1]:null;if(c&&c.hf===1&&Math.abs((c.m||0)-el)<=3&&c.h&&c.a&&(c.h.cor!=null||c.h.sot!=null||c.h.sh!=null)){const f=k=>(c.h[k]||0)+(c.a[k]||0);cor=f('cor');box=f('box');sot=f('sot')}}catch(_){}
