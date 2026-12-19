@@ -289,7 +289,7 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB.m1{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 3px #ffc94d,0 0 20px 4px rgba(255,201,77,.45)}
 #avB.m2{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 0 3px #ff8a3d,0 0 26px 7px rgba(255,138,61,.6);animation:avBob 3.2s ease-in-out infinite,avFire 1.2s ease-in-out infinite}
 @keyframes avFire{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
-#avBadge{position:absolute;top:-14px;left:-22px;min-width:34px;height:34px;padding:0 9px;border-radius:17px;font-size:19px;font-weight:700;line-height:34px;color:#0b1712;text-align:center;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#avBadge{position:absolute;top:-14px;left:-22px;min-width:34px;height:34px;padding:0 9px;border-radius:17px;font-size:19px;font-weight:700;line-height:34px;color:#fff;background:#1f6feb;border:1.5px solid rgba(255,255,255,.55);text-align:center;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 #avBadge[hidden]{display:none}
 #avB.goal{animation:avJump .9s cubic-bezier(.3,1.6,.5,1) 4;box-shadow:0 0 0 4px #b6ff1a,0 0 0 8px #ff7a1a,0 0 34px 12px rgba(182,255,26,.55)}
 #avB.goal .avEye,#avB.goal circle[fill="#fff"]{display:none}
@@ -2559,7 +2559,7 @@ const AV_SYS=`Είσαι ο Footy, ο φωνητικός βοηθός μέσα �
 const AV_SCHEMA={type:'object',properties:{say:{type:'string'}},required:['say'],additionalProperties:false};
 function avFx(){return tab==='det'&&D&&D.fx?D.fx:null}
 function avMood(){try{const b=document.getElementById('avB'),g=document.getElementById('avBadge');if(!b||AV.st!=='idle'||AV.gbusy)return;const fx=avFx();let p=null;if(fx){try{p=pulse15(fx)}catch(_){}}
-  if(!p||p.wait){b.className='';if(g)g.hidden=true;return}b.className='m'+p.lvl;if(g){g.hidden=false;g.style.background=['#8ea597','#ffc94d','#ff8a3d'][p.lvl];g.textContent=(['💤','🌡','🔥'][p.lvl])+p.idx}}catch(_){}}
+  if(!p||p.wait){b.className='';if(g)g.hidden=true;return}b.className='m'+p.lvl;if(g){g.hidden=false;/* v381 (user 2026-12-19): always blue with a white number; the level stays on the emoji and on Footy's ring */g.textContent=(['💤','🌡','🔥'][p.lvl])+p.idx}}catch(_){}}
 function avSet(s){AV.st=s;const b=document.getElementById('avB');if(b)b.className=s==='idle'?'':s;if(s==='idle')avMood();const m=document.querySelector('#avS .avMini');if(m)m.setAttribute('class','avMini '+(s==='idle'?'':s));const h=document.getElementById('avHint');if(h)h.textContent=s==='listen'?'σε ακούω…':s==='think'?'σκέφτομαι…':s==='talk'?'μιλάω…':'πάτα το μικρόφωνο ή γράψε'}
 function avDraw(){const L=document.querySelector('#avS .avL');if(!L)return;const fx=avFx();
   const c=document.getElementById('avCtx');if(c)c.textContent=fx?`για: ${fx.teams.home.name} – ${fx.teams.away.name}`:'για: όλα τα live';const T=aiToday(),dt=document.getElementById('avDay');if(dt)dt.textContent=`σήμερα: $${T.c.toFixed(2)} · ${T.n} ερωτ.`;
