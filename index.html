@@ -242,6 +242,11 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 .hdw small{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.25}
 .hdw b{font:600 24px/1.15 var(--num);color:#ffc400}
 .hdw.off{border-color:rgba(255,255,255,.12);background:none}
+.hdr{display:flex;flex-direction:column;align-items:center;padding:5px 8px;border-radius:12px;border:1.5px solid rgba(120,190,255,.5);background:rgba(120,190,255,.08)}
+.hdr small{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.25}
+.hdr b{font:600 24px/1.15 var(--num);color:#8fd0ff}
+.hdr.off{border-color:rgba(255,255,255,.12);background:none}
+.hdr.off b{color:var(--mut)}
 .hdw.off b{color:var(--mut)}
 .hdo.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 .hdo.off b{color:var(--mut)}
@@ -1667,7 +1672,10 @@ function hdOdd(fx){try{const st=fx.fixture.status.short;if(!['1H','HT','2H'].inc
     let was='';try{const id=fx.fixture.id,el=fx.fixture.status.elapsed||0,h2=st==='2H',K=h2?'b':'a',M=LS.get('hdo',{}),now=Date.now();for(const k in M)if(now-M[k][3]>12*36e5)delete M[k];const cur=h2?ft:h1;if(ok&&cur&&(h2?(el>=65&&el<=67):(st==='1H'&&el>=15&&el<=17))&&!M[id+K]){M[id+K]=[cur,el,g,now];LS.set('hdo',M)}
       if((h2&&el>=65)||(st==='1H'&&el>=15)||(st==='HT')){const KK=st==='HT'?'a':K,T=KK==='b'?(BOT&&BOT.tip):(BOT&&BOT.tip15),r=T&&T.rec&&T.rec[id],q=r&&r.o?[r.o,r.m||(KK==='b'?65:15),r.g]:M[id+KK];const lb=KK==='b'?'στο 65′':'στο 17′';
         was=q?'<div class="hdw"><small>'+(q[1]?'στο '+q[1]+'′':lb)+' ήταν · Over '+String((q[2]+0.5).toFixed(1)).replace('.',',')+(KK==='a'?' α′ ημ.':'')+'</small><b>'+(+q[0]).toFixed(2)+'</b></div>':'<div class="hdw off"><small>'+lb+'</small><b>–</b></div>'}}catch(_){}
-    return'<div class="hdO"><i>ένα γκολ · Over '+ln+'</i>'+(st==='1H'?c('ως το ημίχρονο',h1):'')+c('ως τη λήξη',ft)+was+'</div>'}catch(_){return''}}
+    /* v377 (user 2026-12-19): one more small card below: how many main robots have an open bet on this match for one goal, until full time (2nd half) or until half-time (1st half) */
+    let rob='';try{if(st!=='HT'&&BOT){const h2=st==='2H',W=h2?'ένα ακόμα γκολ':'Over 0,5 α′ ημ.',q=fx.teams.home.name+'|'+fx.teams.away.name;let n=0;for(const [k] of LBZ){if(ZZM[k]!==W)continue;const A=k==='z1'?BOT.bets:(BOT[k]&&BOT[k].bets);if((A||[]).some(x=>!x.res&&x.h+'|'+x.a===q&&x.line>g))n++}
+      rob='<div class="hdr'+(n?'':' off')+'"><small>🤖 ρομπότ που παίζουν<br>ένα γκολ '+(h2?'ως τη λήξη':'ως το ημίχρονο')+'</small><b>'+n+'</b></div>'}}catch(_){}
+    return'<div class="hdO"><i>ένα γκολ · Over '+ln+'</i>'+(st==='1H'?c('ως το ημίχρονο',h1):'')+c('ως τη λήξη',ft)+was+rob+'</div>'}catch(_){return''}}
 function an15(fx,raw){try{const st=fx.fixture.status,el=st.elapsed||0;if(st.short!=='1H'||el<15)return'';let lh=null,la=null;try{const o=predict(fx,false).o;if(o&&o.lH!=null&&o.lA!=null){lh=+o.lH;la=+o.lA}}catch(_){}if(lh==null||!isFinite(lh)||!isFinite(la))return'';
   const tot=lh+la,imb=Math.abs(lh-la),gT=(fx.goals.home||0)+(fx.goals.away||0),id=fx.fixture.id,inW=el<=19;
   let cor=null,box=null,sot=null;try{const a=S.snap[id],c=a&&a.length?a[a.length-1]:null;if(c&&c.hf===1&&Math.abs((c.m||0)-el)<=3&&c.h&&c.a&&(c.h.cor!=null||c.h.sot!=null||c.h.sh!=null)){const f=k=>(c.h[k]||0)+(c.a[k]||0);cor=f('cor');box=f('box');sot=f('sot')}}catch(_){}
