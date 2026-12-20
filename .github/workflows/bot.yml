@@ -18,7 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Get bot data
         run: |
-          git fetch origin bot-data && git worktree add bot-data origin/bot-data || mkdir -p bot-data
+          # only the latest state (depth 1): the full history of bot-data took over a minute to download and kept growing
+          git fetch --depth 1 origin bot-data && git worktree add bot-data origin/bot-data || mkdir -p bot-data
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
