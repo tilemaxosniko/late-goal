@@ -26,6 +26,7 @@ const ctx={console,fetch,Date,Math,JSON,URL,Promise,setTimeout,clearTimeout,setI
 /* v328: the robot does not need the app's copy of its own results (was a 790 KB download + 480 KB in state.json every minute) */delete store.botc;ctx.__noBot=1;ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
 try{const g0=path.join(DATA,'top5.json');ctx.__g5=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g0)?g0:path.join(ROOT,'top5.json'),'utf8')).teams)}catch(e){console.log('top5 (Lucia) load failed',e.message)} // v248
 try{const g0=path.join(DATA,'top300.json');ctx.__t3=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g0)?g0:path.join(ROOT,'top300.json'),'utf8')).teams.map(t=>t[2]+'|'+t[1]))}catch(e){console.log('top300 (Niko CHF) load failed',e.message)} // v253
+try{ctx.__cmpBot=JSON.parse(fs.readFileSync(path.join(DATA,'bets.json'),'utf8'))}catch(e){ctx.__cmpBot=null} // v403: last published results, read-only input for the recorded Compass verdict
 vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i);let src=html.slice(i+8,j);
@@ -115,6 +116,11 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
       const sn=S.snap[id],ls=sn&&sn.length?sn[sn.length-1]:null;const cs=x=>x?[x.sh??null,x.sot??null,x.cor??null,x.xg??null]:null;let fo=null;try{fo=ngOdds(fx)}catch(_){}
       EP[key]=now;rows.push({k:'ep',id,t:now,b,m:el,h:ls?cs(ls.h):null,a:ls?cs(ls.a):null,fts:fo?[fo.h||null,fo.n||null,fo.a||null]:null})}
     for(const k in EP)if(now-EP[k]>2*864e5)delete EP[k];LS.set('epD',EP)}catch(_){}
+  /* v403 (user 2026-12-21): the app's «Πυξίδα ματς» verdict is recorded once per match at 20', 46', 65', 75' (rows k:'cv') so that it gets its own track record. Record only */
+  try{const CV=LS.get('cvD',{});for(const fx of S.live){const id=fx.fixture.id,st=fx.fixture.status,el=st.elapsed||0,w=st.short==='1H'&&el>=20&&el<=22?20:st.short==='2H'&&el>=46&&el<=50?46:st.short==='2H'&&el>=65&&el<=67?65:st.short==='2H'&&el>=75&&el<=77?75:0;if(!w)continue;const key=id+'_'+w;if(CV[key])continue;
+      let c=null;try{c=cmpSec(fx,{raw:1,bot:globalThis.__cmpBot||null})}catch(_){}if(!c||typeof c!=='object')continue;CV[key]=now;
+      rows.push({k:'cv',id,t:now,w,m:el,g:[fx.goals.home||0,fx.goals.away||0],vd:c.vd,nP:c.nP,nC:c.nC,vt:c.vt,odd:c.odd,p:r2(c.p),ln:c.ln,gr:c.gr,two:c.two?[c.two.v,c.two.ph,c.two.o,c.two.ln]:null})}
+    for(const k in CV)if(now-CV[k]>2*864e5)delete CV[k];LS.set('cvD',CV)}catch(_){}
   const liveIds=new Set(S.live.map(f=>f.fixture.id));const need=Object.keys(O).map(Number).filter(id=>!liveIds.has(id)&&now-O[id]>5*6e4);
   for(let i=0;i<Math.min(need.length,40);i+=20){try{const R=await api('/fixtures?ids='+need.slice(i,i+20).join('-'));
     for(const f of R||[]){const sh=f.fixture.status.short,id=f.fixture.id;if(!['FT','AET','PEN','AWD','WO','CANC','ABD','PST'].includes(sh))continue;
