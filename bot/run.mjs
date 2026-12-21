@@ -26,7 +26,9 @@ const ctx={console,fetch,Date,Math,JSON,URL,Promise,setTimeout,clearTimeout,setI
 /* v328: the robot does not need the app's copy of its own results (was a 790 KB download + 480 KB in state.json every minute) */delete store.botc;ctx.__noBot=1;ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
 try{const g0=path.join(DATA,'top5.json');ctx.__g5=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g0)?g0:path.join(ROOT,'top5.json'),'utf8')).teams)}catch(e){console.log('top5 (Lucia) load failed',e.message)} // v248
 try{const g0=path.join(DATA,'top300.json');ctx.__t3=new Set(JSON.parse(fs.readFileSync(fs.existsSync(g0)?g0:path.join(ROOT,'top300.json'),'utf8')).teams.map(t=>t[2]+'|'+t[1]))}catch(e){console.log('top300 (Niko CHF) load failed',e.message)} // v253
-try{ctx.__cmpBot=JSON.parse(fs.readFileSync(path.join(DATA,'bets.json'),'utf8'))}catch(e){ctx.__cmpBot=null} // v403: last published results, read-only input for the recorded Compass verdict
+try{ctx.__cmpBot=JSON.parse(fs.readFileSync(path.join(DATA,'bets.json'),'utf8'))}catch(e){ctx.__cmpBot=null}
+try{ctx.__cmpSeed=JSON.parse(fs.readFileSync(path.join(ROOT,'brain-seed.json'),'utf8')).rows||[]}catch(e){ctx.__cmpSeed=[]} // v412: recorder history 8-20/12 as the first lessons of the Compass brain
+ // v403: last published results, read-only input for the recorded Compass verdict
 vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i);let src=html.slice(i+8,j);
@@ -119,9 +121,9 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
   /* v403 (user 2026-12-21): the app's «Πυξίδα ματς» verdict is recorded once per match at 20', 46', 65', 75' (rows k:'cv') so that it gets its own track record. Record only */
   const sum0=f=>(f.goals.home||0)+(f.goals.away||0);
   /* v411: the Compass brain is refitted when new judged verdicts arrived (cvTd) */
-  try{if(LS.get('cvTd',0)){LS.set('cmpB',Object.assign(cmpBFit(LS.get('cvT',[])),{t:now}));LS.set('cvTd',0)}}catch(_){}
+  try{const SD=globalThis.__cmpSeed||[],B0=LS.get('cmpB',null);if(LS.get('cvTd',0)||!B0||!B0.w||B0.n<SD.length){const TV=LS.get('cvT',[]);LS.set('cmpB',Object.assign(cmpBFit(SD.concat(TV)),{t:now,nv:TV.length}));LS.set('cvTd',0)}}catch(_){}
   try{const CV=LS.get('cvD',{});for(const fx of S.live){const id=fx.fixture.id,st=fx.fixture.status,el=st.elapsed||0,w=st.short==='1H'&&el>=20&&el<=22?20:st.short==='2H'&&el>=46&&el<=50?46:st.short==='2H'&&el>=65&&el<=67?65:st.short==='2H'&&el>=75&&el<=77?75:0;if(!w)continue;const key=id+'_'+w;if(CV[key])continue;
-      let c=null;try{c=cmpSec(fx,{raw:1,bot:globalThis.__cmpBot||null})}catch(_){}if(!c||typeof c!=='object')continue;CV[key]=now;try{const CP=LS.get('cvP',{});(CP[id]=CP[id]||[]).push([w,sum0(fx),c.vd,c.odd||0,c.two?c.two.v:-1,c.two&&c.two.o?c.two.o:0,now,c.q||0,c.two&&c.two.q?c.two.q:0,c.gr||'',c.p||0]);LS.set('cvP',CP)}catch(_){}
+      let c=null;try{c=cmpSec(fx,{raw:1,bot:globalThis.__cmpBot||null})}catch(_){}if(!c||typeof c!=='object')continue;CV[key]=now;try{const CP=LS.get('cvP',{});(CP[id]=CP[id]||[]).push([w,sum0(fx),c.vd,c.odd||0,c.two?c.two.v:-1,c.two&&c.two.o?c.two.o:0,now,c.q||0,c.two&&c.two.q?c.two.q:0,c.gr||'',c.p||0,c.bf||null]);LS.set('cvP',CP)}catch(_){}
       rows.push({k:'cv',id,t:now,w,m:el,g:[fx.goals.home||0,fx.goals.away||0],vd:c.vd,nP:c.nP,nC:c.nC,vt:c.vt,odd:c.odd,p:r2(c.p),ln:c.ln,gr:c.gr,q:c.q||null,bp:c.bp==null?null:c.bp,two:c.two?[c.two.v,c.two.ph,c.two.o,c.two.ln,c.two.q||null]:null})}
     for(const k in CV)if(now-CV[k]>2*864e5)delete CV[k];LS.set('cvD',CV)}catch(_){}
   const liveIds=new Set(S.live.map(f=>f.fixture.id));const need=Object.keys(O).map(Number).filter(id=>!liveIds.has(id)&&now-O[id]>5*6e4);
@@ -134,7 +136,7 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
       /* v408: settle the recorded Compass verdicts of this match into the running record cvS (key market|window|verdict: n, h hits, pn priced, pr flat profit in units). Window 20 «one more goal» is judged at half-time, the others at full time; «two more goals» at full time */
       try{const CP=LS.get('cvP',{});if(CP[id]){if(['FT','AET','PEN'].includes(sh)){const CS=LS.get('cvS',{t0:now,S:{}}),ftT=(f.score?.fulltime?.home??f.goals.home??0)+(f.score?.fulltime?.away??f.goals.away??0),htT=(f.score?.halftime?.home??0)+(f.score?.halftime?.away??0);
           const add=(k,hit,odd)=>{const x=CS.S[k]=CS.S[k]||{n:0,h:0,pn:0,pr:0};x.n++;if(hit)x.h++;if(odd>1){x.pn++;x.pr=Math.round((x.pr+(hit?odd-1:-1))*100)/100}};
-          const bd=q=>q>=8?'H':q>=6?'M':'L',TT=LS.get('cvT',[]);let tn=0;for(const e of CP[id]){const h1=(e[0]===20?htT:ftT)>e[1],h2=ftT>=e[1]+2;if(e[9]){TT.push([e[0],e[9],e[3],Math.round((e[10]||0)*1e3)/1e3,h1?1:0]);tn++}add('1|'+e[0]+'|'+e[2],h1,e[3]);if(e[7])add('1|'+e[0]+'|'+e[2]+'|'+bd(e[7]),h1,e[3]);if(e[4]>=0){add('2|'+e[0]+'|'+e[4],h2,e[5]);if(e[8])add('2|'+e[0]+'|'+e[4]+'|'+bd(e[8]),h2,e[5])}}LS.set('cvS',CS);if(tn){LS.set('cvT',TT.slice(-4000));LS.set('cvTd',1)}}delete CP[id]}for(const k in CP)if(!CP[k].length||now-CP[k][0][6]>2*864e5)delete CP[k];LS.set('cvP',CP)}catch(_){}
+          const bd=q=>q>=8?'H':q>=6?'M':'L',TT=LS.get('cvT',[]);let tn=0;for(const e of CP[id]){const h1=(e[0]===20?htT:ftT)>e[1],h2=ftT>=e[1]+2;if(e[9]){TT.push([e[0],e[9],e[3],Math.round((e[10]||0)*1e3)/1e3,h1?1:0,e[11]||null]);tn++}add('1|'+e[0]+'|'+e[2],h1,e[3]);if(e[7])add('1|'+e[0]+'|'+e[2]+'|'+bd(e[7]),h1,e[3]);if(e[4]>=0){add('2|'+e[0]+'|'+e[4],h2,e[5]);if(e[8])add('2|'+e[0]+'|'+e[4]+'|'+bd(e[8]),h2,e[5])}}LS.set('cvS',CS);if(tn){LS.set('cvT',TT.slice(-4000));LS.set('cvTd',1)}}delete CP[id]}for(const k in CP)if(!CP[k].length||now-CP[k][0][6]>2*864e5)delete CP[k];LS.set('cvP',CP)}catch(_){}
       results.push({k:'r',id,t:now,st:sh,ht:[f.score?.halftime?.home??null,f.score?.halftime?.away??null],ft:[f.score?.fulltime?.home??f.goals.home,f.score?.fulltime?.away??f.goals.away],g:G,rc:R2,x1:f.fixture.status.extra||null});delete O[id]}}catch(_){}}
   for(const id in O)if(now-O[id]>8*36e5)delete O[id];for(const id in M)if(now-M[id]>2*864e5)delete M[id];
   for(const id in AT)if(now-AT[id].t>45*864e5)delete AT[id];LS.set('adT',AT);
