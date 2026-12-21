@@ -1752,6 +1752,29 @@ function cmpSec(fx,OPT){try{const BT=(OPT&&OPT.bot)||BOT,st=fx.fixture.status,S0
   else if(V&&!V.sus&&V.edge>=0&&nP>=4&&nC<=1&&!own){vd='ΠΕΡΙΜΕΝΕ';col=Y;why='Το ιστορικό μας είναι υπέρ, αλλά το ίδιο το ματς δεν δίνει ακόμα δικό του σημάδι.';conf=5}
   else if(V&&!V.sus&&V.edge>=0&&nP>=4&&nC<=1){vd='ΠΑΙΞΕ';col=G;why='Τα περισσότερα στοιχεία συμφωνούν και η τιμή το πληρώνει.';conf=Math.min(9,3+nP-nC)}
   else{vd='ΠΕΡΙΜΕΝΕ';col=Y;why=!V||V.sus?'Δεν υπάρχει καθαρή απόδοση αυτή τη στιγμή.':nP>=4?'Καλό ματς, αλλά η τιμή είναι οριακή.':'Δεν φτάνουν ακόμα τα στοιχεία υπέρ.';conf=5}
+  /* v404 (user 2026-12-21): own rules at 73'-79' («ένα ακόμα γκολ» measured on 863 recorder matches at 75'-77', 8-20/12). In this window the block decides the verdict. Display only */
+  let L75='';try{if(h2&&el>=73&&el<=79){const T7=P15&&P15.T,pz=T7?2*((T7.h.sot??0)+(T7.a.sot??0))+((T7.h.cor??0)+(T7.a.cor??0))+((T7.h.box??0)+(T7.a.box??0)):null,ago=lgm!=null?Math.max(0,el-Math.min(lgm,el)):null,P7=[],C7=[];let ph=null;
+      if(fo!=null&&fo<=1.30&&fd<=0){ph=.80;P7.push('Βαρύ φαβορί ('+n2(fo)+') που δεν προηγείται: βγήκε 89% με 64% που ζητούσε η τιμή (18 ματς)')}
+      else if(fo!=null&&fo<=1.30&&fd>=2){ph=.76;P7.push('Βαρύ φαβορί ('+n2(fo)+') που προηγείται με '+fd+': βγήκε 76% με 63% που ζητούσε η τιμή (50 ματς)')}
+      else if(gT===0){ph=.58;P7.push('0-0 στο 75′: βγήκε 60% με 51% που ζητούσε η τιμή (86 ματς, θέλει προσοχή)')}
+      if(fo!=null&&fo<=1.30&&fd===1)C7.push('Βαρύ φαβορί που προηγείται με ένα γκολ: βγήκε 50% με 59% που ζητούσε η τιμή');
+      if(fo!=null&&fo>1.30&&fo<=1.60&&fd<=0)C7.push('Φαβορί '+n2(fo)+' που δεν προηγείται: βγήκε 44% με 58% που ζητούσε η τιμή');
+      else if(fo!=null&&fo>1.30&&fo<=2&&fd<0)C7.push('Το φαβορί χάνει: βγήκε 44% με 58% που ζητούσε η τιμή');
+      if(pz!=null&&pz<4)C7.push('Σχεδόν καμία πίεση στο τελευταίο τέταρτο: βγήκε 43% με 54% που ζητούσε η τιμή');
+      if(ago!=null&&ago>30)C7.push('Τελευταίο γκολ πριν '+ago+'′: με πάνω από 30′ χωρίς γκολ βγήκε 47% με 55%');
+      if(!ph){if(dg===2)C7.push('Διαφορά δύο γκολ: βγήκε 50% με 57% που ζητούσε η τιμή');if(dg===0&&gT>0)C7.push('Ισοπαλία με γκολ: βγήκε 50% με 55% που ζητούσε η τιμή');else if(gT===2)C7.push('Ακριβώς δύο γκολ στο ματς: βγήκε 50% με 55% που ζητούσε η τιμή')}
+      const o7=V&&!V.sus?V.odd:null,mn=ph?Math.max(1.30,1.05/ph):null,dead=pz!=null&&pz<4;let v7,c7,y7;
+      if(veto){v7='ΜΗΝ ΠΑΙΞΕΙΣ';c7=R;y7=veto==='lg'?'Κομμένο πρωτάθλημα αυτή την εβδομάδα.':'Η τιμή δεν πληρώνει αυτό που χρειάζεται.'}
+      else if(ph&&dead){v7='ΠΕΡΙΜΕΝΕ';c7=Y;y7='Καλή περίπτωση, αλλά το ματς δεν έχει πίεση τώρα.'}
+      else if(ph&&ph>=.75){if(o7==null){v7='ΠΑΙΞΕ ΜΟΝΟ ΑΠΟ '+n2(mn);c7=G;y7='Από τις λίγες καταστάσεις που πληρώνουν στο 75′. Δεν βλέπω απόδοση τώρα.'}else if(o7>=mn){v7='ΠΑΙΞΕ';c7=G;y7='Από τις λίγες καταστάσεις που πληρώνουν στο 75′ και η απόδοση '+n2(o7)+' φτάνει.'}else{v7='ΠΕΡΙΜΕΝΕ';c7=Y;y7='Καλή περίπτωση, αλλά η απόδοση '+n2(o7)+' είναι κάτω από '+n2(mn)+'.'}}
+      else if(ph&&!C7.length){if(o7!=null&&o7>=mn){v7='ΠΑΙΞΕ';c7=G;y7='0-0 χωρίς τίποτα κατά και απόδοση '+n2(o7)+'. Μικρό ποσό.'}else{v7='ΠΕΡΙΜΕΝΕ';c7=Y;y7='0-0: αξίζει μόνο με απόδοση από '+n2(mn)+' και πάνω.'}}
+      else if(C7.length){v7='ΜΗΝ ΠΑΙΞΕΙΣ';c7=R;y7=C7.length>1?C7.length+' στοιχεία κατά.':'Ένα καθαρό στοιχείο κατά.'}
+      else{v7='ΠΕΡΙΜΕΝΕ';c7=Y;y7='Χωρίς ειδικό λόγο δεν παίζω στο 75′· στα τυφλά η τιμή εδώ χάνει 5%.'}
+      vd=v7.indexOf('ΠΑΙΞΕ')===0?'ΠΑΙΞΕ':v7;col=c7;why='Στο 75′-77′ ισχύουν δικοί του κανόνες. '+y7;conf=v7==='ΜΗΝ ΠΑΙΞΕΙΣ'?Math.min(9,6+C7.length):v7==='ΠΕΡΙΜΕΝΕ'?5:ph>=.75?8:6;if(vd==='ΠΑΙΞΕ'&&o7==null)vd='ΠΕΡΙΜΕΝΕ',why='Στο 75′-77′: καλή περίπτωση. Παίξ’ το μόνο αν βρεις απόδοση '+n2(mn)+' και πάνω.';
+      L75='<div class="cmpg" style="border:1px solid '+c7+';border-radius:12px;padding:10px 12px;margin-top:12px"><div class="cmpt"><span>⏱ ΚΑΝΟΝΕΣ 75′-77′ · Over '+line+' γκολ</span><i style="color:'+c7+'">ένα ακόμα γκολ</i></div><div style="font-weight:800;font-size:20px;color:'+c7+';margin:4px 0 2px">'+v7+'</div><div style="font-size:13px;opacity:.9;margin-bottom:6px">'+esc(y7)+'</div>'
+        +P7.map(x=>'<div class="cmpr"><u style="background:'+G+'">✓</u><span>'+esc(x)+'</span><b></b></div>').join('')+C7.map(x=>'<div class="cmpr"><u style="background:'+R+'">✕</u><span>'+esc(x)+'</span><b></b></div>').join('')
+        +'<div class="cmpr"><u style="background:'+(gOn>=4?G:gFew?R:N)+'">'+(gOn>=4?'✓':gFew?'✕':'›')+'</u><span>Ρομπότ που ποντάρουν εδώ τώρα</span><b>'+(mains.length?esc(mains.slice(0,3).join(', '))+(mains.length>3?' +'+(mains.length-3):''):'κανένα')+(gOn?' · χρυσή λίστα '+gOn:'')+'</b></div>'+'<div class="cmpr"><u style="background:'+N+'">›</u><span>Πίεση τελευταίου τετάρτου</span><b>'+(pz==null?'–':pz<4?'σχεδόν καμία':pz>=8?'δυνατή':'μέτρια')+'</b></div><div class="cmpr"><u style="background:'+N+'">›</u><span>Απόδοση τώρα</span><b>'+(o7?n2(o7):'δεν τη βλέπω')+'</b></div>'+(mn?'<div class="cmpr"><u style="background:'+N+'">›</u><span>Θέλει απόδοση από</span><b>'+n2(mn)+'</b></div>':'')
+        +'<p class="note" style="margin:8px 0 0">Μέτρηση σε 863 ματς του ρομπότ, 8-20/12. Στα τυφλά το 75′ βγαίνει 54% ενώ η τιμή ζητάει 56%.</p></div>'}}catch(_){L75=''}
   /* what to play */
   const fair=pM>0.01?1/pM:null,stk=vd==='ΠΑΙΞΕ'?(nP>=6?'3% του ταμείου':'2% του ταμείου'):'0',PL=live?[['Τι '+(vd==='ΠΑΙΞΕ'?'παίζεις':'κοιτάς'),vd==='ΜΗΝ ΠΑΙΞΕΙΣ'?'Κανένα στοίχημα':mk],['Απόδοση τώρα',V?n2(V.odd):'–'],[vd==='ΠΑΙΞΕ'?'Μην παίξεις κάτω από':'Θα χρειαζόταν',fair?n2(Math.max(1.30,fair))+(vd==='ΠΑΙΞΕ'?'':' και πάνω'):'–'],['Ποσό',stk]]:[];
   /* detail */
@@ -1787,7 +1810,7 @@ function cmpSec(fx,OPT){try{const BT=(OPT&&OPT.bot)||BOT,st=fx.fixture.status,S0
   return'<div class="cmp" style="--cc:'+col+'"><div class="cmph">🧭 Πυξίδα ματς</div><div class="cmpv"><small>ΕΤΥΜΗΓΟΡΙΑ</small><b>'+vd+'</b><span>'+why+'</span>'+(conf?'<em>Βεβαιότητα '+conf+' στα 10 · '+nP+' υπέρ · '+nN+' ουδέτερα · '+nC+' κατά</em>':'')+'</div>'
     +'<div class="cmpd"><small>Η ΓΝΩΜΗ ΜΟΥ ΑΝΑΛΥΤΙΚΑ</small>'+DT.map(d=>'<div><i>'+d[0]+'</i><span>'+esc(d[1])+'</span></div>').join('')+'</div>'
     +(PL.length?'<div class="cmpp">'+PL.map(p=>'<div><small>'+p[0]+'</small><b>'+esc(p[1])+'</b></div>').join('')+'</div>':'')
-    +TWO
+    +L75+TWO
     +GR.map(g=>'<div class="cmpg"><div class="cmpt"><span>'+g.t+'</span><i style="color:'+cl(g.ok)+'">'+sm(g.ok)+(g.t==='ΡΟΜΠΟΤ'&&rbS?' ×2':'')+'</i></div>'+g.rows.map(r=>'<div class="cmpr"><u style="background:'+cl(r.ok)+'">'+mark(r.ok)+'</u><span>'+r.l+'</span><b style="color:'+cl(r.ok)+'">'+esc(String(r.v))+'</b></div>').join('')+'</div>').join('')
     +'<p class="note" style="margin:10px 0 0">Η πυξίδα μόνο δείχνει· δεν αλλάζει ρομπότ ή ταμείο. Τα ποσοστά ευστοχίας είναι των κύριων ρομπότ, ένα στοίχημα ανά ματς.</p></div>'}catch(_){return OPT&&OPT.raw?null:''}}
 /* v388 (user 2026-12-20): «🥇 Χρυσή λίστα» on every match page: main robots and shadows with hit rate 70%+ (built by the robot every Monday morning, BOT.gold); scrollable; a row turns green when that robot or shadow has a bet on this match */
