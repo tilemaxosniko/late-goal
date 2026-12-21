@@ -1820,7 +1820,9 @@ function cmpSec(fx,OPT){try{const BT=(OPT&&OPT.bot)||BOT,st=fx.fixture.status,S0
   const mark=o=>o===1?'✓':o===0?'✕':'–',cl=o=>o===1?G:o===0?R:N,sm=o=>o===1?'υπέρ':o===0?'κατά':'ουδέτερο';
   if(OPT&&OPT.ai){const tx=h=>String(h||'').replace(/<\/(div|p)>/g,' | ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();return{etymigoria_kanonon:vd,vathmos_1_10:Q,vathmos_giati:QW,giati:why,yper:PRO,kata:CON,omades:GR.map(g=>({titlos:g.t,psifos:sm(g.ok),grammes:g.rows.map(r=>r.l+': '+r.v+' ('+sm(r.ok)+')')})),ti_paizeis:PL.map(p=>p[0]+': '+p[1]),kanones_75:tx(L75)||null,dyo_akoma_gkol:tx(TWO)||null,lepto:el,fasi:S0,skor:gh+'-'+ga}}
   if(OPT&&OPT.raw)return{vd:vd==='ΠΑΙΞΕ'?2:vd==='ΠΕΡΙΜΕΝΕ'?1:0,nP,nC,vt:veto||null,odd:V&&!V.sus?V.odd:null,p:pM||null,ln:gT+0.5,gr:GR.map(g=>g.ok).join(''),q:Q,two:T2R};
-  return'<div class="cmp" style="--cc:'+col+'"><div class="cmph">🧭 Πυξίδα ματς</div><div class="cmpv"><small>ΕΤΥΜΗΓΟΡΙΑ</small><b>'+vd+(Q?' · '+Q+'/10':'')+'</b><span>'+why+'</span>'+(Q?'<em>Βαθμός '+Q+' στα 10 · '+(Q>=8?'δυνατό':Q>=6?'καλό, όχι από τα δυνατά':'οριακό')+'</em>'+QW.slice(0,4).map(x=>'<em style="display:block">'+esc(x)+'</em>').join(''):conf?'<em>Βεβαιότητα '+conf+' στα 10 · '+nP+' υπέρ · '+nN+' ουδέτερα · '+nC+' κατά</em>':'')+'</div>'
+  /* v410 (user 2026-12-21): «Το μάθημα της ημέρας» = 2-3 lines from compass-notes.json (day), written every night */
+  let DAY='';try{const dn=CMPAI.N&&CMPAI.N.day;if(dn&&dn.lines&&dn.lines.length){const dd=String(dn.d||'').split('-');DAY='<div class="cmpg" style="border:1px dashed #ffc61a;border-radius:12px;padding:10px 12px;margin:0 0 12px"><div class="cmpt"><span style="color:#ffc61a">📓 ΤΟ ΜΑΘΗΜΑ ΤΗΣ ΗΜΕΡΑΣ</span><i>'+(dd.length===3?(+dd[2])+'/'+(+dd[1]):'')+'</i></div>'+dn.lines.slice(0,3).map(x=>'<div style="font-size:13.5px;line-height:1.4;margin-top:6px">'+esc(x)+'</div>').join('')+'</div>'}}catch(_){}
+  return'<div class="cmp" style="--cc:'+col+'"><div class="cmph">🧭 Πυξίδα ματς</div>'+DAY+'<div class="cmpv"><small>ΕΤΥΜΗΓΟΡΙΑ</small><b>'+vd+(Q?' · '+Q+'/10':'')+'</b><span>'+why+'</span>'+(Q?'<em>Βαθμός '+Q+' στα 10 · '+(Q>=8?'δυνατό':Q>=6?'καλό, όχι από τα δυνατά':'οριακό')+'</em>'+QW.slice(0,4).map(x=>'<em style="display:block">'+esc(x)+'</em>').join(''):conf?'<em>Βεβαιότητα '+conf+' στα 10 · '+nP+' υπέρ · '+nN+' ουδέτερα · '+nC+' κατά</em>':'')+'</div>'
     +N65
     +'<div class="cmpd"><small>Η ΓΝΩΜΗ ΜΟΥ ΑΝΑΛΥΤΙΚΑ</small>'+DT.map(d=>'<div><i>'+d[0]+'</i><span>'+esc(d[1])+'</span></div>').join('')+'</div>'
     +(PL.length?'<div class="cmpp">'+PL.map(p=>'<div><small>'+p[0]+'</small><b>'+esc(p[1])+'</b></div>').join('')+'</div>':'')
@@ -2882,7 +2884,7 @@ function avInit(){if(document.getElementById('avB'))return;const b=document.crea
   const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
   AV.vis=vis}
 try{avInit()}catch(_){}
-t3Load();g5Load();c5Load();h5Load();k5Load();fgLoad();try{h2lLoad()}catch(_){}try{f15Load()}catch(_){}try{f25Load()}catch(_){}try{f35Load()}catch(_){}render();schedule();cycle(true);
+t3Load();g5Load();try{cmpNotes()}catch(_){}c5Load();h5Load();k5Load();fgLoad();try{h2lLoad()}catch(_){}try{f15Load()}catch(_){}try{f25Load()}catch(_){}try{f35Load()}catch(_){}render();schedule();cycle(true);
 }
 </script>
 </body>
