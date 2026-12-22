@@ -288,6 +288,11 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB svg{width:100%;height:100%}
 #av3{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;display:none}
 #avB[data-g3] #av3{display:block}#avB[data-g3]>svg{display:none}
+/* v430 (user 2026-12-22 13:52): no circle around the girl, 30% bigger */
+#avB[data-g3]{width:100px;height:100px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible}
+#avB[data-g3]:not(.goal){animation:none!important}#avB[data-g3]::after{display:none!important}
+#avB[data-g3] #av3{border-radius:0;filter:drop-shadow(0 4px 7px rgba(0,0,0,.65))}
+#avB[data-g3] #avBadge{top:-6px;left:-26px}
 .avMini3{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#16242a;flex:none}
 .shBot img{width:100%;height:100%;object-fit:contain}
 
@@ -3037,12 +3042,12 @@ async function pipStart(){const msg=t=>{const h=document.getElementById('avHint'
     PIP.on=true;msg('🪟 Footy σε παράθυρο: πήγαινε σε άλλη εφαρμογή και σπρώξ\' το στη γωνία.')}catch(e){msg('🪟 Δεν άνοιξε: '+(e&&e.message||e))}}
 /* v429 (user 2026-12-22 13:33): a real 3D girl (CC0 VRM «Juanita» from opensourceavatars.com, hair recoloured blonde) takes Footy's place. Loaded lazily (vrm.js = three + three-vrm, girl.vrm); if anything fails the old robot stays. Display only */
 function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const b=document.getElementById('avB');if(!b)return;const sc=document.createElement('script');sc.src='vrm.js';sc.async=true;sc.onerror=()=>{AV.g3=0};
-  sc.onload=()=>{try{const {THREE,GLTFLoader,VRMLoaderPlugin,VRMUtils}=window.LGV,cv=document.createElement('canvas');cv.id='av3';const dpr=Math.min(2,window.devicePixelRatio||1),PX=76;
+  sc.onload=()=>{try{const {THREE,GLTFLoader,VRMLoaderPlugin,VRMUtils}=window.LGV,cv=document.createElement('canvas');cv.id='av3';const dpr=Math.min(2,window.devicePixelRatio||1),PX=100;
     const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(dpr);r.setSize(PX,PX,false);r.outputColorSpace=THREE.SRGBColorSpace;
     const scn=new THREE.Scene();scn.add(new THREE.AmbientLight(0xffffff,1.6));const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(1,2,3);scn.add(dl);
     const L=new GLTFLoader();L.register(p=>new VRMLoaderPlugin(p));
     L.load('girl.vrm',g=>{try{const vrm=g.userData.vrm;VRMUtils.rotateVRM0(vrm);scn.add(vrm.scene);vrm.update(0);const H=vrm.humanoid,bn=n=>H.getNormalizedBoneNode(n),head=bn('head'),neck=bn('neck'),spine=bn('spine'),ra=bn('rightUpperArm'),la=bn('leftUpperArm'),hips=bn('hips'),EM=vrm.expressionManager,hp=new THREE.Vector3();head.getWorldPosition(hp);const y0=hips?hips.position.y:0;
-      const cam=new THREE.PerspectiveCamera(22,1,.1,20);const camHead=()=>{cam.fov=22;cam.updateProjectionMatrix();cam.position.set(0,hp.y+.12,1.72);cam.lookAt(0,hp.y+.115,0)};camHead();
+      const cam=new THREE.PerspectiveCamera(22,1,.1,20);const camHead=()=>{cam.fov=22;cam.updateProjectionMatrix();cam.position.set(0,hp.y+.075,1.95);cam.lookAt(0,hp.y+.07,0)};camHead();
       const ex={happy:0,angry:0,sad:0,relaxed:0,aa:0,blink:0,lookUp:0},set=(k,v)=>{ex[k]+=(v-ex[k])*.25;try{EM.setValue(k,ex[k])}catch(_){}};let arm=1.2,hz=0,hx=0,jy=0;
       const pose=(t,st)=>{const joy=st==='goal'||st==='bet',talk=st==='talk',think=st==='think',lis=st==='listen',hot=st==='m2';
         set('happy',joy?1:hot?.35:0);set('relaxed',lis?.6:0);set('lookUp',think?1:0);set('angry',0);set('sad',0);set('aa',talk?Math.abs(Math.sin(t*9))*.8:joy?.5:0);const bl=t%4.2;set('blink',joy?0:bl<.12?1:0);if(bl<.12)try{EM.setValue('blink',1)}catch(_){}
