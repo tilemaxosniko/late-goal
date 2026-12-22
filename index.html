@@ -341,11 +341,11 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB.goal .avMouth{animation:avTalk .15s ease-in-out infinite alternate}
 @keyframes avJump{0%{transform:translateY(0) rotate(0) scale(1)}30%{transform:translateY(-34px) rotate(-14deg) scale(1.18)}60%{transform:translateY(-12px) rotate(12deg) scale(1.1)}100%{transform:translateY(0) rotate(0) scale(1)}}
 @keyframes avSpin{from{transform:rotate(0) scale(1.1)}to{transform:rotate(360deg) scale(1.1)}}
-#avR{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 196px);z-index:9;perspective:900px;pointer-events:none}
-#avR .avRi{pointer-events:auto;max-height:calc(100vh - 290px);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:20px;background:linear-gradient(160deg,rgba(19,48,31,.99),rgba(6,18,12,.99));border:1px solid rgba(200,245,59,.35);box-shadow:0 22px 50px rgba(0,0,0,.65),0 2px 0 rgba(255,255,255,.08) inset;transform-origin:85% 100%;animation:avRin .5s cubic-bezier(.2,1.2,.4,1) both}
+#avR{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 218px);z-index:9;perspective:900px;pointer-events:none}
+#avR .avRi{pointer-events:auto;max-height:calc(100vh - 372px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 12px 12px;border-radius:20px;background:linear-gradient(160deg,#13301f,#07140d);border:1px solid rgba(200,245,59,.35);box-shadow:0 22px 50px rgba(0,0,0,.65),0 2px 0 rgba(255,255,255,.08) inset;transform-origin:85% 100%;animation:avRin .5s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes avRin{from{opacity:0;transform:rotateX(38deg) rotateY(-14deg) scale(.5) translateY(60px)}to{opacity:1;transform:none}}
 @keyframes avRf{from{opacity:0;transform:rotateX(-70deg) translateY(14px)}to{opacity:1;transform:none}}
-#avR .avRh{display:flex;gap:8px;align-items:center}#avR .avRh>div{flex:1;min-width:0}#avR .avRh b{display:block;font-size:16px;line-height:1.25}#avR .avRh em{font-style:normal;color:var(--lime);font-family:var(--num);font-size:22px;padding:0 4px}#avR .avRh span{font-size:12px;color:var(--mut)}
+#avR .avRh{display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:2;margin:0 -12px;padding:12px 12px 8px;background:linear-gradient(180deg,#12301f 80%,rgba(18,48,31,0));border-radius:20px 20px 0 0}#avR .avRh>div{flex:1;min-width:0}#avR .avRh b{display:block;font-size:16px;line-height:1.25}#avR .avRh em{font-style:normal;color:var(--lime);font-family:var(--num);font-size:22px;padding:0 4px}#avR .avRh span{font-size:12px;color:var(--mut)}
 #avR .avRh button{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font-size:16px;padding:0}
 #avR .avRt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #avR .avRt>div{padding:9px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:0 7px 0 -3px rgba(0,0,0,.55),0 12px 18px rgba(0,0,0,.35);transform-origin:50% 100%;animation:avRf .45s cubic-bezier(.2,1.3,.4,1) both}
@@ -359,6 +359,14 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avR .avRc .w{color:var(--mut);border-left-color:var(--mut);animation:avRf .45s both,avRp 1.2s ease-in-out infinite alternate}#avR .avRc .e{border-left-color:var(--acc);color:#ffb4ad}
 @keyframes avRp{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#avR .avRi,#avR .avRt>div,#avR .avRc>div{animation:none}}
+#avR .avRi{border-radius:26px 6px 26px 6px;border:1px solid rgba(120,255,214,.55);box-shadow:0 22px 50px rgba(0,0,0,.7),0 0 22px rgba(120,255,214,.22),0 0 0 1px rgba(200,245,59,.12) inset}
+#avR .avRh{border-radius:26px 6px 0 0;border-bottom:1px solid rgba(120,255,214,.25);background:linear-gradient(180deg,#0d2a22 85%,rgba(13,42,34,.9))}
+#avR .avRh::after{content:'';position:absolute;left:14px;right:40%;bottom:-2px;height:3px;border-radius:2px;background:linear-gradient(90deg,#c8f53b,#78ffd6,transparent);box-shadow:0 0 10px #78ffd6}
+#avR .avRh button{width:50px;height:50px;border-radius:0;border:0;font-size:20px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#avR .avRh button.c{background:linear-gradient(135deg,rgba(120,255,214,.28),rgba(120,255,214,.08))}
+#avR .avRh button.x{width:56px;height:50px;font:800 24px/1 Inter,system-ui;color:#06120c;background:linear-gradient(135deg,#c8f53b,#78ffd6);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#avR .avRh button:active{transform:scale(.92);filter:brightness(1.25)}
+#avR .avRt>div{border-radius:16px 4px 16px 4px;border-color:rgba(120,255,214,.22)}#avR .avRc>div{border-radius:4px 14px 14px 4px;border-left-color:#78ffd6}
 #avG{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 172px);z-index:10;max-width:74vw;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);color:#0b1712;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,.5);animation:avGin .45s cubic-bezier(.3,1.6,.5,1) both}
 #avG b{display:block;font-size:24px;letter-spacing:1px;font-style:italic}
 #avG span{font-size:14px;font-weight:600}
