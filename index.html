@@ -381,6 +381,10 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avV{position:fixed;right:132px;bottom:calc(env(safe-area-inset-bottom) + 128px);z-index:8;max-width:56vw;min-height:44px;padding:9px 16px;border-radius:22px 22px 6px 22px;border:0;font:800 16px/1.2 Inter,system-ui;color:#06120c;background:var(--amb);box-shadow:0 10px 24px rgba(0,0,0,.55);transform-origin:100% 100%;animation:avVin 3.2s cubic-bezier(.2,1.3,.4,1) both}
 #avV.y{background:var(--ok)}#avV.n{background:var(--acc);color:#fff}
 @keyframes avVin{0%{opacity:0;transform:scale(.3)}9%{opacity:1;transform:scale(1.06)}14%{transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+#avR .avRl{margin-top:8px;display:grid;gap:0}#avR .avRl>div{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 2px 5px 14px;border-bottom:1px solid var(--line);position:relative;font-size:14.5px}
+#avR .avRl>div::before{content:'';position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:rgba(255,255,255,.22)}
+#avR .avRl span{flex:1;color:#cfe0d5}#avR .avRl b{font-family:var(--num);font-size:19px;text-align:right;max-width:56%;line-height:1.1}
+#avR .avRl .g::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}#avR .avRl .g b{color:var(--ok)}#avR .avRl .r::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}#avR .avRl .r b{color:var(--acc)}#avR .avRl .y::before{background:var(--amb)}#avR .avRl .y b{color:var(--amb)}
 #avG{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 172px);z-index:10;max-width:74vw;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);color:#0b1712;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,.5);animation:avGin .45s cubic-bezier(.3,1.6,.5,1) both}
 #avG b{display:block;font-size:24px;letter-spacing:1px;font-style:italic}
 #avG span{font-size:14px;font-weight:600}
@@ -2909,30 +2913,40 @@ function avSpeak(t){if(!t)return;try{const SS=speechSynthesis;if(SS.speaking||SS
 /* v439 (user 2026-12-22 14:44): touching Sia on a match page = full report of that match, written by Claude (his choice on the card; charged to his key). The same match is not charged again inside 2 minutes */
 /* v440 (user 2026-12-22 14:55): touching Sia on a match page shows the report ON the screen as floating 3D cards above her (tiles, home/away bars, Claude text); no chat window, never spoken. v442 (user 15:16): no Claude call on touch; everything comes free from the Compass/brain (cmpSec), compact, group chips zoom into their lines. Second touch or the X closes it; the chat stays behind the bubble button */
 /* v444 (user 2026-12-22 15:27, card «Δείχνει την ετυμηγορία με το σώμα»): on entering a match, and again only when the Compass verdict changes, Sia nods (ΠΑΙΞΕ), shakes her head (ΜΗΝ ΠΑΙΞΕΙΣ) or tilts it (ΠΕΡΙΜΕΝΕ) with a small word bubble for 3.2 s. No voice, no window */
-function avVd(){try{const fx=avFx();if(!fx){AV.vk=null;const o=document.getElementById('avV');if(o)o.remove();return}const b=document.getElementById('avB');if(!b||b.hidden||AV.busy||/goal/.test(b.className))return;
+function avVd(){try{const fx=avFx();if(!fx){AV.vk=null;AV.lx=null;const o=document.getElementById('avV');if(o)o.remove();return}const b=document.getElementById('avB');if(!b||b.hidden||AV.busy||/goal/.test(b.className))return;
+  if(AV.lx!==fx.fixture.id&&!document.getElementById('avR')&&document.getElementById('avS').hidden){AV.lx=fx.fixture.id;avRep(fx,1)}
   let cp=null;try{cp=cmpSec(fx,{ai:1})}catch(_){}const vd=cp&&typeof cp==='object'?String(cp.etymigoria||''):'';if(!vd)return;const key=fx.fixture.id+'|'+vd;if(AV.vk===key)return;AV.vk=key;
   const k=/^ΠΑΙΞΕ/.test(vd)?'y':/ΜΗΝ/.test(vd)?'n':'w';AV.vg={k,t:performance.now()/1000+.15};if(document.getElementById('avR')||!document.getElementById('avS').hidden)return;
   const o=document.getElementById('avV');if(o)o.remove();const g=document.createElement('button');g.id='avV';g.className=k;g.textContent=vd+(cp.vathmos_1_10?' · '+cp.vathmos_1_10+'/10':'');g.onclick=()=>{g.remove();avRep(fx)};document.body.appendChild(g);setTimeout(()=>{if(g.isConnected)g.remove()},3200)}catch(_){}}
 function avRepX(){const o=document.getElementById('avR');if(o)o.remove()}
-function avRep(fx){try{const old=document.getElementById('avR');if(old){old.remove();return}
-  const id=fx.fixture.id,c=askCtx(fx);let cp=null;try{cp=cmpSec(fx,{ai:1})}catch(_){}if(!cp||typeof cp!=='object')cp=null;
+function avRepH(fx){const c=askCtx(fx);let cp=null;try{cp=cmpSec(fx,{ai:1})}catch(_){}if(!cp||typeof cp!=='object')cp=null;
   const st=c['στατιστικά']||{},hn=fx.teams.home.name,an=fx.teams.away.name,H=st[hn]||{},A=st[an]||{},lo=c.live_απόδοση||{},ri=c.real_index||{};
-  const vd=cp?cp.etymigoria:'',vc=/^ΠΑΙΞΕ/.test(vd)?'g':/ΜΗΝ/.test(vd)?'r':'y',T=[];
-  if(vd)T.push(['🧭 Πυξίδα',vd+(cp.vathmos_1_10?' · '+cp.vathmos_1_10+'/10':''),vc]);
-  if(cp&&cp.egkefalos_pithanotita!=null)T.push(['🧠 Εγκέφαλος',Math.round(cp.egkefalos_pithanotita*100)+'%','']);
+  const vd=cp?cp.etymigoria:'',vc=/^ΠΑΙΞΕ/.test(vd)?'g':/ΜΗΝ/.test(vd)?'r':'y',T=[],ln={};
+  if(cp)for(const o of cp.omades||[])for(const x of o.grammes||[]){const m=String(x).match(/^(.*?): (.*) \((υπέρ|κατά|ουδέτερο)\)$/);if(m)ln[m[1]]=[m[2],m[3]==='υπέρ'?'g':m[3]==='κατά'?'r':'']}
+  const add=(lab,key,f)=>{const k=Object.keys(ln).find(z=>z.indexOf(key)===0);if(k&&ln[k][0]&&ln[k][0]!=='–')T.push([lab,ln[k][0],ln[k][1]]);else if(k&&f)T.push([lab,'χωρίς στοιχεία',''])};
+  if(vd)T.push(['🧭 Πυξίδα',vd,vc]);
+  if(cp&&cp.vathmos_1_10)T.push(['⭐ Βαθμός εγκεφάλου',cp.vathmos_1_10+' / 10',cp.vathmos_1_10>=8?'g':cp.vathmos_1_10>=6?'y':'r']);
+  if(cp&&cp.egkefalos_pithanotita!=null)T.push(['🧠 Εγκέφαλος για γκολ',Math.round(cp.egkefalos_pithanotita*100)+'%','']);
+  add('💓 Ζωντανό ή ψόφιο','Ζωντανό ή ψόφιο');add('🔥 Πίεση 15′ · στην εστία · κόρνερ','Σουτ στην εστία',1);
+  if(c.δείκτης_γκολ_20λ!=null&&typeof c.δείκτης_γκολ_20λ!=='string')T.push(['🔥 Δείκτης γκολ 20′',String(c.δείκτης_γκολ_20λ),'']);
+  add('🤖 Κύρια ρομπότ στο ματς','Κύρια ρομπότ στο ματς');add('🥇 Χρυσή λίστα τώρα','Χρυσή λίστα που ποντάρει');add('🎯 Ευστοχία όσων πόνταραν','Μέση ευστοχία');
   if(lo.απόδοση)T.push(['💶 '+(lo.αγορά||'Απόδοση'),String(lo.απόδοση).replace('.',','),'']);
-  if(ri.ποσοστό_ως_τη_λήξη!=null)T.push(['📈 Real Index',ri.ποσοστό_ως_τη_λήξη+'%','']);
+  if(cp)for(const x of cp.ti_paizeis||[]){const k=String(x).split(': ');if(/^Θα χρειαζόταν/.test(k[0]))T.push(['📏 Χρειάζεται απόδοση',k.slice(1).join(': '),''])}
+  add('⚖️ Περιθώριο','Περιθώριο');if(ri.ποσοστό_ως_τη_λήξη!=null)T.push(['📈 Real Index',ri.ποσοστό_ως_τη_λήξη+'%','']);
+  add('🏆 Ευστοχία στο πρωτάθλημα','Η ευστοχία μας εδώ');add('⚽ Προσδοκία γκολ','Δείκτης προσδοκίας');add('⏱ Τελευταίο γκολ','Τελευταίο γκολ');add('🟥 Κόκκινες','Κόκκινες');
   const B=[['Κατοχή','Ball Possession','%'],['Σουτ','Total Shots',''],['Στην εστία','Shots on Goal',''],['Κόρνερ','Corner Kicks',''],['xG','expected_goals','']].map(r=>{const a=parseFloat(H[r[1]]),b=parseFloat(A[r[1]]);if(isNaN(a)||isNaN(b))return'';const t=a+b||1;return '<div class="avRb"><b>'+a+r[2]+'</b><i><u style="width:'+Math.round(100*a/t)+'%"></u></i><span>'+r[0]+'</span><i class="k"><u style="width:'+Math.round(100*b/t)+'%"></u></i><b>'+b+r[2]+'</b></div>'}).join('');
-  const g=document.createElement('div');g.id='avR';
-  g.innerHTML='<div class="avRi"><div class="avRh"><div><b>'+esc(hn)+' <em>'+esc(c.σκορ||'')+'</em> '+esc(an)+'</b><span>'+esc(c.λίγκα||'')+' · '+esc(String(c.λεπτό||''))+'′</span></div><button class="c" aria-label="Συνομιλία">💬</button><button class="x" aria-label="Κλείσιμο">✕</button></div>'
-    +(T.length?'<div class="avRt">'+T.map((t,k)=>'<div class="'+t[2]+'" style="animation-delay:'+(k*70)+'ms"><span>'+esc(t[0])+'</span><b>'+esc(t[1])+'</b></div>').join('')+'</div>':'')
+  return {cp,h:'<div class="avRh"><div><b>'+esc(hn)+' <em>'+esc(c.σκορ||'')+'</em> '+esc(an)+'</b><span>'+esc(c.λίγκα||'')+' · '+esc(String(c.λεπτό||''))+'′</span></div><button class="c" aria-label="Συνομιλία">💬</button><button class="x" aria-label="Κλείσιμο">✕</button></div>'
+    +(T.length?'<div class="avRl">'+T.map(t=>'<div class="'+t[2]+'"><span>'+esc(t[0])+'</span><b>'+esc(t[1])+'</b></div>').join('')+'</div>':'<div class="avRc"><div class="e">Η Πυξίδα δεν έχει ακόμα στοιχεία για αυτό το ματς.</div></div>')
     +(B?'<div class="avRs">'+B+'</div>':'')+(cp?'<div class="avRc">'+(cp.giati?'<div class="m">'+esc(cp.giati)+'</div>':'')
-      +((cp.vathmos_giati||[]).length?'<div class="q">'+cp.vathmos_giati.slice(0,4).map(x=>esc(x)).join('<br>')+'</div>':'')
-      +(cp.yper||[]).slice(0,4).map(x=>'<div class="p">＋ '+esc(x)+'</div>').join('')+(cp.kata||[]).slice(0,4).map(x=>'<div class="n">－ '+esc(x)+'</div>').join('')
-      +((cp.ti_paizeis||[]).length?'<div class="t">'+cp.ti_paizeis.map(x=>{const k=String(x).split(': ');return '<span>'+esc(k[0])+'</span><b>'+esc(k.slice(1).join(': ')||'')+'</b>'}).join('')+'</div>':'')+'</div>'
-      +((cp.omades||[]).length?'<div class="avRo">'+cp.omades.map((o,k)=>'<button data-k="'+k+'" class="'+(/^υπέρ/.test(o.psifos)?'g':/^κατά/.test(o.psifos)?'r':'')+'">'+esc(String(o.titlos).split(' · ')[0])+'</button>').join('')+'</div><div class="avRz" hidden></div>':'')
-    :'<div class="avRc"><div class="e">Η Πυξίδα δεν έχει ακόμα στοιχεία για αυτό το ματς.</div></div>')+'</div>';
-  document.body.appendChild(g);g.querySelector('.x').onclick=avRepX;g.querySelectorAll('.avRo button').forEach(bt=>bt.onclick=()=>{const z=g.querySelector('.avRz'),o=cp.omades[+bt.dataset.k],on=bt.classList.contains('on');g.querySelectorAll('.avRo button').forEach(x=>x.classList.remove('on'));if(on){z.hidden=true;return}bt.classList.add('on');z.hidden=false;z.innerHTML='<b>'+esc(o.titlos)+' · '+esc(o.psifos)+'</b>'+(o.grammes||[]).map(x=>'<div>'+esc(x)+'</div>').join('');z.scrollIntoView({block:'nearest',behavior:'smooth'})});const iv=setInterval(()=>{if(!g.isConnected){clearInterval(iv);return}const f=avFx();if(!f||f.fixture.id!==id){clearInterval(iv);g.remove()}},700);g.querySelector('.c').onclick=()=>{avRepX();document.getElementById('avS').hidden=false;avDraw()};
+      +(cp.yper||[]).slice(0,4).map(x=>'<div class="p">＋ '+esc(x)+'</div>').join('')+(cp.kata||[]).slice(0,4).map(x=>'<div class="n">－ '+esc(x)+'</div>').join('')+'</div>'
+      +((cp.omades||[]).length?'<div class="avRo">'+cp.omades.map((o,k)=>'<button data-k="'+k+'" class="'+(/^υπέρ/.test(o.psifos)?'g':/^κατά/.test(o.psifos)?'r':'')+'">'+esc(String(o.titlos).split(' · ')[0])+'</button>').join('')+'</div><div class="avRz" hidden></div>':''):'')}}
+/* v446 (user 2026-12-22 16:55): the card opens by itself on entering a match (once per entry; closing it keeps it closed) and leads with the list of critical indicators; it refreshes every 5 s while open */
+function avRep(fx,auto){try{const old=document.getElementById('avR');if(old){if(!auto){old.remove();AV.lx=fx.fixture.id}return}
+  const id=fx.fixture.id,g=document.createElement('div');g.id='avR';g.innerHTML='<div class="avRi"></div>';const bx=g.firstChild;let cp=null;
+  const fill=()=>{const f=avFx();if(!f||f.fixture.id!==id)return false;if(bx.querySelector('.avRo .on'))return true;const st=bx.scrollTop,r=avRepH(f);cp=r.cp;bx.innerHTML=r.h;bx.scrollTop=st;
+    bx.querySelector('.x').onclick=()=>{AV.lx=id;avRepX()};bx.querySelector('.c').onclick=()=>{AV.lx=id;avRepX();document.getElementById('avS').hidden=false;avDraw()};
+    bx.querySelectorAll('.avRo button').forEach(bt=>bt.onclick=()=>{const z=bx.querySelector('.avRz'),o=cp.omades[+bt.dataset.k],on=bt.classList.contains('on');bx.querySelectorAll('.avRo button').forEach(x=>x.classList.remove('on'));if(on){z.hidden=true;return}bt.classList.add('on');z.hidden=false;z.innerHTML='<b>'+esc(o.titlos)+' · '+esc(o.psifos)+'</b>'+(o.grammes||[]).map(x=>'<div>'+esc(x)+'</div>').join('');z.scrollIntoView({block:'nearest',behavior:'smooth'})});return true};
+  if(!fill())return;document.body.appendChild(g);let n=0;const iv=setInterval(()=>{if(!g.isConnected){clearInterval(iv);return}const f=avFx();if(!f||f.fixture.id!==id){clearInterval(iv);g.remove();return}if(++n%7===0)try{fill()}catch(_){}},700);
 }catch(_){}}
 async function avAsk(q,rep){q=(q||'').trim();if(!q||AV.busy)return;const ak=LS.get('akey','');AV.msgs.push({r:'u',t:q});
   if(!ak){AV.msgs.push({r:'e',t:'Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.'});avDraw();return}
