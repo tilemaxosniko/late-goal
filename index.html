@@ -291,8 +291,9 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 /* v430 (user 2026-12-22 13:52): no circle around the girl, 30% bigger */
 /* v431 (user 2026-12-22 13:56): a bit bigger, rising from behind the bottom bar */
 #avB[data-g3]{z-index:5;bottom:calc(env(safe-area-inset-bottom) + 52px);width:150px;height:150px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible}
+#avB[data-g3].goal{box-shadow:none!important}
 #avB[data-g3]:not(.goal){animation:none!important}#avB[data-g3]::after{display:none!important}
-#avB[data-g3] #av3{border-radius:0;filter:drop-shadow(0 4px 7px rgba(0,0,0,.65))}
+#avB[data-g3] #av3{border-radius:0;background:none}#avB[data-g3]{-webkit-tap-highlight-color:transparent;outline:0;-webkit-appearance:none;appearance:none}
 #avB[data-g3] #avBadge{top:6px;left:-20px}
 .avMini3{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#16242a;flex:none}
 .shBot img{width:100%;height:100%;object-fit:contain}
@@ -3042,7 +3043,7 @@ async function pipStart(){const msg=t=>{const h=document.getElementById('avHint'
     if(PIP.v.requestPictureInPicture&&document.pictureInPictureEnabled!==false)await PIP.v.requestPictureInPicture();else if(PIP.v.webkitSupportsPresentationMode&&PIP.v.webkitSupportsPresentationMode('picture-in-picture'))PIP.v.webkitSetPresentationMode('picture-in-picture');else{msg('🪟 Το Picture-in-Picture δεν υποστηρίζεται εδώ.');return}
     PIP.on=true;msg('🪟 Footy σε παράθυρο: πήγαινε σε άλλη εφαρμογή και σπρώξ\' το στη γωνία.')}catch(e){msg('🪟 Δεν άνοιξε: '+(e&&e.message||e))}}
 /* v429 (user 2026-12-22 13:33): a real 3D girl (CC0 VRM «Juanita» from opensourceavatars.com, hair recoloured blonde) takes Footy's place. Loaded lazily (vrm.js = three + three-vrm, girl.vrm); if anything fails the old robot stays. Display only */
-function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const b=document.getElementById('avB');if(!b)return;const sc=document.createElement('script');sc.src='vrm.js';sc.async=true;sc.onerror=()=>{AV.g3=0};
+function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const b=document.getElementById('avB');if(!b)return;const sc=document.createElement('script');sc.src='vrm.js';sc.async=true;sc.onerror=()=>{AV.g3=0;b.removeAttribute('data-g3')};
   sc.onload=()=>{try{const {THREE,GLTFLoader,VRMLoaderPlugin,VRMUtils}=window.LGV,cv=document.createElement('canvas');cv.id='av3';const dpr=Math.min(2,window.devicePixelRatio||1),PX=150;
     const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(dpr);r.setSize(PX,PX,false);r.outputColorSpace=THREE.SRGBColorSpace;
     const scn=new THREE.Scene();scn.add(new THREE.AmbientLight(0xffffff,1.25));const dl=new THREE.DirectionalLight(0xfff1e0,2.1);dl.position.set(1,2,3);scn.add(dl);const fl=new THREE.DirectionalLight(0xcfe4ff,.7);fl.position.set(-2,1,1.5);scn.add(fl);
@@ -3066,8 +3067,8 @@ function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const
         jy+=((joy?Math.abs(Math.sin(t*7))*.035:gk==='hop'?Math.abs(Math.sin(u*Math.PI*2))*.05:Math.abs(Math.sin(t*2.3))*.01)-jy)*.4;if(hips)hips.position.y=y0+jy;vrm.update(1/30)};
       const shot=(st,full)=>{try{for(let i=0;i<14;i++)pose(1+i*.05,st);r.setPixelRatio(1);r.setSize(256,256,false);if(full){cam.fov=30;cam.updateProjectionMatrix();cam.position.set(0,.5,2.35);cam.lookAt(0,.5,0)}r.render(scn,cam);const u=cv.toDataURL('image/png');r.setPixelRatio(dpr);r.setSize(PX,PX,false);camHead();return u}catch(_){return null}};
       const u1=shot('goal',1),u0=shot('idle',0);if(u1)AV.g3h='<img alt="" src="'+u1+'">';if(u0){AV.g3m=u0;const m=document.querySelector('#avS .avMini');if(m){const im=document.createElement('img');im.className='avMini3';im.alt='';im.src=u0;m.replaceWith(im)}}
-      b.insertBefore(cv,b.firstChild);b.setAttribute('data-g3','1');cv.addEventListener('webglcontextlost',()=>{b.removeAttribute('data-g3');AV.g3x=1});
-      let last=0;const loop=ms=>{if(AV.g3x)return;requestAnimationFrame(loop);if(ms-last<33)return;last=ms;if(document.hidden||b.hidden||b.style.visibility==='hidden')return;const c=b.className||'';pose(ms/1000,/goal/.test(c)?'goal':/bet/.test(c)?'bet':AV.st!=='idle'?AV.st:/m2/.test(c)?'m2':'idle');r.render(scn,cam)};requestAnimationFrame(loop)}catch(_){AV.g3x=1;b.removeAttribute('data-g3')}},undefined,()=>{AV.g3=0})}catch(_){}};
+      b.insertBefore(cv,b.firstChild);b.setAttribute('data-g3','1');LS.set('g3ok',1);/* v434: iOS drops the 3D context when the app goes to the background. Wait for it to come back instead of switching to the old robot */let lost=0,lt=0;const chk=()=>{if(!lost)return;if(document.hidden){lt=setTimeout(chk,4000);return}b.removeAttribute('data-g3');AV.g3x=1};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=1;cv.style.visibility='hidden';clearTimeout(lt);lt=setTimeout(chk,8000)});cv.addEventListener('webglcontextrestored',()=>{lost=0;clearTimeout(lt);cv.style.visibility=''});
+      let last=0;const loop=ms=>{if(AV.g3x)return;requestAnimationFrame(loop);if(ms-last<33)return;last=ms;if(document.hidden||b.hidden||b.style.visibility==='hidden')return;const c=b.className||'';pose(ms/1000,/goal/.test(c)?'goal':/bet/.test(c)?'bet':AV.st!=='idle'?AV.st:/m2/.test(c)?'m2':'idle');r.render(scn,cam)};requestAnimationFrame(loop)}catch(_){AV.g3x=1;b.removeAttribute('data-g3')}},undefined,()=>{AV.g3=0;b.removeAttribute('data-g3')})}catch(_){b.removeAttribute('data-g3')}};
   document.head.appendChild(sc)}catch(_){}}
 function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG+'<span id="avBadge" hidden></span>';document.body.appendChild(b);AV.ready=true;setInterval(avMood,3000);
   const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
@@ -3075,7 +3076,7 @@ function avInit(){if(document.getElementById('avB'))return;const b=document.crea
   b.onclick=()=>{vqUnlock();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
   document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
   const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
-  AV.vis=vis;setTimeout(avG3,2500)}
+  AV.vis=vis;/* v434: phones where the 3D girl already worked never show the old robot while she loads */try{if(LS.get('g3ok',0)){const b0=document.getElementById('avB');if(b0)b0.setAttribute('data-g3','1')}}catch(_){}setTimeout(avG3,LS.get('g3ok',0)?150:2500)}
 try{avInit()}catch(_){}
 t3Load();g5Load();try{cmpNotes()}catch(_){}c5Load();h5Load();k5Load();fgLoad();try{h2lLoad()}catch(_){}try{f15Load()}catch(_){}try{f25Load()}catch(_){}try{f35Load()}catch(_){}render();schedule();cycle(true);
 }
