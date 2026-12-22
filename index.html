@@ -360,7 +360,7 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 @keyframes avRp{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#avR .avRi,#avR .avRt>div,#avR .avRc>div{animation:none}}
 #avR .avRi{border-radius:26px 6px 26px 6px;border:1px solid rgba(120,255,214,.55);box-shadow:0 22px 50px rgba(0,0,0,.7),0 0 22px rgba(120,255,214,.22),0 0 0 1px rgba(200,245,59,.12) inset}
-#avR .avRh{border-radius:26px 6px 0 0;border-bottom:1px solid rgba(120,255,214,.25);background:linear-gradient(180deg,#0d2a22 85%,rgba(13,42,34,.9))}
+#avR .avRh{border-radius:26px 6px 0 0;border-bottom:1px solid rgba(120,255,214,.25);background:#0d2a22}
 #avR .avRh::after{content:'';position:absolute;left:14px;right:40%;bottom:-2px;height:3px;border-radius:2px;background:linear-gradient(90deg,#c8f53b,#78ffd6,transparent);box-shadow:0 0 10px #78ffd6}
 #avR .avRh button{width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.16);font-size:21px}
 #avR .avRh button.c{background:rgba(255,255,255,.1)}
@@ -371,6 +371,13 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avS .avMini,#avS .avMini3{display:none}#avS .avL{min-height:60px}
 #avX{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--lime);color:#06120c;font:700 22px/1 Inter,system-ui;padding:0}
 #avGo{width:50px;height:50px;border-radius:50%}
+#avR .avRc .m{font-size:15.5px;font-weight:600;border-left-color:var(--lime)}#avR .avRc .q{font-size:13px;color:var(--mut);border-left-color:var(--mut)}
+#avR .avRc .p{border-left-color:var(--ok);font-size:14px;padding:7px 11px}#avR .avRc .n{border-left-color:var(--acc);font-size:14px;padding:7px 11px}
+#avR .avRc .t{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-left-color:var(--amb);font-size:14px}#avR .avRc .t span{color:var(--mut)}#avR .avRc .t b{text-align:right}
+#avR .avRo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#avR .avRo button{min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:600 13px Inter,system-ui}
+#avR .avRo .g{border-color:rgba(52,209,127,.7);color:var(--ok)}#avR .avRo .r{border-color:rgba(255,90,78,.7);color:var(--acc)}#avR .avRo .on{background:var(--lime);color:#06120c;border-color:transparent}
+#avR .avRz{margin-top:10px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(120,255,214,.3);font-size:14.5px;line-height:1.45;transform-origin:50% 0;animation:avRzm .3s cubic-bezier(.2,1.3,.4,1) both}#avR .avRz[hidden]{display:none}#avR .avRz b{display:block;margin-bottom:5px;color:var(--lime)}#avR .avRz div{padding:3px 0;border-top:1px solid var(--line)}
+@keyframes avRzm{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 #avG{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 172px);z-index:10;max-width:74vw;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);color:#0b1712;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,.5);animation:avGin .45s cubic-bezier(.3,1.6,.5,1) both}
 #avG b{display:block;font-size:24px;letter-spacing:1px;font-style:italic}
 #avG span{font-size:14px;font-weight:600}
@@ -2896,7 +2903,7 @@ function avSpeak(t){if(!t)return;try{const SS=speechSynthesis;if(SS.speaking||SS
   const parts=String(t).match(/[^.!;?]+[.!;?]*/g)||[t];let n=0;setTimeout(()=>{for(const x of parts){const q=x.trim();if(!q)continue;n++;const u=new SpeechSynthesisUtterance(q);u.lang='el-GR';if(vo)u.voice=vo;u.rate=1.04;u.onstart=()=>avSet('talk');u.onend=u.onerror=()=>{if(--n<=0&&!SS.speaking)avSet('idle')};SS.speak(u)}},150);
   setTimeout(()=>{if(AV.st!=='talk'&&!SS.speaking&&AV.st!=='listen')avSet('idle')},3000)}catch(_){avSet('idle')}}
 /* v439 (user 2026-12-22 14:44): touching Sia on a match page = full report of that match, written by Claude (his choice on the card; charged to his key). The same match is not charged again inside 2 minutes */
-/* v440 (user 2026-12-22 14:55): touching Sia on a match page shows the report ON the screen as floating 3D cards above her (tiles, home/away bars, Claude text); no chat window, never spoken. Second touch or the X closes it; the chat stays behind the bubble button */
+/* v440 (user 2026-12-22 14:55): touching Sia on a match page shows the report ON the screen as floating 3D cards above her (tiles, home/away bars, Claude text); no chat window, never spoken. v442 (user 15:16): no Claude call on touch; everything comes free from the Compass/brain (cmpSec), compact, group chips zoom into their lines. Second touch or the X closes it; the chat stays behind the bubble button */
 function avRepX(){const o=document.getElementById('avR');if(o)o.remove()}
 function avRep(fx){try{const old=document.getElementById('avR');if(old){old.remove();return}
   const id=fx.fixture.id,c=askCtx(fx);let cp=null;try{cp=cmpSec(fx,{ai:1})}catch(_){}if(!cp||typeof cp!=='object')cp=null;
@@ -2910,17 +2917,14 @@ function avRep(fx){try{const old=document.getElementById('avR');if(old){old.remo
   const g=document.createElement('div');g.id='avR';
   g.innerHTML='<div class="avRi"><div class="avRh"><div><b>'+esc(hn)+' <em>'+esc(c.σκορ||'')+'</em> '+esc(an)+'</b><span>'+esc(c.λίγκα||'')+' · '+esc(String(c.λεπτό||''))+'′</span></div><button class="c" aria-label="Συνομιλία">💬</button><button class="x" aria-label="Κλείσιμο">✕</button></div>'
     +(T.length?'<div class="avRt">'+T.map((t,k)=>'<div class="'+t[2]+'" style="animation-delay:'+(k*70)+'ms"><span>'+esc(t[0])+'</span><b>'+esc(t[1])+'</b></div>').join('')+'</div>':'')
-    +(B?'<div class="avRs">'+B+'</div>':'')+'<div class="avRc"><div class="w">✍️ Η Sia γράφει την αναφορά…</div></div></div>';
-  document.body.appendChild(g);g.querySelector('.x').onclick=avRepX;const iv=setInterval(()=>{if(!g.isConnected){clearInterval(iv);return}const f=avFx();if(!f||f.fixture.id!==id){clearInterval(iv);g.remove()}},700);g.querySelector('.c').onclick=()=>{avRepX();document.getElementById('avS').hidden=false;avDraw()};
-  const put=(t,e)=>{const el=document.querySelector('#avR .avRc');if(!el)return;el.innerHTML=e?'<div class="e">'+esc(t)+'</div>':(t.match(/[^.;!]+[.;!]+(?=\s|$)|[^.;!]+$/g)||[t]).map((x,k)=>'<div style="animation-delay:'+(k*90)+'ms">'+esc(x.trim())+'</div>').join('')};
-  const n=Date.now();if(AV.rp&&AV.rp.id===id&&AV.rp.x&&n-AV.rp.t<120000){put(AV.rp.x);return}
-  const ak=LS.get('akey','');if(!ak){put('Βάλε το Anthropic API key στις Ρυθμίσεις για να γράψω και το σχόλιό μου.',1);return}
-  if(AV.busy)return;AV.busy=true;avSet('think');
-  (async()=>{try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:AI_MODEL,max_tokens:4000,fallbacks:'default',output_config:{effort:'low',format:{type:'json_schema',schema:AV_SCHEMA}},system:AV_SYS,messages:[{role:'user',content:'Δεδομένα (JSON):\n'+JSON.stringify(c)+(cp?'\n\nΠυξίδα ματς (JSON):\n'+JSON.stringify(cp):'')+'\n\nΟ χρήστης ακούμπησε πάνω σου και θέλει γραπτή αναφορά για αυτό το ματς τώρα (θα τη διαβάσει στην οθόνη, δεν θα ακουστεί). Τα νούμερα της Πυξίδας, της απόδοσης και των στατιστικών τα βλέπει ήδη σε κάρτες από πάνω, μην τα επαναλάβεις ξερά. Γράψε 5 με 7 σύντομες προτάσεις: τι γίνεται στο γήπεδο (πίεση, αλλαγές, κάρτες), γιατί η Πυξίδα λέει αυτό που λέει, αν πληρώνει η απόδοση, τι έκαναν τα ρομπότ μας, και στο τέλος καθαρά: παίζεται ή όχι, ποιο στοίχημα και από ποια απόδοση. Μόνο από τα δεδομένα που βλέπεις.'}]})});
-    const j=await res.json().catch(()=>null);if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
-    const t=(j.content||[]).find(b=>b.type==='text'),a=JSON.parse(t.text),u=j.usage||{};aiAdd(((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6);AV.rp={id,t:Date.now(),x:a.say};put(a.say)}
-   catch(e){put(e.message||'Κάτι πήγε στραβά.',1)}AV.busy=false;avSet('idle')})()}catch(_){}}
+    +(B?'<div class="avRs">'+B+'</div>':'')+(cp?'<div class="avRc">'+(cp.giati?'<div class="m">'+esc(cp.giati)+'</div>':'')
+      +((cp.vathmos_giati||[]).length?'<div class="q">'+cp.vathmos_giati.slice(0,4).map(x=>esc(x)).join('<br>')+'</div>':'')
+      +(cp.yper||[]).slice(0,4).map(x=>'<div class="p">＋ '+esc(x)+'</div>').join('')+(cp.kata||[]).slice(0,4).map(x=>'<div class="n">－ '+esc(x)+'</div>').join('')
+      +((cp.ti_paizeis||[]).length?'<div class="t">'+cp.ti_paizeis.map(x=>{const k=String(x).split(': ');return '<span>'+esc(k[0])+'</span><b>'+esc(k.slice(1).join(': ')||'')+'</b>'}).join('')+'</div>':'')+'</div>'
+      +((cp.omades||[]).length?'<div class="avRo">'+cp.omades.map((o,k)=>'<button data-k="'+k+'" class="'+(/^υπέρ/.test(o.psifos)?'g':/^κατά/.test(o.psifos)?'r':'')+'">'+esc(String(o.titlos).split(' · ')[0])+'</button>').join('')+'</div><div class="avRz" hidden></div>':'')
+    :'<div class="avRc"><div class="e">Η Πυξίδα δεν έχει ακόμα στοιχεία για αυτό το ματς.</div></div>')+'</div>';
+  document.body.appendChild(g);g.querySelector('.x').onclick=avRepX;g.querySelectorAll('.avRo button').forEach(bt=>bt.onclick=()=>{const z=g.querySelector('.avRz'),o=cp.omades[+bt.dataset.k],on=bt.classList.contains('on');g.querySelectorAll('.avRo button').forEach(x=>x.classList.remove('on'));if(on){z.hidden=true;return}bt.classList.add('on');z.hidden=false;z.innerHTML='<b>'+esc(o.titlos)+' · '+esc(o.psifos)+'</b>'+(o.grammes||[]).map(x=>'<div>'+esc(x)+'</div>').join('');z.scrollIntoView({block:'nearest',behavior:'smooth'})});const iv=setInterval(()=>{if(!g.isConnected){clearInterval(iv);return}const f=avFx();if(!f||f.fixture.id!==id){clearInterval(iv);g.remove()}},700);g.querySelector('.c').onclick=()=>{avRepX();document.getElementById('avS').hidden=false;avDraw()};
+}catch(_){}}
 async function avAsk(q,rep){q=(q||'').trim();if(!q||AV.busy)return;const ak=LS.get('akey','');AV.msgs.push({r:'u',t:q});
   if(!ak){AV.msgs.push({r:'e',t:'Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.'});avDraw();return}
   AV.busy=true;avSet('think');avDraw();const fx=avFx();
