@@ -293,6 +293,8 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB[data-g3]{z-index:5;bottom:calc(env(safe-area-inset-bottom) + 52px);width:150px;height:150px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible}
 #avB[data-g3].goal{box-shadow:none!important}
 #avB[data-g3]:not(.goal){animation:none!important}#avB[data-g3]::after{display:none!important}
+/* v435: the 150px box was catching taps meant for the cards under it. Only her own figure opens the chat now */
+#avB[data-g3]{pointer-events:none}#avB[data-g3]::before{content:'';position:absolute;left:38px;right:38px;top:14px;bottom:54px;pointer-events:auto}
 #avB[data-g3] #av3{border-radius:0;background:none}#avB[data-g3]{-webkit-tap-highlight-color:transparent;outline:0;-webkit-appearance:none;appearance:none}
 #avB[data-g3] #avBadge{top:6px;left:-20px}
 .avMini3{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#16242a;flex:none}
