@@ -2931,7 +2931,7 @@ function avRepH(fx){const c=askCtx(fx);let cp=null;try{cp=cmpSec(fx,{ai:1})}catc
   if(vd)T.push(['🧭 Πυξίδα',vd,vc]);
   if(cp&&cp.vathmos_1_10)T.push(['⭐ Βαθμός εγκεφάλου',cp.vathmos_1_10+' / 10',cp.vathmos_1_10>=8?'g':cp.vathmos_1_10>=6?'y':'r']);
   if(cp&&cp.egkefalos_pithanotita!=null)T.push(['🧠 Εγκέφαλος για γκολ',Math.round(cp.egkefalos_pithanotita*100)+'%','']);
-  add('💓 Ζωντανό ή ψόφιο','Ζωντανό ή ψόφιο');add('🔥 Πίεση 15′ · στην εστία · κόρνερ','Σουτ στην εστία',1);
+  {let pv='δεν παίζεται τώρα',pk='';try{const P=pulse15(fx),sh=fx.fixture.status.short;if(sh==='HT')pv='ημίχρονο';else if(P&&!P.wait&&P.idx!=null){pv=P.idx+' · '+(P.idx>=65?'ζωντανό':P.idx>=35?'χλιαρό':'ψόφιο');pk=P.idx>=50?'g':P.idx<35?'r':'y'}else if(P&&P.nost)pv='το API δεν δίνει στατιστικά';else if(P)pv='μετράει, σε λίγα λεπτά'}catch(_){}T.push(['💓 Ζωντανό ή ψόφιο',pv,pk])}add('🔥 Πίεση 15′ · στην εστία · κόρνερ','Σουτ στην εστία',1);
   if(c.δείκτης_γκολ_20λ!=null&&typeof c.δείκτης_γκολ_20λ!=='string')T.push(['🔥 Δείκτης γκολ 20′',String(c.δείκτης_γκολ_20λ),'']);
   add('🤖 Κύρια ρομπότ στο ματς','Κύρια ρομπότ στο ματς');add('🥇 Χρυσή λίστα τώρα','Χρυσή λίστα που ποντάρει');add('🎯 Ευστοχία όσων πόνταραν','Μέση ευστοχία');
   if(lo.απόδοση)T.push(['💶 '+(lo.αγορά||'Απόδοση'),String(lo.απόδοση).replace('.',','),'']);
