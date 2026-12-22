@@ -3054,12 +3054,12 @@ function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const
       const cam=new THREE.PerspectiveCamera(22,1,.1,20);const camHead=()=>{cam.fov=22;cam.updateProjectionMatrix();cam.position.set(0,hp.y+.075,1.95);cam.lookAt(0,hp.y+.07,0)};camHead();
       const ex={happy:0,angry:0,sad:0,relaxed:0,aa:0,blink:0,lookUp:0},set=(k,v)=>{ex[k]+=(v-ex[k])*.25;try{EM.setValue(k,ex[k])}catch(_){}};let armR=1.2,armL=1.2,hz=0,hx=0,hy=0,jy=0,by=0;
       /* v432 (user 2026-12-22 13:58): never a statue. Always breathing, bobbing and swaying, random blinks, and every few seconds one small gesture */
-      const rf=bn('rightLowerArm'),chest=bn('chest')||spine,GD={hop:1,wave:2,shake:1.2,smile:2.2,turnL:2,turnR:2,peek:1.8,sway:2.4},GK=['hop','turnL','smile','wave','turnR','shake','hop','peek','sway'];let gk='',g0=0,gn=2.5,bl0=-9,bl1=2,bl2=0;
+      const rf=bn('rightLowerArm'),chest=bn('chest')||spine,GD={hop:1,wave:2,shake:1.2,smile:2.2,turnL:2,turnR:2,peek:1.8,sway:2.4},GK=['hop','turnL','turnR','hop'];/* v436 (user 2026-12-22 14:23): no smiles or grimaces without a reason. Idle = neutral face, blinks, bob, now and then a hop or a look to the side */let gk='',g0=0,gn=2.5,bl0=-9,bl1=2,bl2=0;
       const pose=(t,st)=>{const joy=st==='goal'||st==='bet',talk=st==='talk',think=st==='think',lis=st==='listen',hot=st==='m2',idle=!(joy||talk||think||lis);
-        if(t<g0||t+60<gn){gk='';gn=t+1;bl1=t+1}if(idle&&!gk&&t>gn){gk=GK[Math.floor(Math.random()*GK.length)];g0=t}if(gk&&(t-g0>GD[gk]||!idle)){gk='';gn=t+1+Math.random()*2.2}
+        if(t<g0||t+60<gn){gk='';gn=t+1;bl1=t+1}if(idle&&!gk&&t>gn){gk=GK[Math.floor(Math.random()*GK.length)];g0=t}if(gk&&(t-g0>GD[gk]||!idle)){gk='';gn=t+3+Math.random()*4}
         const u=gk?(t-g0)/GD[gk]:0,e=gk?Math.sin(u*Math.PI):0,is=k=>gk===k?e:0;
         if(t>bl1){bl0=t;bl2=Math.random()<.3?1:0;bl1=t+1.6+Math.random()*3.4}const bd=t-bl0,bk=!joy&&(bd<.12||(bl2&&bd>.26&&bd<.38));
-        set('happy',joy?1:hot?.35:Math.min(1,.18+.8*(is('smile')+is('hop')+is('wave'))+.35*is('sway')));set('relaxed',lis?.6:0);set('lookUp',think?1:0);set('angry',0);set('sad',0);set('aa',talk?Math.abs(Math.sin(t*9))*.8:joy?.5:.3*is('hop'));set('blink',bk?1:0);if(bk)try{EM.setValue('blink',1)}catch(_){}
+        set('happy',joy?1:hot?.35:0);set('relaxed',lis?.6:0);set('lookUp',think?1:0);set('angry',0);set('sad',0);set('aa',talk?Math.abs(Math.sin(t*9))*.8:joy?.5:0);set('blink',bk?1:0);if(bk)try{EM.setValue('blink',1)}catch(_){}
         const wv=is('wave');armR+=((joy?-.85:wv>.05?-1.05:1.2+Math.sin(t*1.7)*.05)-armR)*.2;armL+=((joy?-.85:1.2+Math.sin(t*1.7+1)*.05-.25*is('hop'))-armL)*.2;if(ra)ra.rotation.z=-armR;if(la)la.rotation.z=armL;if(rf)rf.rotation.z=wv>.05?Math.sin(t*11)*.45*wv:0;
         hz+=((lis?.16:think?-.1:Math.sin(t*.9)*.06+.24*is('peek')+Math.sin(u*Math.PI*2)*.14*is('sway'))-hz)*.15;hx+=((think?-.14:talk?Math.sin(t*5)*.03:Math.sin(t*.7)*.03-.1*is('hop')+.06*is('peek'))-hx)*.15;
         hy+=((joy?Math.sin(t*.6)*.25:Math.sin(t*.6)*.1+Math.sin(t*.23)*.07+.6*is('turnL')-.6*is('turnR')+(gk==='shake'?Math.sin(u*Math.PI*6)*.4*e:0))-hy)*.25;
