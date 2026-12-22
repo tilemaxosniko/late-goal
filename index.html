@@ -286,6 +286,11 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 /* v151 🤖 Footy avatar */
 #avB{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9;width:76px;height:76px;border-radius:50%;border:3px solid transparent;padding:0;background:radial-gradient(circle at 35% 30%,#2f4a2a,#0b1712) padding-box,conic-gradient(from 200deg,#b6ff1a,#ff7a1a,#b6ff1a,#ff7a1a,#b6ff1a) border-box;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px 3px rgba(182,255,26,.35),0 0 30px 6px rgba(255,122,26,.25);animation:avBob 3.2s ease-in-out infinite}
 #avB svg{width:100%;height:100%}
+#av3{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;display:none}
+#avB[data-g3] #av3{display:block}#avB[data-g3]>svg{display:none}
+.avMini3{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#16242a;flex:none}
+.shBot img{width:100%;height:100%;object-fit:contain}
+
 #avB.listen{box-shadow:0 0 0 3px #e5484d,0 0 24px 6px rgba(229,72,77,.55);animation:avPulse 1s ease-in-out infinite}
 #avB.think{box-shadow:0 0 0 3px #ffc400,0 0 22px 4px rgba(255,196,0,.45)}
 #avB.talk{box-shadow:0 0 0 3px #c8f53b,0 0 26px 6px rgba(200,245,59,.5)}
@@ -2939,7 +2944,7 @@ function avConf(x0,y0,dir,n,host){const C=['#b6ff1a','#ff7a1a','#ffd21a','#fff',
     e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rnd(180,540)}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.08}px,${dy+rnd(200,380)}px) rotate(${rnd(540,1000)}deg)`,opacity:0}],{duration:rnd(2400,3800),delay:rnd(0,250),easing:'cubic-bezier(.12,.75,.4,1)',fill:'both'}).onfinish=()=>e.remove()}}
 function avShow(fx,side,done){const b=document.getElementById('avB');const W=innerWidth,H=innerHeight;
   const tm=side==='h'?fx.teams.home.name:fx.teams.away.name,mn=fx.fixture.status?.elapsed,sc=`${fx.goals.home??0}-${fx.goals.away??0}`;
-  const o=document.createElement('div');o.className='avShow';o.innerHTML=`<div class="shF"></div><div class="shN">${AV_NET}</div><div class="shT">${[...'ΓΚΟΛ!'].map(c=>`<i>${c}</i>`).join('')}</div><div class="shS">${esc(tm)}<small>${esc(fx.teams.home.name)} ${sc} ${esc(fx.teams.away.name)}${mn?` · ${mn}'`:''}</small></div><div class="shBot">${AV_SVG}</div><span class="shB">⚽</span><div class="shK">πάτα για συνέχεια</div>`;
+  const o=document.createElement('div');o.className='avShow';o.innerHTML=`<div class="shF"></div><div class="shN">${AV_NET}</div><div class="shT">${[...'ΓΚΟΛ!'].map(c=>`<i>${c}</i>`).join('')}</div><div class="shS">${esc(tm)}<small>${esc(fx.teams.home.name)} ${sc} ${esc(fx.teams.away.name)}${mn?` · ${mn}'`:''}</small></div><div class="shBot">${AV.g3h||AV_SVG}</div><span class="shB">⚽</span><div class="shK">πάτα για συνέχεια</div>`;
   document.body.appendChild(o);if(b)b.style.visibility='hidden';
   const q=c=>o.querySelector(c),bot=q('.shBot'),ball=q('.shB'),net=q('.shN'),fl=q('.shF'),S=[];const at=(ms,f)=>S.push(setTimeout(f,ms));
   // 1. Footy πετάγεται από τη γωνία στο κέντρο
@@ -3030,13 +3035,32 @@ async function pipStart(){const msg=t=>{const h=document.getElementById('avHint'
     if(!PIP.t)PIP.t=setInterval(pipDraw,250);await PIP.v.play();
     if(PIP.v.requestPictureInPicture&&document.pictureInPictureEnabled!==false)await PIP.v.requestPictureInPicture();else if(PIP.v.webkitSupportsPresentationMode&&PIP.v.webkitSupportsPresentationMode('picture-in-picture'))PIP.v.webkitSetPresentationMode('picture-in-picture');else{msg('🪟 Το Picture-in-Picture δεν υποστηρίζεται εδώ.');return}
     PIP.on=true;msg('🪟 Footy σε παράθυρο: πήγαινε σε άλλη εφαρμογή και σπρώξ\' το στη γωνία.')}catch(e){msg('🪟 Δεν άνοιξε: '+(e&&e.message||e))}}
+/* v429 (user 2026-12-22 13:33): a real 3D girl (CC0 VRM «Juanita» from opensourceavatars.com, hair recoloured blonde) takes Footy's place. Loaded lazily (vrm.js = three + three-vrm, girl.vrm); if anything fails the old robot stays. Display only */
+function avG3(){try{if(AV.g3||typeof document==='undefined')return;AV.g3=1;const b=document.getElementById('avB');if(!b)return;const sc=document.createElement('script');sc.src='vrm.js';sc.async=true;sc.onerror=()=>{AV.g3=0};
+  sc.onload=()=>{try{const {THREE,GLTFLoader,VRMLoaderPlugin,VRMUtils}=window.LGV,cv=document.createElement('canvas');cv.id='av3';const dpr=Math.min(2,window.devicePixelRatio||1),PX=76;
+    const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(dpr);r.setSize(PX,PX,false);r.outputColorSpace=THREE.SRGBColorSpace;
+    const scn=new THREE.Scene();scn.add(new THREE.AmbientLight(0xffffff,1.6));const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(1,2,3);scn.add(dl);
+    const L=new GLTFLoader();L.register(p=>new VRMLoaderPlugin(p));
+    L.load('girl.vrm',g=>{try{const vrm=g.userData.vrm;VRMUtils.rotateVRM0(vrm);scn.add(vrm.scene);vrm.update(0);const H=vrm.humanoid,bn=n=>H.getNormalizedBoneNode(n),head=bn('head'),neck=bn('neck'),spine=bn('spine'),ra=bn('rightUpperArm'),la=bn('leftUpperArm'),hips=bn('hips'),EM=vrm.expressionManager,hp=new THREE.Vector3();head.getWorldPosition(hp);const y0=hips?hips.position.y:0;
+      const cam=new THREE.PerspectiveCamera(22,1,.1,20);const camHead=()=>{cam.fov=22;cam.updateProjectionMatrix();cam.position.set(0,hp.y+.12,1.72);cam.lookAt(0,hp.y+.115,0)};camHead();
+      const ex={happy:0,angry:0,sad:0,relaxed:0,aa:0,blink:0,lookUp:0},set=(k,v)=>{ex[k]+=(v-ex[k])*.25;try{EM.setValue(k,ex[k])}catch(_){}};let arm=1.2,hz=0,hx=0,jy=0;
+      const pose=(t,st)=>{const joy=st==='goal'||st==='bet',talk=st==='talk',think=st==='think',lis=st==='listen',hot=st==='m2';
+        set('happy',joy?1:hot?.35:0);set('relaxed',lis?.6:0);set('lookUp',think?1:0);set('angry',0);set('sad',0);set('aa',talk?Math.abs(Math.sin(t*9))*.8:joy?.5:0);const bl=t%4.2;set('blink',joy?0:bl<.12?1:0);if(bl<.12)try{EM.setValue('blink',1)}catch(_){}
+        arm+=((joy?-.85:1.2)-arm)*.2;if(ra)ra.rotation.z=-arm;if(la)la.rotation.z=arm;
+        hz+=((lis?.16:think?-.1:Math.sin(t*.9)*.05)-hz)*.15;hx+=((think?-.14:talk?Math.sin(t*5)*.03:0)-hx)*.15;if(head){head.rotation.z=hz;head.rotation.x=hx;head.rotation.y=Math.sin(t*.6)*(joy?.25:.1)}
+        if(spine)spine.rotation.x=Math.sin(t*1.6)*.015;jy+=((joy?Math.abs(Math.sin(t*7))*.035:0)-jy)*.4;if(hips)hips.position.y=y0+jy;vrm.update(1/20)};
+      const shot=(st,full)=>{try{for(let i=0;i<14;i++)pose(1+i*.05,st);r.setPixelRatio(1);r.setSize(256,256,false);if(full){cam.fov=30;cam.updateProjectionMatrix();cam.position.set(0,.5,2.35);cam.lookAt(0,.5,0)}r.render(scn,cam);const u=cv.toDataURL('image/png');r.setPixelRatio(dpr);r.setSize(PX,PX,false);camHead();return u}catch(_){return null}};
+      const u1=shot('goal',1),u0=shot('idle',0);if(u1)AV.g3h='<img alt="" src="'+u1+'">';if(u0){AV.g3m=u0;const m=document.querySelector('#avS .avMini');if(m){const im=document.createElement('img');im.className='avMini3';im.alt='';im.src=u0;m.replaceWith(im)}}
+      b.insertBefore(cv,b.firstChild);b.setAttribute('data-g3','1');cv.addEventListener('webglcontextlost',()=>{b.removeAttribute('data-g3');AV.g3x=1});
+      let last=0;const loop=ms=>{if(AV.g3x)return;requestAnimationFrame(loop);if(ms-last<50)return;last=ms;if(document.hidden||b.hidden||b.style.visibility==='hidden')return;const c=b.className||'';pose(ms/1000,/goal/.test(c)?'goal':/bet/.test(c)?'bet':AV.st!=='idle'?AV.st:/m2/.test(c)?'m2':'idle');r.render(scn,cam)};requestAnimationFrame(loop)}catch(_){AV.g3x=1;b.removeAttribute('data-g3')}},undefined,()=>{AV.g3=0})}catch(_){}};
+  document.head.appendChild(sc)}catch(_){}}
 function avInit(){if(document.getElementById('avB'))return;const b=document.createElement('button');b.id='avB';b.setAttribute('aria-label','Footy, ο φωνητικός βοηθός');b.innerHTML=AV_SVG+'<span id="avBadge" hidden></span>';document.body.appendChild(b);AV.ready=true;setInterval(avMood,3000);
   const s=document.createElement('div');s.id='avS';s.hidden=true;s.innerHTML=`<div class="avH"><svg class="avMini" viewBox="0 0 64 64">${AV_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div style="flex:1"><b style="font-size:17px">Footy</b><div class="note" id="avHint" style="margin:0">πάτα το μικρόφωνο ή γράψε</div><div class="note" id="avCtx" style="margin:0;color:#c8f53b"></div><div class="note" id="avDay" style="margin:0;font-size:12.5px"></div></div><button id="avClr" class="pill" style="border:0;color:var(--mut)">καθάρισε</button><button id="avX" aria-label="Κλείσιμο" style="border:0;background:none;color:var(--ink);font-size:26px;padding:4px 8px">✕</button></div><div class="avL"></div><div class="avIn"><button id="avMic" aria-label="Μίλα">🎙</button><input id="avTx" placeholder="Γράψε ή πάτα 🎙…" enterkeyhint="send"><button id="avGo" aria-label="Στείλε">➤</button></div>`;document.body.appendChild(s);
   const vis=()=>{b.hidden=!!LS.get('avOff',false)||!s.hidden};vis();
   b.onclick=()=>{vqUnlock();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
   document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
   const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
-  AV.vis=vis}
+  AV.vis=vis;setTimeout(avG3,2500)}
 try{avInit()}catch(_){}
 t3Load();g5Load();try{cmpNotes()}catch(_){}c5Load();h5Load();k5Load();fgLoad();try{h2lLoad()}catch(_){}try{f15Load()}catch(_){}try{f25Load()}catch(_){}try{f35Load()}catch(_){}render();schedule();cycle(true);
 }
