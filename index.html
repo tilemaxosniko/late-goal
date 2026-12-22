@@ -2928,7 +2928,8 @@ function avRepH(fx){const c=askCtx(fx);let cp=null;try{cp=cmpSec(fx,{ai:1})}catc
   const vd=cp?cp.etymigoria:'',vc=/^ΠΑΙΞΕ/.test(vd)?'g':/ΜΗΝ/.test(vd)?'r':'y',T=[],ln={};
   if(cp)for(const o of cp.omades||[])for(const x of o.grammes||[]){const m=String(x).match(/^(.*?): (.*) \((υπέρ|κατά|ουδέτερο)\)$/);if(m)ln[m[1]]=[m[2],m[3]==='υπέρ'?'g':m[3]==='κατά'?'r':'']}
   const add=(lab,key,f)=>{const k=Object.keys(ln).find(z=>z.indexOf(key)===0);if(k&&ln[k][0]&&ln[k][0]!=='–')T.push([lab,ln[k][0],ln[k][1]]);else if(k&&f)T.push([lab,'χωρίς στοιχεία',''])};
-  if(vd)T.push(['🧭 Πυξίδα',vd,vc]);
+  /* v452 (user 2026-12-22 20:12): first row = what the BRAIN says (play or not), second = the rules of the Compass */
+  const vk=x=>/^ΠΑΙΞΕ/.test(x)?'g':/ΜΗΝ/.test(x)?'r':'y';if(cp){const br=cp.apofasizei==='egkefalos',vr=String(cp.etymigoria_kanonon||vd||'');T.push(['🧠 Εγκέφαλος: να παίξω;',br?vd:'δεν μιλάει σε αυτό το λεπτό',br?vc:'']);if(vr)T.push(['🧭 Κανόνες Πυξίδας',vr,vk(vr)])}
   if(cp&&cp.vathmos_1_10)T.push(['⭐ Βαθμός εγκεφάλου',cp.vathmos_1_10+' / 10',cp.vathmos_1_10>=8?'g':cp.vathmos_1_10>=6?'y':'r']);
   if(cp&&cp.egkefalos_pithanotita!=null)T.push(['🧠 Εγκέφαλος για γκολ',Math.round(cp.egkefalos_pithanotita*100)+'%','']);
   {let pv='δεν παίζεται τώρα',pk='';try{const P=pulse15(fx),sh=fx.fixture.status.short;if(sh==='HT')pv='ημίχρονο';else if(P&&!P.wait&&P.idx!=null){pv=P.idx+' · '+(P.idx>=65?'ζωντανό':P.idx>=35?'χλιαρό':'ψόφιο');pk=P.idx>=50?'g':P.idx<35?'r':'y'}else if(P&&P.nost)pv='το API δεν δίνει στατιστικά';else if(P)pv='μετράει, σε λίγα λεπτά'}catch(_){}T.push(['💓 Ζωντανό ή ψόφιο',pv,pk])}add('🔥 Πίεση 15′ · στην εστία · κόρνερ','Σουτ στην εστία',1);
