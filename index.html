@@ -516,7 +516,8 @@ async function loadLeagues(force){
   out.sort((a,b)=>(a.country==='World')-(b.country==='World')||a.country.localeCompare(b.country)||(a.cup?1:0)-(b.cup?1:0)||a.id-b.id);
   S.leagues={v:7,t:Date.now(),list:out};LS.set('leagues',S.leagues);
 }
-const active=()=>new Map((S.leagues?.list||[]).filter(l=>!S.off[l.id]).map(l=>[l.id,l]));
+/* v445: the saved league list is cached 6 days, so a newly cut league (206 on 22/12) kept being played; the cut is now applied on every read too */
+const active=()=>new Map((S.leagues?.list||[]).filter(l=>!S.off[l.id]&&!LG_CUT.has(l.id)&&!(l.country==='Italy'&&/^serie c/i.test(l.name))).map(l=>[l.id,l]));
 function pctNum(s){const v=parseFloat(String(s||'').replace('%',''));return isFinite(v)?v:null}
 async function teamStats(team,league,season){
   const k=team+'_'+league+'_'+season,c=S.teams[k];
