@@ -1453,17 +1453,16 @@ function triSec(fx,r){try{const st=fx.fixture.status.short;if(!['1H','HT','2H','
   let mv='–',ms='χωρίς στατιστικά',mc='#7d8a8f';if(m&&m.wait){mv='…';ms='μαζεύει δεδομένα'}else if(m&&m.mh!=null&&m.ma!=null){const d=m.mh-m.ma;mv=n1(m.mh)+' · '+n1(m.ma);ms=d>.15?'πιέζει ο γηπεδούχος':d<-.15?'πιέζει ο φιλοξενούμενος':'ισορροπία';mc=Math.max(m.mh,m.ma)>=1.15?'#34d17f':Math.max(m.mh,m.ma)>=.9?'#ffc94d':'#ff6b5e'}
   const cell=(t,v,sub,c)=>'<div><u>'+t+'</u><b style="color:'+c+'">'+v+'</b><i>'+sub+'</i></div>';
   return'<div class="tri3">'+cell('REAL INDEX',ri==null?'–':pc(ri),'γκολ ως το τέλος',ri==null?'#7d8a8f':zc(ri))+cell('MOMENTUM 10′',mv,ms,mc)+cell('LATE GOAL',r&&r.any!=null?pc(r.any):'–','γκολ μετά το '+(thr===90?"90′":thr+'′'),r&&r.any!=null?zc(r.any):'#7d8a8f')+'</div>'}catch(_){return''}}
-/* v493-v494 (user 2026-12-23 23:28 and 23:30): 3D numbers on top of the match page. v494 replaces the cube with cards on a 3D arc, so three numbers are readable at once, and late goal is always one of them. Cards: Compass verdict, late goal, brain (in its windows), alive or dead (or goal expectation when the API sends no stats), Real Index. Display only, same numbers as the sections below. CUB keeps the front card across the 30-second re-render */
+/* v493-v494 (user 2026-12-23 23:28 and 23:30): 3D numbers on top of the match page. v494 replaces the cube with cards on a 3D arc, so three numbers are readable at once, and late goal and goal expectation are always among them (v495, user 23:34). Cards: Compass verdict, late goal, goal expectation, brain (in its windows), alive or dead (when the API sends stats), Real Index. Display only, same numbers as the sections below. CUB keeps the front card across the 30-second re-render */
 const CUB={id:null,i:0,dx:0,t:0,x0:null};
 function cubF(fx,r,live){const F=[],G='#c8f53b',Y='#ffc61a',R='#ff6b5e',N='#8ea597',col=v=>v>=.6?G:v>=.4?Y:R;
   let a=null;try{a=cmpSec(fx,{ai:1})}catch(_){}
   if(a&&a.etymigoria)F.push(['Πυξίδα',a.etymigoria,a.vathmos_1_10?a.vathmos_1_10+' στα 10':'η ετυμηγορία',a.etymigoria==='ΠΑΙΞΕ'?G:a.etymigoria==='ΠΕΡΙΜΕΝΕ'?Y:R,null]);
   if(r&&r.any!=null)F.push(['Late goal',pc(r.any),'μετά το '+(thr===90?90:thr)+'′',col(r.any),r.any]);
+  const lam=lamOf(fx);if(lam!=null)F.push(['Προσδοκία',lam.toFixed(1).replace('.',','),'γκολ στο ματς',lam>=3.5?G:lam>=3?Y:R,lam/5]);
   if(live&&a&&a.egkefalos_pithanotita!=null)F.push(['Εγκέφαλος',pc(a.egkefalos_pithanotita),'για γκολ',col(a.egkefalos_pithanotita),a.egkefalos_pithanotita]);
   let p=null;if(live)try{p=pulse15(fx)}catch(_){}
-  const lam=lamOf(fx);
   if(p&&!p.wait&&p.idx!=null)F.push(['Ζωντανό ή ψόφιο',String(p.idx),['ψόφιο','μέτριο','ζωντανό'][p.lvl],[N,Y,'#ff8a3d'][p.lvl],p.idx/100]);
-  else if(lam!=null)F.push(['Προσδοκία',lam.toFixed(1).replace('.',','),'γκολ στο ματς',lam>=3.5?G:lam>=3?Y:R,lam/5]);
   let q=null;if(live)try{q=realIdx(fx)}catch(_){}
   if(q&&q.P!=null)F.push(['Real Index',pc(+q.P),'ως το τέλος',col(+q.P),+q.P]);
   return F}
