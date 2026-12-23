@@ -301,6 +301,8 @@ nav button{letter-spacing:-.4px!important}nav button[aria-pressed=true]{backgrou
 #avB[data-g3]{pointer-events:none}#avB[data-g3]::before{content:'';position:absolute;left:38px;right:38px;top:14px;bottom:54px;pointer-events:auto}
 #avB[data-g3] #av3{border-radius:0;background:none}#avB[data-g3]{-webkit-tap-highlight-color:transparent;outline:0;-webkit-appearance:none;appearance:none}
 #avB[data-g3] #avBadge{top:6px;left:-20px}
+/* v492 (user 2026-12-23 23:23): the girl is out. #avB stays only as an invisible anchor for the goal and bet alerts */
+#avB{visibility:hidden!important;pointer-events:none!important}.shBot{visibility:hidden}
 .avMini3{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#16242a;flex:none}
 .shBot img{width:100%;height:100%;object-fit:contain}
 
@@ -998,7 +1000,7 @@ function renderSettings(){
   const L=S.leagues?.list||[];
   $('view').innerHTML=`<div class="card"><label for="k">API key (API-Football)</label><input id="k" type="password" autocomplete="off" value="${esc(key)}" placeholder="το key από το dashboard">
 <p class="note">Το key μένει μόνο σε αυτή τη συσκευή. Γράψε <b>demo</b> για δοκιμή με ψεύτικα δεδομένα.</p>
-<label for="ak">Anthropic API key (για τη Sia)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">👱‍♀️ Sia (η βοηθός σου): ${LS.get('avOff',false)?'κρυμμένη · πάτα για εμφάνιση':'ορατή · πάτα για απόκρυψη'}</button><button type="button" id="avTst" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);margin:4px 0 4px 6px">🎉 Δοκίμασε το εφέ γκολ</button><button type="button" id="avBt" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#ffd84a,#ff9f1a);margin:4px 0 4px 6px">💰 Δοκίμασε ειδοποίηση πονταρίσματος (20″)</button>
+<label for="ak">Anthropic API key (για το κουμπί «🧠 Η γνώμη του Claude τώρα»)</label><input id="ak" type="password" autocomplete="off" value="${esc(LS.get('akey',''))}" placeholder="sk-ant-…"><button type="button" id="avTg" class="pill" style="border:0;color:var(--ink);margin:8px 0 4px">🔔 Ειδοποιήσεις γκολ και πονταρίσματος: ${LS.get('avOff',false)?'κλειστές · πάτα για άνοιγμα':'ανοιχτές · πάτα για κλείσιμο'}</button><button type="button" id="avTst" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#b6ff1a,#ff7a1a);margin:4px 0 4px 6px">🎉 Δοκίμασε το εφέ γκολ</button><button type="button" id="avBt" class="pill" style="border:0;color:#0b1712;background:linear-gradient(135deg,#ffd84a,#ff9f1a);margin:4px 0 4px 6px">💰 Δοκίμασε ειδοποίηση πονταρίσματος (20″)</button>
 <p class="note">Από το console.anthropic.com → API Keys. Μένει μόνο σε αυτή τη συσκευή και πηγαίνει μόνο στο api.anthropic.com. Βάλε όριο εξόδων στο console.</p>
 <label for="s2">Καθυστερήσεις 2ου ημιχρόνου (λεπτά)</label><input id="s2" type="number" min="0" max="15" value="${st2}">
 <label for="me">Ειδοποίηση value όταν το πλεονέκτημα είναι τουλάχιστον (%)</label><input id="me" type="number" min="0" max="50" value="${minEdge}">
@@ -2957,7 +2959,7 @@ function avSpeak(t){if(!t)return;try{const SS=speechSynthesis;if(SS.speaking||SS
 /* v439 (user 2026-12-22 14:44): touching Sia on a match page = full report of that match, written by Claude (his choice on the card; charged to his key). The same match is not charged again inside 2 minutes */
 /* v440 (user 2026-12-22 14:55): touching Sia on a match page shows the report ON the screen as floating 3D cards above her (tiles, home/away bars, Claude text); no chat window, never spoken. v442 (user 15:16): no Claude call on touch; everything comes free from the Compass/brain (cmpSec), compact, group chips zoom into their lines. Second touch or the X closes it; the chat stays behind the bubble button */
 /* v444 (user 2026-12-22 15:27, card «Δείχνει την ετυμηγορία με το σώμα»): on entering a match, and again only when the Compass verdict changes, Sia nods (ΠΑΙΞΕ), shakes her head (ΜΗΝ ΠΑΙΞΕΙΣ) or tilts it (ΠΕΡΙΜΕΝΕ) with a small word bubble for 3.2 s. No voice, no window */
-function avVd(){try{/* v450: Sia's cards keep a gap of one finger under the header, however tall the header is */const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--avT',Math.round(hd.getBoundingClientRect().bottom+36)+'px')}catch(_){}try{const fx=avFx();if(!fx){AV.vk=null;AV.lx=null;const o=document.getElementById('avV');if(o)o.remove();return}const b=document.getElementById('avB');if(!b||b.hidden||AV.busy||/goal/.test(b.className))return;
+function avVd(){try{/* v450: Sia's cards keep a gap of one finger under the header, however tall the header is */const hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--avT',Math.round(hd.getBoundingClientRect().bottom+36)+'px')}catch(_){}return;try{const fx=avFx();if(!fx){AV.vk=null;AV.lx=null;const o=document.getElementById('avV');if(o)o.remove();return}const b=document.getElementById('avB');if(!b||b.hidden||AV.busy||/goal/.test(b.className))return;
   if(AV.lx!==fx.fixture.id&&!document.getElementById('avR')&&document.getElementById('avS').hidden){AV.lx=fx.fixture.id;avRep(fx,1)}
   let cp=null;try{cp=cmpSec(fx,{ai:1})}catch(_){}const vd=cp&&typeof cp==='object'?String(cp.etymigoria||''):'';if(!vd)return;const key=fx.fixture.id+'|'+vd;if(AV.vk===key)return;AV.vk=key;
   const k=/^ΠΑΙΞΕ/.test(vd)?'y':/ΜΗΝ/.test(vd)?'n':'w';AV.vg={k,t:performance.now()/1000+.15};if(document.getElementById('avR')||!document.getElementById('avS').hidden)return;
@@ -3081,7 +3083,7 @@ function avConf(x0,y0,dir,n,host){const C=['#b6ff1a','#ff7a1a','#ffd21a','#fff',
     e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rnd(180,540)}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.08}px,${dy+rnd(200,380)}px) rotate(${rnd(540,1000)}deg)`,opacity:0}],{duration:rnd(2400,3800),delay:rnd(0,250),easing:'cubic-bezier(.12,.75,.4,1)',fill:'both'}).onfinish=()=>e.remove()}}
 function avShow(fx,side,done){const b=document.getElementById('avB');const W=innerWidth,H=innerHeight;
   const tm=side==='h'?fx.teams.home.name:fx.teams.away.name,mn=fx.fixture.status?.elapsed,sc=`${fx.goals.home??0}-${fx.goals.away??0}`;
-  const o=document.createElement('div');o.className='avShow';o.innerHTML=`<div class="shF"></div><div class="shN">${AV_NET}</div><div class="shT">${[...'ΓΚΟΛ!'].map(c=>`<i>${c}</i>`).join('')}</div><div class="shS">${esc(tm)}<small>${esc(fx.teams.home.name)} ${sc} ${esc(fx.teams.away.name)}${mn?` · ${mn}'`:''}</small></div><div class="shBot">${AV.g3h||AV_SVG}</div><span class="shB">⚽</span><div class="shK">πάτα για συνέχεια</div>`;
+  const o=document.createElement('div');o.className='avShow';o.innerHTML=`<div class="shF"></div><div class="shN">${AV_NET}</div><div class="shT">${[...'ΓΚΟΛ!'].map(c=>`<i>${c}</i>`).join('')}</div><div class="shS">${esc(tm)}<small>${esc(fx.teams.home.name)} ${sc} ${esc(fx.teams.away.name)}${mn?` · ${mn}'`:''}</small></div><div class="shBot"></div><span class="shB">⚽</span><div class="shK">πάτα για συνέχεια</div>`;
   document.body.appendChild(o);if(b)b.style.visibility='hidden';
   const q=c=>o.querySelector(c),bot=q('.shBot'),ball=q('.shB'),net=q('.shN'),fl=q('.shF'),S=[];const at=(ms,f)=>S.push(setTimeout(f,ms));
   // 1. Footy πετάγεται από τη γωνία στο κέντρο
@@ -3207,7 +3209,7 @@ function avInit(){if(document.getElementById('avB'))return;const b=document.crea
   b.onclick=()=>{if(!s.hidden){document.getElementById('avX').click();return}const f=avFx();if(f){avRep(f);return}vqUnlock();avRepX();s.hidden=false;vis();avDraw()};document.getElementById('avX').onclick=()=>{s.hidden=true;vis();try{if(AV.rec)AV.rec.stop();speechSynthesis.cancel()}catch(_){}avSet('idle')};
   document.getElementById('avClr').onclick=()=>{AV.msgs=[];LS.set('avChat',[]);avDraw()};document.getElementById('avMic').onclick=avMic;
   const tx=document.getElementById('avTx'),go=()=>{vqUnlock();const q=tx.value;tx.value='';avAsk(q)};document.getElementById('avGo').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
-  AV.vis=vis;/* v434: phones where the 3D girl already worked never show the old robot while she loads */try{if(LS.get('g3ok',0)){const b0=document.getElementById('avB');if(b0)b0.setAttribute('data-g3','1')}}catch(_){}setTimeout(avG3,LS.get('g3ok',0)?150:2500)}
+  AV.vis=vis}
 try{avInit()}catch(_){}
 t3Load();g5Load();try{cmpNotes()}catch(_){}c5Load();h5Load();k5Load();fgLoad();try{h2lLoad()}catch(_){}try{f15Load()}catch(_){}try{f25Load()}catch(_){}try{f35Load()}catch(_){}render();schedule();cycle(true);
 }
