@@ -496,7 +496,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){/* v323: phone storage full: drop the big robot-data cache once and retry, so small settings (like the list of bet alerts already shown) are still saved */try{if(k!=='botc'){localStorage.removeItem('botc');LS.nb=1;localStorage.setItem(k,JSON.stringify(v))}}catch(_){}}}};
 // European countries and the name of their top division as API-Football names it (fallback: lowest league id without lower-tier words)
-const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Finland:'Veikkausliiga',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Georgia:'Erovnuli Liga',Chile:'Primera División',USA:'Major League Soccer',Australia:'A-League',Japan:'J1 League'};
+const EU={England:'Premier League',Spain:'La Liga',Italy:'Serie A',Germany:'Bundesliga',France:'Ligue 1',Netherlands:'Eredivisie',Portugal:'Primeira Liga',Belgium:'Jupiler Pro League',Turkey:'Süper Lig',Greece:'Super League 1',Switzerland:'Super League',Austria:'Bundesliga',Scotland:'Premiership',Denmark:'Superliga',Norway:'Eliteserien',Sweden:'Allsvenskan',Poland:'Ekstraklasa','Czech-Republic':'Czech Liga',Croatia:'HNL',Serbia:'Super Liga',Romania:'Liga I',Ukraine:'Premier League',Hungary:'NB I',Slovakia:'Super Liga',Slovenia:'1. SNL',Bulgaria:'First League',Cyprus:'1. Division',Finland:'Veikkausliiga',Ireland:'Premier Division','Northern-Ireland':'Premiership',Wales:'Premier League',Georgia:'Erovnuli Liga',Chile:'Primera División',USA:'Major League Soccer',Australia:'A-League',Japan:'J1 League',Egypt:'Premier League',Algeria:'Ligue 1'/* v496 (user 2026-12-24): Egypt and Algeria, top division only */};
 const BAD=/\b(2|II|B|U\d+|Women|Youth|Reserve|Cup|Play|Amateur|Second|Division 2|Liga 2|League 2|One|Championship|Juniors)\b/i;
 let minEdge=LS.get('minEdge',5),sound=LS.get('sound',true),actx=null;
 let key=location.hash==='#demo'?'demo':LS.get('key',''),thr=LS.get('thr',80),st2=LS.get('st2',6),tab='live',timer=null,inflight=false;
@@ -516,7 +516,7 @@ const SPT=`England:39,40,41,42,45,48,528;Germany:78,79,80,81,529;Spain:140,141,1
 const LG_CUT=new Set([130,66,138,942,943,974,975,976,99,286,204,206/* v437 (user 2026-12-22): Türkiye Kupası */]);
 const SPT_RX=[['Switzerland',/cup|pokal|promotion league|women/i],['France',/^national( 1)?$/i],['World',/^world cup - qualification|^uefa youth league|champions league women/i]];
 async function loadLeagues(force){
-  if(S.leagues&&S.leagues.v===7&&!force&&Date.now()-S.leagues.t<6*864e5)return;
+  if(S.leagues&&S.leagues.v===8&&!force&&Date.now()-S.leagues.t<6*864e5)return;
   const ALL=await api('/leagues?current=true');const all=ALL.filter(x=>/league/i.test(x.league?.type||'League'));
   const by={};for(const x of all){const c=x.country?.name;if(!(c in EU))continue;(by[c]=by[c]||[]).push(x)}
   const out=[];
@@ -529,7 +529,7 @@ async function loadLeagues(force){
   /* v387 (user 2026-12-19): competitions taken out of the app and the robots completely: Copa Argentina, Coupe de France, every Serie C group, J2 League, Serbia Super Liga, Turkey 1. Lig; v437: Türkiye Kupası */
   for(let i=out.length-1;i>=0;i--)if(LG_CUT.has(out[i].id)||(out[i].country==='Italy'&&/^serie c/i.test(out[i].name)))out.splice(i,1);
   out.sort((a,b)=>(a.country==='World')-(b.country==='World')||a.country.localeCompare(b.country)||(a.cup?1:0)-(b.cup?1:0)||a.id-b.id);
-  S.leagues={v:7,t:Date.now(),list:out};LS.set('leagues',S.leagues);
+  S.leagues={v:8,t:Date.now(),list:out};LS.set('leagues',S.leagues);
 }
 /* v445: the saved league list is cached 6 days, so a newly cut league (206 on 22/12) kept being played; the cut is now applied on every read too */
 const active=()=>new Map((S.leagues?.list||[]).filter(l=>!S.off[l.id]&&!LG_CUT.has(l.id)&&!(l.country==='Italy'&&/^serie c/i.test(l.name))).map(l=>[l.id,l]));
