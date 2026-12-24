@@ -580,9 +580,11 @@ function statsOf(d){const o={};for(const t of d.statistics||[]){const g=(n)=>{co
 const GI_NORM=0.67;
 function giPts(t){if(!t)return 0;const sh=t.sh||0,sot=t.sot||0,cor=t.cor||0;
   if(t.box!=null)return 3*sot+2*Math.max(0,t.box-sot)+Math.max(0,sh-Math.max(t.box,sot))+cor;return 3*sot+Math.max(0,sh-sot)+cor}
-function goalIdx(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];if(!a||!a.length)return null;
+/* v515: in the second half the snapshots of first-half stoppage (45+x) count as minute 45, so that a window of the last minutes does not reach into them */
+function snapHf(id){const a=S.snap[id];if(!a||!a.length)return a;if(a[a.length-1].hf!==2)return a;return a.map(s=>s.hf===1&&s.m>45?Object.assign({},s,{m:45}):s)}
+function goalIdx(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=snapHf(fx.fixture.id);if(!a||!a.length)return null;
   // strictly the last 20 minutes: points(now) - points(20' ago)
-  const cur=a[a.length-1],W=20;if(cur.m<10)return null;
+  const cur=a[a.length-1],W=20;/* v515: a feed without statistics is not a quiet match */{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return{wait:true,nost:true,span:0,m:cur.m}}if(cur.m<10)return null;
   let base=null;for(const s of a)if(s.m<=cur.m-W)base=s;let partial=false;
   const Z={sh:0,sot:0,cor:0,box:0,xg:0};
   if(!base&&cur.m<=W)base={m:0,h:Z,a:Z};
@@ -602,7 +604,7 @@ async function giSettle(){const now=Date.now();if(now-(S.giT||0)<10*6e4)return;S
       const G=(f.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>(e.time?.elapsed||0)+(e.time?.extra||0));
       for(const x of ALL)if(x.id===f.fixture.id&&x.r==null){x.r={n15:G.some(t=>t>x.m&&t<=x.m+15)?1:0,end:G.some(t=>t>x.m)?1:0}}}}
   S.gi=S.gi.filter(x=>x.r!==-1&&now-x.t<60*864e5);LS.set('gi',S.gi);S.ril=S.ril.filter(x=>x.r!==-1&&now-x.t<60*864e5);LS.set('ril',S.ril)}
-function giSec(fx){const g=goalIdx(fx);
+function giSec(fx){const g=goalIdx(fx);if(g&&g.nost)return'<p class="note" style="margin:0">📵 Το API δεν δίνει στατιστικά για αυτό το ματς, οπότε ο δείκτης δεν μετριέται.</p>';
   if(!g||g.wait)return`<p class="note" style="margin:0">Συλλογή στοιχείων… Ο δείκτης χρειάζεται στατιστικά από τουλάχιστον 10 λεπτά με την εφαρμογή ανοιχτή${g?` (έχει ${g.span}')`:''}. Ως το 20' μετράει από τη σέντρα.</p>`;
   const col=g.lvl===2?'#ff8a3d':g.lvl?'#ffc94d':'var(--mut)',H=D.fx.teams.home.name,A=D.fx.teams.away.name,sh=(x,y)=>x+y>0?Math.round(100*x/(x+y))+'%':'–';
   return`<div style="display:flex;align-items:center;gap:14px"><div style="font:400 44px var(--num);color:${col}">${g.idx}</div><div><b style="color:${col}">${g.lvl===2?'🔥 Έρχεται γκολ':g.lvl?'🌡 Ζεσταίνεται':'Ήρεμο'}</b><div class="note">${g.from}'-${g.m}' (${g.span} λεπτά${g.partial?', λιγότερα από 20 γιατί η εφαρμογή δεν ήταν ανοιχτή νωρίτερα':''}) · ρυθμός ×${g.r20.toFixed(2)} του κανονικού${g.xg!=null?` · xG ${g.xg.toFixed(2)}`:''}</div></div></div>
@@ -619,9 +621,9 @@ function recordSnap(d){const st=statsOf(d);if(!st)return;const id=d.fixture.id,m
   const a=S.snap[id]=S.snap[id]||[];const last=a[a.length-1];if(last&&last.m===m){a[a.length-1]={m,hf:d.fixture.status.short==='1H'?1:2,t:Date.now(),...st}}else a.push({m,hf:d.fixture.status.short==='1H'?1:2,t:Date.now(),...st});if(a.length>130)a.splice(0,a.length-130);
   const now=Date.now();for(const k in S.snap){const z=S.snap[k];if(!z.length||now-z[z.length-1].t>3*36e5)delete S.snap[k]}LS.set('snap',S.snap)}
 /* W = window in minutes: 10 as before, 15 for the statistics list (v498) */
-function momentum(fx,L,W=10){const a=S.snap[fx.fixture.id];if(!a||a.length<2)return null;const cur=a[a.length-1];
+function momentum(fx,L,W=10){const a=snapHf(fx.fixture.id);if(!a||a.length<2)return null;const cur=a[a.length-1];{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return null}
   const T=cur.m-W;let base,partial=false;
-  const ex=a.find(s=>s.m===T);
+  const ex=a.filter(s=>s.m===T).pop();
   if(ex)base=ex;else{let lo=null,hi=null;for(const s of a){if(s.m<T)lo=s;else if(s.m>T&&!hi)hi=s}
     if(lo&&hi){const f=(T-lo.m)/(hi.m-lo.m);const mix=(x,y)=>{const o={};for(const k of ['sh','sot','cor','xg','box'])o[k]=x[k]!=null&&y[k]!=null?x[k]+(y[k]-x[k])*f:(y[k]??x[k]);o.all={};for(const k of new Set([...Object.keys(x.all||{}),...Object.keys(y.all||{})]))o.all[k]=(x.all?.[k]??y.all?.[k])+((y.all?.[k]??x.all?.[k])-(x.all?.[k]??y.all?.[k]))*f;return o};
       base={m:T,h:mix(lo.h,hi.h),a:mix(lo.a,hi.a)}}
@@ -714,7 +716,7 @@ async function refreshLive(){
   S.live=live;
   await standFor(live,15*6e4);
   S.live=live;
-  try{const lo=await api('/odds/live');S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x)}catch(_){}try{sctUpd(live)}catch(_){}try{if(typeof avGoalScan==='function')avGoalScan(live)}catch(_){}
+  try{const lo=await api('/odds/live');S.lot=Date.now();S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x)}catch(_){}try{sctUpd(live)}catch(_){}try{if(typeof avGoalScan==='function')avGoalScan(live)}catch(_){}
   try{ohLog()}catch(_){}try{if(clvUpd(BETS,false))bkSave()}catch(_){}
   await withLimit(live.filter(f=>S.wx[f.fixture.id]===undefined),3,f=>wxFor(f).catch(()=>null));
   checkAlerts();
@@ -726,7 +728,7 @@ function predictRest(fx){const s=f=>S.teams[f+'_'+fx.league.id+'_'+fx.league.sea
   const o={...r.o,all:true,wh:1,wa:1};return LateModel.compute(o).any}
 // Odds lag the score by 10-20s after a goal: no value for 2' after a score change, odds-feed score must match, edge >40% = suspicious
 function sctUpd(live,one){const now=Date.now(),T=S.sct||(S.sct=LS.get('sct',{})),keep=one?Object.assign({},T):{};for(const fx of live){const id=fx.fixture.id,k=(fx.goals.home||0)+'-'+(fx.goals.away||0),o=T[id];keep[id]=(!o)?{g:k,t:0}:(o.g!==k?{g:k,t:now}:o)}S.sct=keep;LS.set('sct',keep)}
-function oddsOk(fx){const id=fx.fixture.id,c=(S.sct||{})[id];if(c&&c.t&&Date.now()-c.t<120000)return false;const o=(S.lsc||{})[id];if(o){if(o.blk)return false;if(o.h!=null&&o.a!=null&&(o.h!==(fx.goals.home||0)||o.a!==(fx.goals.away||0)))return false}return true}
+function oddsOk(fx){/* v515: live lines older than 3 minutes (the feed failed) are not used */if(S.lot&&Date.now()-S.lot>18e4)return false;const id=fx.fixture.id,c=(S.sct||{})[id];if(c&&c.t&&Date.now()-c.t<120000)return false;const o=(S.lsc||{})[id];if(o){if(o.blk)return false;if(o.h!=null&&o.a!=null&&(o.h!==(fx.goals.home||0)||o.a!==(fx.goals.away||0)))return false}return true}
 const SUS_EDGE=0.4;
 function valueOf(fx){const od=S.lodds[fx.fixture.id];if(!od||!oddsOk(fx))return null;const st=fx.fixture.status.short;if(!['1H','2H','HT','ET'].includes(st))return null;
   const g=(fx.goals.home||0)+(fx.goals.away||0),line=(g+0.5).toFixed(1);
@@ -765,7 +767,9 @@ function checkAlerts(){const now=Date.now();for(const k in S.alerted)if(now-S.al
   if(sound){beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
   if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(reg=>{for(const {fx,g} of fresh)reg.showNotification((g.dbl?'🎯🤖 ':'🎯 ')+(g.pick?'Περιμένω γκολ':'Περιμένω δύο γκολ')+': '+fx.teams.home.name+' – '+fx.teams.away.name,{body:`${fx.fixture.status.elapsed||0}′ · ${fx.goals.home??0}-${fx.goals.away??0} · ${g.pick?Math.round(g.p*100)+'% για γκολ '+g.t+' (συνήθως '+Math.round(g.b*100)+'%)':Math.round(g.two.p*100)+'% για δύο ακόμα γκολ (συνήθως '+Math.round(g.two.b*100)+'%)'}`,tag:'g'+fx.fixture.id,icon:'icon-192.png'})}).catch(()=>{})}
 // ---- Motivation from standings
-function motiv(fx,id){const s=liveRows(fx.league.id,fx.league.season);if(!s)return null;const me=s.rows.find(r=>r.id===id);if(!me)return null;
+/* v515: leagues whose season is not two rounds (three or four rounds, a split, play-offs): how many matches are left cannot be told from the table, so no end-of-season label there */
+const RR_NO=new Set([210,208,207,271,408,179,180,218,119,120,144,318,197,283,172,332,373,327,357,110,244,383,345,292,253,262,128,239,268,188]);
+function motiv(fx,id){if(RR_NO.has(fx.league.id))return null;const s=liveRows(fx.league.id,fx.league.season);if(!s)return null;const me=s.rows.find(r=>r.id===id);if(!me)return null;
   const G=s.rows.filter(r=>r.g===me.g),n=G.length;if(n<6)return null;const prog=(me.pl||0)/(2*(n-1));if(prog<0.3)return null;
   const pts=r=>r?r.p:null,at=k=>G.find(r=>r.r===k),gap=4+Math.round(6*(1-prog));
   const eu=G.filter(r=>/champions|europa|conference|uefa/i.test(r.d||'')).map(r=>r.r),rel=G.filter(r=>/relegation/i.test(r.d||'')&&!/promotion/i.test(r.d||'')).map(r=>r.r);
@@ -798,7 +802,7 @@ function predict(fx,live){
   const H=s(fx.teams.home.id),Aw=s(fx.teams.away.id),L=lambdas(fx,H,Aw);
   const o={...L,thr,st2};
   if(live){const st=fx.fixture.status,ex=S.xg[fx.fixture.id]||{};const ev={...fx,events:(ex.events&&ex.events.length)?ex.events:fx.events};
-    const r=reds(ev);const sp=estStop(fx,ev.events);if(['2H','ET'].includes(st.short)||(st.elapsed||0)>45)o.st2=sp.est;o.sp=sp;o.minute=(st.elapsed||0)+(st.extra||0);o.half=['1H','HT'].includes(st.short)?1:2;if(st.short==='HT'){o.minute=45;o.half=2}
+    const r=reds(ev);const sp=estStop(fx,ev.events);if(['2H','ET'].includes(st.short)||(st.elapsed||0)>45)o.st2=sp.est;o.sp=sp;o.minute=(st.elapsed||0)+(st.extra||0);o.half=['1H','HT'].includes(st.short)?1:2;if(st.short==='HT'){o.minute=45;o.half=2}/* v515: extra time showed 0%: the minutes left until 120' are read as the last minutes of the second half */if(st.short==='ET'){o.minute=90+o.st2-Math.round(.8*Math.max(0,121-(st.elapsed||0)));o.half=2}
     o.d0=(fx.goals.home||0)-(fx.goals.away||0);o.rh=r.rh;o.ra=r.ra;
     if(ex.x){o.xh=ex.x[fx.teams.home.id]??null;o.xa=ex.x[fx.teams.away.id]??null}
     const mo=momentum(fx,L);o.mo=mo} // v134 (user): momentum 10' is display only — on 374 robot moments 70'-85' it cut P by ~6 pts and made it less accurate
@@ -1116,7 +1120,7 @@ async function loadDetail(full){
       if(fx.fixture.referee)tasks.push(refStats(fx.fixture.referee,lg.id,lg.season).then(x=>D.ref=x).catch(()=>{}));
     }
     tasks.push(wxFor(fx).catch(()=>null));tasks.push(oddsFor(fx).catch(()=>null));
-    if(isLive){/* v507: the hunter on the match page follows the new score and the new lines at once, not those of the last Live refresh */try{sctUpd([fx],true)}catch(_){}tasks.push(api('/odds/live?fixture='+D.id).then(x=>{D.lodds=x[0]||null;if(D.lodds)loddsPut(D.lodds);else delete S.lodds[D.id]}).catch(()=>{}))}
+    if(isLive){/* v507: the hunter on the match page follows the new score and the new lines at once, not those of the last Live refresh */try{sctUpd([fx],true)}catch(_){}tasks.push(api('/odds/live?fixture='+D.id).then(x=>{S.lot=Date.now();D.lodds=x[0]||null;if(D.lodds)loddsPut(D.lodds);else delete S.lodds[D.id]}).catch(()=>{}))}
     await Promise.all(tasks.map(p=>p.catch?p.catch(()=>{}):p));
     if(fx.statistics){const x={};for(const t of fx.statistics){const v=(t.statistics||[]).find(s=>/expected_goals/i.test(s.type));if(v&&v.value!=null)x[t.team.id]=parseFloat(v.value)}S.xg[D.id]={x,events:fx.events};if(isLive)recordSnap(fx)}
   });
@@ -1301,7 +1305,7 @@ function timing(fx,o,h1){const k=t=>S.teams[t+'_'+fx.league.id+'_'+fx.league.sea
   const fH=avg(rH)/late(o.lateH||1),fA=avg(rA)/late(o.lateA||1),lH=o.lH||1,lA=o.lA||1;
   const f=Math.max(0.85,Math.min(1.2,(lH*fH+lA*fA)/(lH+lA)));return{f,fH,fA,rH,rA}}
 // ---- Pressure acceleration: attacking points of the last 5' vs the 5' before (same half, real time < 14')
-function accel(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];if(!a||a.length<3)return null;
+function accel(fx){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=snapHf(fx.fixture.id);if(!a||a.length<3)return null;
   const cur=a[a.length-1],at=m=>{let b=null;for(const x of a)if(x.m<=m)b=x;return b};const b5=at(cur.m-5),b10=b5&&at(b5.m-5);if(!b5||!b10)return null;
   const s1=cur.m-b5.m,s0=b5.m-b10.m;if(s1<4||s1>8||s0<4||s0>8||cur.t-b10.t>14*6e4)return null;
   const P=(x,y,k)=>Math.max(0,giPts(x[k])-giPts(y[k])),nh=P(cur,b5,'h')/s1*5,na=P(cur,b5,'a')/s1*5,ph=P(b5,b10,'h')/s0*5,pa=P(b5,b10,'a')/s0*5,n=nh+na,p=ph+pa,N=GI_NORM*5;
@@ -1323,7 +1327,7 @@ function needGoal(fx){const st=fx.fixture.status;if(!['1H','HT','2H','ET'].inclu
   if(L&&!L.none){const ah=gh+L.h,aa=ga+L.a,d=ah-aa,k=Math.abs(d),sc=ah+'-'+aa;
     if(d===0)return{kind:'leg',t:'Ισόπαλο στο σύνολο ('+sc+')',f:gh!==ga&&m>=55?1.05:1,ah,aa};
     const tr=d<0?fx.teams.home.name:fx.teams.away.name;return{kind:'leg',t:tr+' χρειάζεται γκολ (σύνολο '+sc+')',f:m<55?1:k===1?1.08:k===2?1.04:0.97,ah,aa}}
-  const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s||m<55||isCup(fx))return null;const out=[];
+  const s=S.stand[fx.league.id+'_'+fx.league.season];if(!s||m<55||isCup(fx)||RR_NO.has(fx.league.id))return null;const out=[];
   for(const [T,gf,gc] of [[fx.teams.home,gh,ga],[fx.teams.away,ga,gh]]){if(gf>gc)continue;const me=s.rows.find(r=>r.id===T.id);if(!me)continue;const G=s.rows.filter(r=>r.g===me.g),n=G.length;if(n<6)continue;
     const rem=2*(n-1)-(me.pl||0)-1;if(rem<0||rem>5)continue;const at=k=>G.find(r=>r.r===k),dmax=me.p+1+3*rem,wmax=me.p+3+3*rem;
     const eu=G.filter(r=>/champions|europa|conference|uefa/i.test(r.d||'')).map(r=>r.r),rel=G.filter(r=>/relegation/i.test(r.d||'')&&!/promotion/i.test(r.d||'')).map(r=>r.r);
@@ -1534,10 +1538,10 @@ function huntIx(fx,g,mk){const st=fx.fixture.status,m=st.elapsed||0,h2=st.short=
 let HBOT=null;/* the robot sets its own bets.json here */
 function hunt(fx){try{const H=goalHT(fx),g=H||goalCall(fx);if(!g)return null;const st=fx.fixture.status,s=st.short,m=st.elapsed||0;
   const z=s==='1H'?(H?(m<=5?'1':m>=17&&m<=22?'17':''):''):s==='HT'?'46':m<=50?'46':m>=65&&m<=67?'65':m>=75&&m<=77?'75':m>=80&&m<=82?'80':'';
-  const r=Object.assign({z,t:H?'ως το ημίχρονο':'ως τη λήξη',pick:(H||s!=='1H')&&g.p-g.b>=(z==='1'?.04:.06),two:null},g);r.top=r.pick&&g.p-g.b>=.1;
+  const r=Object.assign({z,t:H?'ως το ημίχρονο':'ως τη λήξη',pick:(H||s!=='1H')&&g.p>=.5&&g.p-g.b>=(z==='1'?.04:.06),two:null},g);r.top=r.pick&&g.p-g.b>=.1;
   r.ix=(H||s==='2H')?huntIx(fx,g,g.mk):[];r.up=r.ix.filter(x=>x[1]>0).length;r.cold=!r.pick&&(H||s!=='1H')&&g.p-g.b<=-.06;
   r.rob=huntRob(fx,HBOT);r.dbl=(r.pick)&&r.rob.length>0;
-  if(z==='46'&&g.S0){const q=huntPk(fx,g.S0,2);r.two=Object.assign({p:q.p,b:q.b,pick:q.p-q.b>=.06},huntW(q.p,q.b));if(r.two.pick&&r.rob.length)r.dbl=true}
+  if(z==='46'&&g.S0){const q=huntPk(fx,g.S0,2);r.two=Object.assign({p:q.p,b:q.b,pick:q.p>=.5&&q.p-q.b>=.06},huntW(q.p,q.b));if(r.two.pick&&r.rob.length)r.dbl=true}
   return r}catch(_){return null}}
 /* v502 (user 2026-12-24 11:22): robots that hit very well in the zone count as a grade of the hunter. HRB = [zone, from, to, hit rate a robot needs in that zone]; at least 10 settled bets there, shadow bets (wk) out. Measured walk-forward on matches from 17/12: as an input of the probability they add nothing in any zone, but at 65-67 a target that such a robot also backs had a goal in 86% (29) against 69% (16) without one, and a match that is no target gains nothing. So the percent stays, and target + robot = double target, listed first */
 const HRB=[['1',0,9,.75],['17',10,44,.75],['46',45,59,.65],['65',60,72,.75],['75',73,78,.65],['80',79,130,.5]];let HRC=null;
@@ -1890,7 +1894,7 @@ function pulseChart(fx){let q=null;try{pulseRecGet(fx)}catch(_){}try{q=pulseHist
   return`<div class="pch"><div class="pchh"><span>📈 Όλο το ματς ανά 5'</span><small>▲ ${esc(fx.teams.home.name)} · ▼ ${esc(fx.teams.away.name)}</small></div><svg viewBox="0 0 ${W} ${HH}" width="100%" preserveAspectRatio="none" style="display:block;height:${HH}px">${s}</svg>
 <p class="note" style="margin:2px 0 0">Ύψος = πόντοι επίθεσης της ομάδας σε κάθε 5λεπτο. Χρώμα: 🔥 πορτοκαλί ζωντανό, 🌡 κίτρινο μέτριο, γκρι ψόφιο. Θαμπή μπάρα = μέσος όρος, γιατί εκεί δεν υπήρχαν στοιχεία λεπτό προς λεπτό.</p></div>`}
 function snapAt(a,T){let lo=null;for(const s of a)if(s.m<=T)lo=s;return lo}
-function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=S.snap[fx.fixture.id];const Z={sh:0,sot:0,cor:0,box:0,xg:0,all:{}};
+function pulse15(fx,W0){const st=fx.fixture.status;if(!['1H','2H','ET'].includes(st.short))return null;const a=snapHf(fx.fixture.id);const Z={sh:0,sot:0,cor:0,box:0,xg:0,all:{}};
   if(!a||!a.length)return{wait:true,span:0};const cur=a[a.length-1],W=W0||15;{const hs=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null);if(!hs(cur.h)&&!hs(cur.a))return{wait:true,nost:true,span:0}}let base=snapAt(a,cur.m-W),partial=false;
   if(!base&&cur.m<=W)base={m:0,h:Z,a:Z};if(!base){base=a[0];partial=true}const span=cur.m-base.m;if(span<6)return{wait:true,span};
   const AL={off:'Shots off Goal',blk:'Blocked Shots',sav:'Goalkeeper Saves',ofs:'Offsides',fou:'Fouls',yc:'Yellow Cards',rc:'Red Cards',pas:'Total passes'};
