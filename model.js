@@ -32,8 +32,8 @@
     let rH = 1, rA = 1;
     if (start > 0) {
       let pH = 0, pA = 0; for (let i = 0; i < start; i++) { pH += base[i].h; pA += base[i].a; }
-      if (isFinite(o.xh) && o.xh !== null && pH > 0) rH = (o.xh + pH) / (2 * pH);
-      if (isFinite(o.xa) && o.xa !== null && pA > 0) rA = (o.xa + pA) / (2 * pA);
+      // v516: the live xG correction is off. On 11,224 recorder moments (8-23/12) it made the forecast worse in every part of the match
+      // and in all three time blocks (Brier .1503 with it, .1431 without; where it cut the chance to 59% the goal came in 76%).
     }
     const rh = o.rh || 0, ra = o.ra || 0;
     const redH = Math.pow(0.7, rh) * Math.pow(1.3, ra), redA = Math.pow(0.7, ra) * Math.pow(1.3, rh);
