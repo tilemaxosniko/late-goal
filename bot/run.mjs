@@ -2,6 +2,7 @@
 // with a separate virtual bankroll, "Έξυπνο ποντάρισμα" (¼ Kelly, cap 3%), and the app's rules (suggest()).
 // State (bot's own "localStorage") lives in bot-data/state.json; public results in bot-data/bets.json.
 // The API key comes ONLY from the API_FOOTBALL_KEY secret and is never written to disk.
+import os from 'node:os';import { spawn } from 'node:child_process';import { load as loadGem, summary as sumGem } from './gemini.mjs';
 import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import {zone6,summary as sum6,summary9,summary10,summary11,summary12,summary13} from './pg2h.mjs';import {zone7,summary7,zone8,summary8} from './gem.mjs';import {lsFill} from './lstats.mjs';
 const ROOT=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const DATA=process.env.BOT_DATA||path.join(ROOT,'bot-data');
@@ -71,7 +72,11 @@ src=src.replace(tail,`globalThis.__bot=async(open)=>{globalThis.NG_MIN=1.01;/* v
     const od=S.lodds[id],ov=[];for(const bt of od||[]){const n=String(bt.name||'');if(!/over.?under/i.test(n)||/(1st|first|2nd|second) *half|team|home|away|corner|card|asian|handicap/i.test(n))continue;for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=parseFloat(v.handicap!=null&&v.handicap!==''?v.handicap:String(v.value).replace(/[^0-9.]/g,''));const o=parseFloat(v.odd);if(hc>=0&&o>1&&!ov.some(x=>x[0]===hc))ov.push([hc,o])}}
     const sn=S.snap[id],ls=sn&&sn.length?sn[sn.length-1]:null,cs=x=>x?{sh:x.sh,sot:x.sot,cor:x.cor,box:x.box,xg:x.xg}:null;
     return{id,lg:fx.league.id,lgn:fx.league.country+' · '+fx.league.name,ko:new Date(fx.fixture.date).getTime(),h:fx.teams.home.id,a:fx.teams.away.id,hn:fx.teams.home.name,an:fx.teams.away.name,g:[fx.goals.home||0,fx.goals.away||0],m:fx.fixture.status.elapsed||1,ov,ok:oddsOk(fx),st:ls?{h:cs(ls.h),a:cs(ls.a)}:null}})}catch(_){return[]}})();
-  return{ht:htl,l70,e10,live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2,z3,z45,rec,fast}};
+  /* v507 (user 2026-12-24): matches at 65'-67' for the Gemini shadow (bot/gemini.mjs), with the hunter's numbers of the same moment: hp chance, b usual, k target */
+  const gq=(()=>{try{return S.live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=65&&(f.fixture.status.elapsed||0)<=67).map(fx=>{const hu=hunt(fx);if(!hu||hu.z!=='65')return null;const id=fx.fixture.id,H=fx.teams.home.id,row=((rec&&rec.rows)||[]).find(x=>x.k==='s'&&x.id===id)||{},l=l70.find(x=>x.id===id);let L=null;try{const o=predict(fx,false).o;L=[+o.lH.toFixed(2),+o.lA.toFixed(2)]}catch(_){}
+    const ev=((S.xg[id]&&S.xg[id].events)||fx.events||[]).filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>[e.time&&e.time.elapsed,e.team&&e.team.id===H?'home':'away']);
+    return{id,t:Date.now(),lg:fx.league.country+' · '+fx.league.name,h:fx.teams.home.name,a:fx.teams.away.name,m:fx.fixture.status.elapsed,g:[fx.goals.home||0,fx.goals.away||0],rc:row.rc||null,s:row.s||null,s0:l&&l.base||null,ev,L,ov:oddsOk(fx)?row.ov||null:null,hp:+hu.p.toFixed(3),b:+hu.b.toFixed(3),k:hu.pick?1:0}}).filter(Boolean)}catch(_){return[]}})();
+  return{ht:htl,l70,e10,gq,live:S.live.length,placed,bank:bank(),bets:BETS,bk:BK,used:S.used,z2,z3,z45,rec,fast}};
 async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recOpen',{}),M=LS.get('recMeta',{}),AT=LS.get('adT',{}),SP=LS.get('stp',{});
   const r2=x=>x==null||!isFinite(x)?null:Math.round(x*1000)/1000;
   const over=(od,h1)=>{const out=[];for(const bt of od||[]){const n=bt.name||'';const is1=/(1st|first) *half/i.test(n);if(h1!==is1)continue;if(!/over.?under/i.test(n)||/team|home|away|corner|card|asian|handicap|2nd|second/i.test(n))continue;
@@ -945,6 +950,8 @@ try{const rc=r.rec||{rows:[],results:[]};if(rc.err)console.log('recorder error',
   if(rc.rows.length)fs.appendFileSync(path.join(RD,day+'.jsonl'),rc.rows.map(x=>JSON.stringify(x)).join('\n')+'\n');
   if(rc.results.length)fs.appendFileSync(path.join(RD,'results-'+day.slice(0,7)+'.jsonl'),rc.results.map(x=>JSON.stringify(x)).join('\n')+'\n');
   console.log('rec rows='+rc.rows.length+' results='+rc.results.length)}catch(e){console.log('rec write failed',e.message)}
+// v507: Gemini shadow in its own process, so that a slow answer never holds the robot
+try{if(process.env.GEMINI_API_KEY){const Q=r.gq||[];if(Q.length||loadGem(DATA).R.some(x=>x.w==null)){const f=path.join(os.tmpdir(),'lg-gemq.json');fs.writeFileSync(f,JSON.stringify(Q));spawn(process.execPath,[path.join(ROOT,'bot','gemini.mjs'),f],{detached:true,stdio:'inherit'}).unref()}}}catch(e){console.log('gemini start failed',e.message)}
 try{if(!meta.entT||Date.now()-meta.entT>36e5){meta.entry=entryStats();meta.entT=Date.now()}}catch(e){console.log('entry stats failed',e.message)}
 try{if(!meta.schT||Date.now()-meta.schT>18e5){const sc=schedBuild(store);if(sc.L.length){fs.writeFileSync(path.join(DATA,'sched.json'),JSON.stringify(sc));meta.schT=Date.now()}}}catch(e){console.log('sched failed',e.message)}
 try{if(!meta.devT||Date.now()-meta.devT>36e5){meta.devil=devilStats();meta.devT=Date.now()}}catch(e){console.log('devil stats failed',e.message)}
@@ -1055,6 +1062,7 @@ try{const zn=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich
   __J.gold=meta.gold}catch(e){console.log('gold list failed',e.message)}
 try{__J.cmpR=store.cvR?(typeof store.cvR==='string'?JSON.parse(store.cvR):store.cvR):null}catch(e){__J.cmpR=null} // v418: ledger of the Compass auditor
 try{__J.hunt=store.gcS?(typeof store.gcS==='string'?JSON.parse(store.gcS):store.gcS):null}catch(e){__J.hunt=null}
+try{__J.gem=sumGem(loadGem(DATA))}catch(e){__J.gem=null} // v507: Gemini against the hunter
 try{__J.cmp=store.cvS?(typeof store.cvS==='string'?JSON.parse(store.cvS):store.cvS):null}catch(e){__J.cmp=null}
 try{__J.cmpM=store.cmpM?(typeof store.cmpM==='string'?JSON.parse(store.cmpM):store.cmpM):null}catch(e){__J.cmpM=null} // v421: market models of the Compass brain
 try{__J.cmpB=store.cmpB?(typeof store.cmpB==='string'?JSON.parse(store.cmpB):store.cmpB):{n:0,need:150}}catch(e){__J.cmpB={n:0,need:150}} // v411: weights of the Compass brain
