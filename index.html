@@ -982,7 +982,7 @@ function zwRender(o){const x=o.x||{},sg=v=>(v>0.004?'+':v<-0.004?'−':'')+'€'
     +zwCrit(K)+'<div class="zwg3">'+cell('Σήμερα',typeof x.day==='number'?sg(x.day):'–',typeof x.day==='number'?cl(x.day):'')+cell('Σήμερα Κ-Χ',typeof x.dw==='number'?x.dw+'-'+x.dl:'–')+cell('Ανοιχτά',op.length+(op.length&&op.every(b=>b._s!=null)?' · '+eur(op.reduce((a,b)=>a+b._s,0)):''))+cell('Σύνολο Κ-Χ',w+'-'+l)+cell('Ευστοχία',w+l?Math.round(100*w/(w+l))+'%':'–')+((u)=>cell('Συνήθως',u==null?'–':Math.round(100*u)+'%'))(uslAv(String(K).replace(/^T/,'').replace(/^undefined$/,'z1'),dn.filter(b=>!b.wk&&(b.res==='W'||b.res==='L'))))+(o.cells||[]).map(c=>cell(c[0],c[1],c[2])).join('')+'</div>'
     +opH+tbl+(o.by||'')+'</div>'}
 function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{gdBar()}catch(_){}try{rbBar()}catch(_){}
-  $('thrBox').style.display=tab==='bt'?'flex':'none';/* v534: the minute picker stays only in Έλεγχος, its place has the user's own bankroll */
+  /* v535 (user 2026-12-25): the minute picker is back, at the end of the page under the matches (its old place has his bankroll); in Έλεγχος it stays on top */{const T=$('thrBox'),V=$('view');T.style.display=['live','pre','fav','bt'].includes(tab)?'flex':'none';if(tab==='bt'){if(T.nextElementSibling!==V)V.before(T)}else if(T.previousElementSibling!==V)V.after(T)}
   $('thrBox').innerHTML='<span>Γκολ μετά</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
   const v=$('view');
   if(!key){tab='set'}
