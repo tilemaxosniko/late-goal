@@ -90,7 +90,7 @@ async function recorder(){const rows=[],results=[],now=Date.now(),O=LS.get('recO
     if(!M[id]){let o=null;try{o=predict(fx,false).o}catch(_){}const od=S.odds[id];const rh=rankOf(fx,fx.teams.home.id),ra=rankOf(fx,fx.teams.away.id);
       rows.push({k:'m',id,t:now,lg:fx.league.id,lgn:fx.league.country+' · '+fx.league.name,se:fx.league.season,ko:fx.fixture.date,h:[fx.teams.home.id,fx.teams.home.name],a:[fx.teams.away.id,fx.teams.away.name],lH:o?r2(o.lH):null,lA:o?r2(o.lA):null,pO:od?r2(od.pO):null,tot:od?od.tot:null,rk:[rh?rh.r:null,ra?ra.r:null],pts:[rh?rh.p:null,ra?ra.p:null]});M[id]=now}
     const ev=(S.xg[id]&&S.xg[id].events)||fx.events||[];const red=t=>ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')&&e.team&&e.team.id===t).length;
-    const sn=S.snap[id],ls=sn&&sn.length?sn[sn.length-1]:null,cs=x=>x?{sh:x.sh,sot:x.sot,cor:x.cor,box:x.box,xg:x.xg,pos:x.all?x.all['Ball Possession']:null,att:x.all?x.all['Dangerous Attacks']||null:null}:null;
+    const sn=S.snap[id],ls=sn&&sn.length?sn[sn.length-1]:null,cs=x=>x?{sh:x.sh,sot:x.sot,cor:x.cor,box:x.box,xg:x.xg,pos:x.all?x.all['Ball Possession']:null,att:x.all?x.all['Dangerous Attacks']||null:null,pas:x.all?x.all['Total passes']??null:null,fou:x.all?x.all['Fouls']??null:null}:null;
     const row={k:'s',id,t:now,m:st.elapsed||0,ex:st.extra||null,st:st.short,g:[fx.goals.home??0,fx.goals.away??0],rc:[red(fx.teams.home.id),red(fx.teams.away.id)],s:ls?{h:cs(ls.h),a:cs(ls.a)}:null};
     try{row.pl=r2(predict(fx,true).any)}catch(_){}try{row.pr=r2(predictRest(fx))}catch(_){}
     if(st.short==='1H'){try{row.p1=r2(LateModel.compute(Object.assign({},predict(fx,true).o,{h1:true,all:false,wh:1,wa:1})).any)}catch(_){}}
