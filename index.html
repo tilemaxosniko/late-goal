@@ -3310,11 +3310,11 @@ function avRep(fx,auto){try{const old=document.getElementById('avR');if(old){if(
 async function avAsk(q,rep){q=(q||'').trim();if(!q||AV.busy)return;const ak=LS.get('akey','');AV.msgs.push({r:'u',t:q});
   if(!ak){AV.msgs.push({r:'e',t:'Βάλε πρώτα το Anthropic API key στις Ρυθμίσεις.'});avDraw();return}
   AV.busy=true;avSet('think');avDraw();const fx=avFx();
-  try{const ctx=fx?askCtx(fx):askAllCtx();const hist=AV.msgs.filter(m=>m.r!=='e').slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+  try{const ctx=fx?askCtx(fx):askAllCtx(),nt=await cmpNotes();const hist=AV.msgs.filter(m=>m.r!=='e').slice(-9,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
     while(hist.length&&hist[0].role!=='user')hist.shift();
     const msgs=[...hist,{role:'user',content:(fx?'Ανοιχτός αγώνας τώρα (JSON):\n':'Live αγώνες τώρα (JSON):\n')+JSON.stringify(ctx)+`\n\nΟ χρήστης λέει: «${q}»`}];
     const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ak,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:AI_MODEL,max_tokens:4000,fallbacks:'default',output_config:{effort:'low',format:{type:'json_schema',schema:AV_SCHEMA}},system:AV_SYS,messages:msgs})});
+      body:JSON.stringify({model:AI_MODEL,max_tokens:4000,fallbacks:'default',output_config:{effort:'low',format:{type:'json_schema',schema:AV_SCHEMA}},system:AV_SYS+(nt?'\n\nΤο τετράδιο της Πυξίδας, με όσα έχουμε μετρήσει. Στήριξε σε αυτό την εξήγησή σου και πες το με απλά λόγια, χωρίς αριθμούς σημείων. Δεν αλλάζει την ετυμηγορία ούτε το ποσοστό.\n'+nt.text:''),messages:msgs})});
     const j=await res.json().catch(()=>null);if(!res.ok){const m=j?.error?.message||('HTTP '+res.status);throw new Error(res.status===401?'Το Anthropic key δεν είναι σωστό.':/credit|billing|balance/i.test(m)?'Δεν έχεις υπόλοιπο στο Anthropic Console.':m)}
     const t=(j.content||[]).find(b=>b.type==='text');const a=JSON.parse(t.text),u=j.usage||{},cost=((u.input_tokens||0)*4+(u.output_tokens||0)*20)/1e6;aiAdd(cost);AV.msgs.push({r:'b',t:a.say,c:cost});AV.busy=false;LS.set('avChat',AV.msgs.slice(-20));avDraw();avSpeak(a.say)}
   catch(e){AV.busy=false;AV.msgs.push({r:'e',t:e.message||'Κάτι πήγε στραβά.'});avSet('idle');avDraw()}}
