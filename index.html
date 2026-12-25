@@ -564,6 +564,8 @@ async function oddsFor(fx){
 function lambdas(fx,H,A){
   const dflt=1.35;
   let lH=((H?.fh??dflt)+(A?.aa??dflt))/2,lA=((A?.fa??dflt*0.85)+(H?.ah??dflt*0.85))/2;
+  /* v523: cup teams without a match or a goal yet have averages of 0; 0 and 0 gave a division by zero below and the match lost its percentage (5 of 7 cup matches on 25/12) */
+  if(!(lH+lA>0)){lH=dflt;lA=dflt*0.85}
   const od=fx&&S.odds[fx.fixture.id];if(od&&od.tot){const k=od.tot/(lH+lA);lH*=k;lA*=k}
   const B=LateModel.BASE_SHARE,f=(x,y)=>Math.sqrt((x?x/B:1)*(y?y/B:1));
   // shrink late factors toward 1 (small samples)
