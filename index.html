@@ -784,7 +784,7 @@ async function refreshPre(){
   const A=active();const d=new Date();const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Zurich';
   const all=await api(`/fixtures?date=${ds}&timezone=${encodeURIComponent(tz)}`);
-  S.pre=all.filter(f=>A.has(f.league.id)&&['NS','TBD'].includes(f.fixture.status.short));
+  S.preT=Date.now();S.pre=all.filter(f=>A.has(f.league.id)&&['NS','TBD'].includes(f.fixture.status.short));
   render();
   await withLimit(S.pre.flatMap(f=>[[f.teams.home.id,f],[f.teams.away.id,f]]),4,([t,f])=>teamStats(t,f.league.id,f.league.season));
   await withLimit(S.pre,4,f=>oddsFor(f));
@@ -995,7 +995,7 @@ function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{g
   if(tab==='fav'){renderFav();return}
   if(tab==='pre'&&WK.d&&WK.d!==wkDs(0)){wkRender();return}
   const list=tab==='live'?S.live:S.pre;
-  if(!list.length){v.innerHTML=`${tab==='pre'?wkBar():''}<div class="empty">${tab==='live'?'Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.':'Δεν υπάρχουν άλλοι αγώνες σήμερα στις επιλεγμένες λίγκες.'}</div>`;if(tab==='pre')wkBind();return}
+  if(!list.length){v.innerHTML=`${tab==='pre'?wkBar():''}<div class="empty">${tab==='live'?'Δεν παίζεται τώρα αγώνας στις επιλεγμένες λίγκες.':'Δεν υπάρχουν άλλοι αγώνες σήμερα στις επιλεγμένες λίγκες.'}</div>${tab==='live'?wkLive():''}`;wkBind();return}
   const arr=list.map(f=>({f,p:predict(f,tab==='live').any}));
   const mn=f=>f.fixture.status.short==='HT'?45.5:(f.fixture.status.elapsed||0)+(f.fixture.status.extra||0)/100;
   if(tab==='live')arr.sort((a,b)=>mn(b.f)-mn(a.f)||b.p-a.p);else arr.sort((a,b)=>new Date(a.f.fixture.date)-new Date(b.f.fixture.date));
@@ -1004,7 +1004,7 @@ function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{g
   const adb=adN?`<div class="adbar"><button id="adf" class="${S.adf?'on':''}">⚡ Επίθεση vs άμυνα (${adN})${adT?` · 🔥 ${adT}`:''}</button><span class="note">${S.adf?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
   if(S.t3f)show=show.filter(x=>t3(x.f)).sort((a,b)=>t3(b.f).n-t3(a.f).n);
   const t3b=t3N?`<div class="adbar"><button id="t3f" class="t3b ${S.t3f?'on':''}">🔥 Μόνο ματς top 300 (${t3N})${t3X?` · 🔥🔥 ${t3X}`:''}</button><span class="note">${S.t3f?'δείχνει μόνο αυτούς':'πάτα για φίλτρο'}</span></div>`:'';
-  v.innerHTML=(tab==='pre'?wkBar():'')+adb+t3b+show.map(x=>card(x.f,tab==='live')).join('');if(tab==='pre')wkBind();if(tab==='live')vqBind('all',null);const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()};
+  v.innerHTML=(tab==='pre'?wkBar():'')+adb+t3b+show.map(x=>card(x.f,tab==='live')).join('')+(tab==='live'?wkLive():'');wkBind();if(tab==='live')vqBind('all',null);const ab=document.getElementById('adf');if(ab)ab.onclick=()=>{S.adf=!S.adf;render()};const tb=document.getElementById('t3f');if(tb)tb.onclick=()=>{S.t3f=!S.t3f;render()};
 }
 function renderSettings(){
   const L=S.leagues?.list||[];
@@ -1031,7 +1031,7 @@ function renderSettings(){
 async function safe(fn){try{setErr('');await fn();return true}catch(e){setErr('Σφάλμα: '+e.message+(String(e.message).includes('401')||/key/i.test(e.message)?' (έλεγξε το API key)':''));return false}}
 async function cycle(full){
   if(!key||inflight)return;inflight=true;$('st').textContent='ενημέρωση…';
-  await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full)await refreshPre();await refreshLive();try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}await giSettle()});
+  await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full||(tab==='live'&&Date.now()-(S.preT||0)>6e5))await refreshPre();await refreshLive();try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}await giSettle()});
   inflight=false;$('st').textContent=new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});render();
 }
 
@@ -1089,6 +1089,14 @@ function wkBar(){const N=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ',
 function wkBind(){document.querySelectorAll('#view [data-wk]').forEach(b=>b.onclick=()=>{WK.d=b.dataset.wk||null;render();if(WK.d)wkLoad(WK.d);else if(!S.pre.length)cycle(true)});document.querySelectorAll('#view [data-wm]').forEach(b=>b.onclick=()=>openMatch(b.dataset.wm));const o=document.querySelector('#view .wkb .on');if(o&&o.scrollIntoView)try{o.scrollIntoView({block:'nearest',inline:'center'})}catch(_){}}
 async function wkLoad(ds){const c=WK.L[ds];if((c&&Date.now()-c.t<30*6e4)||WK.busy===ds||!key)return;WK.busy=ds;try{const A=active(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Zurich';const all=await api('/fixtures?date='+ds+'&timezone='+encodeURIComponent(tz));WK.L[ds]={t:Date.now(),list:(all||[]).filter(f=>A.has(f.league.id)&&['NS','TBD'].includes(f.fixture.status.short)).sort((a,b)=>new Date(a.fixture.date)-new Date(b.fixture.date))}}catch(e){WK.L[ds]={t:Date.now()-28*6e4,list:[],err:1}}WK.busy=null;try{schLoad()}catch(_){}if(tab==='pre'&&WK.d===ds)render()}
 async function wkAll(){if(WK.all)return;WK.all=1;try{for(let i=1;i<7;i++){await wkLoad(wkDs(i));if(tab==='pre'&&!WK.d)render()}}catch(_){}WK.all=0}
+/* v517 (user 2026-12-25): the Live tab also lists the coming matches of the day under the live matches (he first said week, then corrected to day; the week stays in the tab Programme). Same rows as the week view; a tap opens the match */
+function wkLive(){try{const X={};try{for(const m of (SCH&&SCH.L)||[])X[m[6]]=m[4]}catch(_){}
+  const tm=f=>new Date(f.fixture.date).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false});let h='',n=0,ld=0;
+  for(let i=0;i<1;i++){const ds=wkDs(i),c=i?WK.L[ds]:{list:(S.pre||[]).filter(f=>new Date(f.fixture.date)>Date.now()-3e5&&!(S.live||[]).some(l=>l.fixture.id===f.fixture.id)).sort((a,b)=>new Date(a.fixture.date)-new Date(b.fixture.date))};if(!c){ld=1;continue}if(c.err||!c.list.length)continue;n+=c.list.length;
+    const dn=i===0?'Σήμερα':i===1?'Αύριο':new Date(ds+'T12:00:00').toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'});
+    for(const f of c.list){const x=X[f.fixture.id];h+='<button type="button" class="wkr" data-wm="'+f.fixture.id+'"><span class="wkt">'+tm(f)+'</span><span class="wkm"><b>'+esc(f.teams.home.name)+' – '+esc(f.teams.away.name)+'</b><small>'+esc(f.league.country+' · '+f.league.name)+'</small></span>'+(x>0?'<span class="wkx" style="color:'+(x>=3?'var(--lime)':'var(--ink)')+'">'+(+x).toFixed(1).replace('.',',')+'<small>προσδοκία</small></span>':'')+'</button>'}}
+  if(!n)return ld&&key?'<div class="wkh" style="margin-top:18px">📅 Επερχόμενοι αγώνες της εβδομάδας<span>φορτώνει…</span></div>':'';
+  return '<div class="wkh" style="margin-top:18px;font-size:14px">📅 Επερχόμενοι αγώνες σήμερα<span>'+n+' ματς</span></div>'+h+(ld?'<p class="note" style="margin:8px 2px">Φορτώνουν και οι υπόλοιπες μέρες…</p>':'')}catch(_){return ''}}
 function wkRender(){const v=$('view'),ds=WK.d,c=WK.L[ds];if(!c){v.innerHTML=wkBar()+'<div class="empty">Φορτώνει τους αγώνες της ημέρας…</div>';wkBind();wkLoad(ds);return}
   if(c.err){v.innerHTML=wkBar()+'<div class="empty">Δεν φορτώθηκαν οι αγώνες. Πάτα ξανά την ημέρα σε λίγο.</div>';wkBind();return}
   if(!c.list.length){v.innerHTML=wkBar()+'<div class="empty">Δεν υπάρχουν αγώνες αυτή την ημέρα στις επιλεγμένες λίγκες.</div>';wkBind();return}
