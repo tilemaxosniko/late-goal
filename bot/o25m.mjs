@@ -6,7 +6,8 @@ export const R25={fav:1.40,lo:1.40,hi:1.50,min:1.50,nb:3};
 // v562 (user 2026-12-27: the same for Over 1.5): favourite up to 1.40 and average Over 2.5 price 1.30-1.49. Archive: 88% of 1,441 ended Over 1.5; it pays from 1.15 at the bookmaker (usual price only 1.09-1.12)
 export const R15={fav:1.40,lo:1.30,hi:1.50,min:1.15,nb:3};
 // v563 (user 2026-12-27): the underdog scores at least once: favourite up to 2.00 and goal expectation 2.9+ (sched.json). Archive: 63% of 6,767; the app shows a price limit by the favourite's strength
-export const RU={fav:2.00,e:2.9,nb:3};
+// v564 (user 2026-12-27: either the expectation or the Over 2.5 price): the Over 2.5 way in (average up to 1.70) counts only with a favourite from 1.60, where it holds 70% of 872; with stronger favourites it falls to 49-59%
+export const RU={fav:2.00,e:2.9,nb:3,o:1.70,of:1.60};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 export function read25(R){const H=[],A=[],O=[],T=[],F=[],GH=[],GA=[];
   for(const bm of (R&&R[0]&&R[0].bookmakers)||[]){let gh=0,ga=0;for(const b of bm.bets||[]){const g=n=>{const v=(b.values||[]).find(v=>String(v.value).trim().toLowerCase()===n),o=v?parseFloat(v.odd):0;return o>1?o:0};
@@ -17,7 +18,7 @@ export function read25(R){const H=[],A=[],O=[],T=[],F=[],GH=[],GA=[];
   if(!H.length||!O.length)return null;const r3=x=>+x.toFixed(3),h=avg(H),a=avg(A),U=h<=a?GA:GH;
   return{f:r3(Math.min(h,a)),s:h<=a?'h':'a',o:r3(avg(O)),mx:Math.max(...O),n:Math.min(O.length,H.length),t:T.length?r3(avg(T)):null,f1:F.length?r3(avg(F)):null,x1:F.length?Math.max(...F):null,u1:U.length?r3(avg(U)):null,ux:U.length?Math.max(...U):null}}
 const fits=(q,r)=>!!q&&q.n>=r.nb&&q.f<=r.fav&&q.o>=r.lo&&q.o<r.hi;
-export const ok25=q=>fits(q,R25),ok15=q=>fits(q,R15),okU=(q,e)=>!!q&&q.n>=RU.nb&&q.f<=RU.fav&&e>=RU.e;
+export const ok25=q=>fits(q,R25),ok15=q=>fits(q,R15),okU=(q,e)=>!!q&&q.n>=RU.nb&&q.f<=RU.fav&&(e>=RU.e||(q.f>=RU.of&&q.o<=RU.o));
 const every=ms=>ms>12*36e5?6*36e5:ms>3*36e5?2*36e5:30*6e4;
 export async function mark25({PM,DATA,KEY,now=Date.now(),get=null}){
   const api=get||(async p=>{const r=await fetch('https://v3.football.api-sports.io'+p,{headers:{'x-apisports-key':KEY},signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json()).response||[]});
@@ -33,7 +34,7 @@ export async function mark25({PM,DATA,KEY,now=Date.now(),get=null}){
   if(pend.length)try{const R=await api('/fixtures?ids='+[...new Set(pend.map(x=>x.id))].join('-'));for(const x of pend){x.c=now;const f=R.find(r=>r.fixture.id===x.id),s=f&&f.fixture.status.short,ft=f&&f.score&&f.score.fulltime;
     if(['FT','AET','PEN'].includes(s)&&ft&&ft.home!=null){x.g=ft.home+ft.away;x.ft=[ft.home,ft.away];delete x.c}else if(['CANC','ABD','AWD','WO'].includes(s)||now>x.ko+3*864e5){x.v=1;delete x.c}}}catch(e){console.log('o25m results',e.message)}
   const uw=x=>x.ft[x.s==='h'?1:0]>0;while(LOGU.length>200&&(LOGU[0].v||LOGU[0].g!=null)){const x=LOGU.shift();if(!x.v){U0[0]++;if(uw(x))U0[1]++}}/* the file stays small; older results live on in the tally U0 */
-  const DU=LOGU.filter(x=>x.g!=null),D=LOG.filter(x=>x.g!=null),D15=LOG15.filter(x=>x.g!=null),list=(ok,o,m)=>Object.entries(M).filter(([,c])=>ok(c.q,c.e)).map(([id,c])=>[+id,c.ko,c.q.f,c.q[o]??null,c.q[m]??null,c.q.s,c.e??null]).sort((a,b)=>a[1]-b[1]),L=list(ok25,'o','mx'),L15=list(ok15,'f1','x1'),LU=list(okU,'u1','ux');
+  const DU=LOGU.filter(x=>x.g!=null),D=LOG.filter(x=>x.g!=null),D15=LOG15.filter(x=>x.g!=null),list=(ok,o,m)=>Object.entries(M).filter(([,c])=>ok(c.q,c.e)).map(([id,c])=>[+id,c.ko,c.q.f,c.q[o]??null,c.q[m]??null,c.q.s,c.e??null,c.q.o]).sort((a,b)=>a[1]-b[1]),L=list(ok25,'o','mx'),L15=list(ok15,'f1','x1'),LU=list(okU,'u1','ux');
   if(JSON.stringify([M,LOG,LOG15,LOGU])===before&&J.LU&&J.t&&now-J.t<30*6e4)return J;/* rewritten at least every 30' so the app can tell a stopped robot (it hides marks older than 3 hours) */
   const out={t:now,n:D.length,w:D.filter(x=>x.g>2).length,seen:Object.values(M).filter(c=>c.q).length,all:Object.keys(M).length,n15:D15.length,w15:D15.filter(x=>x.g>1).length,nU:U0[0]+DU.length,wU:U0[1]+DU.filter(uw).length,U0,L,L15,LU,M,LOG,LOG15,LOGU};
   const tmp=F+'.tmp';fs.writeFileSync(tmp,JSON.stringify(out));fs.renameSync(tmp,F);return out}
