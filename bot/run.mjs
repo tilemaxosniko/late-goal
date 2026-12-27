@@ -958,7 +958,7 @@ try{const rc=r.rec||{rows:[],results:[]};if(rc.err)console.log('recorder error',
   console.log('rec rows='+rc.rows.length+' results='+rc.results.length)}catch(e){console.log('rec write failed',e.message)}
 try{if(!meta.entT||Date.now()-meta.entT>36e5){meta.entry=entryStats();meta.entT=Date.now()}}catch(e){console.log('entry stats failed',e.message)}
 try{if(!meta.schT||Date.now()-meta.schT>18e5){const sc=schedBuild(store);if(sc.L.length){fs.writeFileSync(path.join(DATA,'sched.json'),JSON.stringify(sc));meta.schT=Date.now()}}}catch(e){console.log('sched failed',e.message)}
-try{const m25=await mark25({PM:(JSON.parse(store.pmQ||'{}').L)||[],DATA,KEY});console.log('o25m marked='+m25.L.length+' priced='+m25.seen+'/'+m25.all+' log='+m25.w+'/'+m25.n+' o15='+m25.L15.length+' '+m25.w15+'/'+m25.n15)}catch(e){console.log('o25m failed',e.message)}
+try{const m25=await mark25({PM:(JSON.parse(store.pmQ||'{}').L)||[],DATA,KEY});console.log('o25m marked='+m25.L.length+' priced='+m25.seen+'/'+m25.all+' log='+m25.w+'/'+m25.n+' o15='+m25.L15.length+' '+m25.w15+'/'+m25.n15+' und='+m25.LU.length+' '+m25.wU+'/'+m25.nU)}catch(e){console.log('o25m failed',e.message)}
 try{if(!meta.devT||Date.now()-meta.devT>36e5){meta.devil=devilStats();meta.devT=Date.now()}}catch(e){console.log('devil stats failed',e.message)}
 try{if(!meta.clvT||Date.now()-meta.clvT>36e5){meta.clvB=clvBase();meta.clvT=Date.now()}}catch(e){console.log('clv base failed',e.message)}
 try{if(!meta.prdT||Date.now()-meta.prdT>36e5){meta.pred=predStats();meta.prdT=Date.now()}}catch(e){console.log('pred stats failed',e.message)}
