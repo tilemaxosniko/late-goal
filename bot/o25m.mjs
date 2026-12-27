@@ -23,7 +23,7 @@ export async function mark25({PM,DATA,KEY,now=Date.now(),get=null}){
   for(const [id,c] of Object.entries(M)){if(c.ko>now)continue;if(ok25(c.q)&&!LOG.some(x=>x.id===+id))LOG.push({id:+id,ko:c.ko,h:c.h,a:c.a,lg:c.lg,...c.q,g:null});delete M[id]}
   const pend=LOG.filter(x=>x.g==null&&!x.v&&now>x.ko+110*6e4&&now-(x.c||0)>10*6e4).slice(0,20);
   if(pend.length)try{const R=await api('/fixtures?ids='+pend.map(x=>x.id).join('-'));for(const x of pend){x.c=now;const f=R.find(r=>r.fixture.id===x.id),s=f&&f.fixture.status.short,ft=f&&f.score&&f.score.fulltime;
-    if(['FT','AET','PEN'].includes(s)&&ft&&ft.home!=null){x.g=ft.home+ft.away;delete x.c}else if(['CANC','ABD','AWD','WO'].includes(s)||now>x.ko+3*864e5){x.v=1;delete x.c}}}catch(e){console.log('o25m results',e.message)}
+    if(['FT','AET','PEN'].includes(s)&&ft&&ft.home!=null){x.g=ft.home+ft.away;x.ft=[ft.home,ft.away];delete x.c}else if(['CANC','ABD','AWD','WO'].includes(s)||now>x.ko+3*864e5){x.v=1;delete x.c}}}catch(e){console.log('o25m results',e.message)}
   const D=LOG.filter(x=>x.g!=null),L=Object.entries(M).filter(([,c])=>ok25(c.q)).map(([id,c])=>[+id,c.ko,c.q.f,c.q.o,c.q.mx,c.q.s]).sort((a,b)=>a[1]-b[1]);
   if(JSON.stringify([M,LOG])===before&&J.t&&now-J.t<30*6e4)return J;/* rewritten at least every 30' so the app can tell a stopped robot (it hides marks older than 3 hours) */
   const out={t:now,n:D.length,w:D.filter(x=>x.g>2).length,seen:Object.values(M).filter(c=>c.q).length,all:Object.keys(M).length,L,M,LOG};
