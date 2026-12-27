@@ -691,7 +691,7 @@ function LS4(k){try{return JSON.parse(store[k]||'[]')}catch(_){return[]}}
 // ntfy push notifications (topic only from the NTFY_TOPIC secret; never written to disk)
 const TOPIC=process.env.NTFY_TOPIC||'';const eu=x=>'€'+Math.abs(x).toFixed(2);
 /* v554 (user 2026-12-27): phone notifications for bets only from these robots; the rest keep betting and counting silently. Same list as SGD in index.html. Reports and guard messages always pass. */
-const SIG={bets49:'Lotus',bets37:'Aston Martin',bets46:'Chris',bets22:'Toyota',bets39:'Bugatti'};
+const SIG={bets49:'Lotus',bets37:'Aston Martin',bets46:'Chris',bets22:'Toyota',bets39:'Bugatti',bets14:'Niko CHF'};
 const sigOk=t=>!/^(🤖 \[|\[|🎓|🌴|✅|❌|↩️ Άκυρο)/u.test(t)||Object.values(SIG).some(n=>t.includes(n));
 async function push(title,message,tags){if(!TOPIC||!sigOk(title))return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
 /* v508: an early win that the final score took back: one message per match (v509: main robots only, and a bet can also become void) */{const M={};for(const x of reLog)if(SIG[x.k])(M[x.h+' – '+x.a]=M[x.h+' – '+x.a]||[]).push(x);for(const m in M){const A=M[m],v=A.every(x=>x.now==='V'),n=A.length;await push('↩️ Διόρθωση: '+(v?'το στοίχημα ακυρώθηκε':'το γκολ ακυρώθηκε'),m+(A[0].fs?' · '+A[0].fs:'')+'\n'+(n===1?'Ένα στοίχημα που είχε γραφτεί κέρδος είναι τελικά '+(v?'άκυρο':'χαμένο'):n+' στοιχήματα που είχαν γραφτεί κέρδος είναι τελικά '+(v?'άκυρα':'χαμένα'))+'. Τα ταμεία διορθώθηκαν.',['x'])}}
