@@ -840,9 +840,24 @@ function ptS(fx){const out=[];try{const st=fx.fixture.status||{},SK=sgK();if(!['
   for(const G of PTG){if(st.short!==G.h)continue;const B=A.filter(x=>G.k.includes(x.k)&&SK.includes(x.k)&&x.b.line!=null&&x.b.min>=G.lo&&x.b.min<=G.hi&&x.b.res!=='V').map(x=>x.b);if(!B.length)continue;
     const ln=Math.min(...B.map(b=>b.line)),need=G.h==='1H'&&!G.h1?1.5:.5,T=G.t(m),o=oddsOk(fx)?mainOver(S.lodds[fx.fixture.id],ln,!!G.h1):null,s=o?o*.93:null,x={ln,T,s,m,a:G.a,b:G.b,h1:G.h1,tx:'Over '+String(ln).replace('.',',')+(G.h1?' α′ ημιχρόνου':G.h==='1H'?' όλου του αγώνα':' · ένα ακόμα γκολ')};
     if(g>ln)x.z=m<=G.b?'goal':'';else if(g+need!==ln)x.z='';else if(BETS.some(b=>b.fid===fx.fixture.id&&!b.res&&+b.line===ln&&!!b.h1===!!G.h1))x.z='mine';else if(m>G.b)x.z=m<=G.b+8?'late':'';else if(m<G.a)x.z='wait';else x.z=!s?'look':s>=T-.004?'go':'low';
-    if(x.z)out.push(x)}}catch(_){}return out}
+    if(x.z)out.push(x)}
+  const y=g85S(fx,m,g);if(y)out.push(y)}catch(_){}return out}
+/* v572 (user 2026-12-28): his rule for the last minutes, API price only: from 85' to 90', one more goal between 1.88 and 2.20, expectation 2.75+. Recorder 8-27/12: 31 of 53. The first time a match fits is kept in G85, so that the sign can say when the goal came or the price left the range. Information for the user: the robots do not read it. */
+const G8={a:85,b:90,lo:1.88,hi:2.2,e:2.75,w:31,n:53},G85={};
+function g85S(fx,m,g){const id=fx.fixture.id,st=fx.fixture.status||{};if(st.short!=='2H'||m<G8.a||m>G8.b)return null;let L=G85[id];if(L&&g<L.g)L=G85[id]=null;
+  if(L&&g>L.g)return{g8:1,z:'goal',m};const e=lamOf(fx);if(!(e>=G8.e-.004))return null;
+  const ln=g+.5,o=oddsOk(fx)?mainOver(S.lodds[id],ln,false):null,x={g8:1,ln,m,o,e};
+  if(BETS.some(b=>b.fid===id&&!b.res&&+b.line===ln&&!b.h1))return{...x,z:'mine'};
+  if(st.extra)return null;if(o&&o>=G8.lo-.004&&o<=G8.hi+.004){if(!L)G85[id]={g,m};return{...x,z:'go'}}
+  return L?{...x,z:o?'gone':'look'}:null}
 const ptN=x=>x.toFixed(2).replace('.',',');
-function wtBox(fx){return ptS(fx).map(x=>{const now=x.s?' Τώρα περίπου '+ptN(x.s)+'.':'',T=ptN(x.T),bx=(c,a,t)=>'<div class="wtB '+c+'"><b>'+a+'</b><span>'+t+'</span></div>';
+function g85Box(x){const bx=(a,t)=>'<div class="wtB off"><b>'+a+'</b><span>'+t+'</span></div>';
+  if(x.z==='goal')return bx('⚽ Μπήκε το γκολ','Το σήμα του 85′ βγήκε. Αν δεν έπαιξες, άφησέ το.');
+  if(x.z==='mine')return bx('✓ Το έπαιξες','Ένα γκολ ακόμα, σήμα του 85′. Δεν χρειάζεται δεύτερο στοίχημα.');
+  if(x.z==='gone')return bx('⛔ Μην παίξεις πια','Ένα γκολ ακόμα: η τιμή είναι τώρα '+ptN(x.o)+', έξω από το '+ptN(G8.lo)+'-'+ptN(G8.hi)+'.');
+  if(x.z==='look')return bx('⏳ Περίμενε','Ένα γκολ ακόμα: η τιμή δεν φαίνεται αυτή τη στιγμή.');
+  return'<div class="wtB go big"><b>ΕΝΑ ΓΚΟΛ ΑΚΟΜΑ</b><em><i>API</i>'+ptN(x.o)+'</em><span>Over '+String(x.ln).replace('.',',')+' · προσδοκία '+ptN(x.e)+'<br>βγήκε στα '+G8.w+' από '+G8.n+' ματς</span></div>'}
+function wtBox(fx){return ptS(fx).map(x=>{if(x.g8)return g85Box(x);const now=x.s?' Τώρα περίπου '+ptN(x.s)+'.':'',T=ptN(x.T),bx=(c,a,t)=>'<div class="wtB '+c+'"><b>'+a+'</b><span>'+t+'</span></div>';
   if(x.z==='go')return'<div class="wtB go big"><b>ΠΑΙΞΕ ΤΩΡΑ</b><em><i>περίπου</i>'+ptN(x.s)+'</em><span>'+x.tx+'<br>από '+T+', ως το '+x.b+'′</span></div>';
   if(x.z==='goal')return bx('off','⚽ Μπήκε το γκολ',x.tx+': αν δεν έπαιξες, άφησέ το.');
   if(x.z==='mine')return bx('off','✓ Το έπαιξες',x.tx+'. Δεν χρειάζεται δεύτερο στοίχημα.');
@@ -852,8 +867,8 @@ function wtBox(fx){return ptS(fx).map(x=>{const now=x.s?' Τώρα περίπο�
   return bx('wait','👀 Κοίτα το Sporttip',x.tx+': παίξε αν δεις '+T+' ή πάνω, ως το '+x.b+'′.')}).join('')}
 /* v559: the same «ΠΑΙΞΕ ΤΩΡΑ» at the top of every tab, under the guard line; tap opens the match */
 function ptBar(){try{const an=document.getElementById('gdB')||document.querySelector('header');let el=document.getElementById('ptB');if(!el){el=document.createElement('div');el.id='ptB';el.onclick=e=>{const b=e.target.closest('[data-pt]');if(b)openMatch(+b.dataset.pt)}}if(el.previousElementSibling!==an)an.insertAdjacentElement('afterend',el);
-  const L=tab==='set'?[]:(S.live||[]).flatMap(f=>ptS(f).filter(x=>x.z==='go').map(x=>({f,x})));el.innerHTML=L.slice(0,3).map(({f,x})=>'<button type="button" data-pt="'+f.fixture.id+'"><span class="ptM"><b>ΠΑΙΞΕ ΤΩΡΑ</b><span>'+esc(f.teams.home.name)+' – '+esc(f.teams.away.name)+' · '+x.m+'′</span><span>'+x.tx+' · από '+ptN(x.T)+'</span></span><em><i>περίπου</i>'+ptN(x.s)+'</em></button>').join('')}catch(_){}}
-function rbOnBox(fx,big){const SK=sgK(),L=rbOn(fx).filter(x=>SK.includes(x.k));/* v288: the strategy-bank robot is not counted as a robot; it gets its own line «παίξε N» */let W=null;if(SK.includes('z21'))try{const h=fx.teams.home.name,a=fx.teams.away.name,ko=+new Date(fx.fixture.date)||0;W=((BOT&&BOT.z21&&BOT.z21.bets)||[]).find(b=>b.res!=='V'&&b.h===h&&b.a===a&&(!ko||(b.t>ko-3*3600e3&&b.t<ko+4*3600e3)))||null}catch(_){}if(!L.length&&!W)return'';const ss=fx.fixture.status?.short,fin=['FT','AET','PEN','AWD','WO','ABD','CANC','ET','BT','P'].includes(ss),g=(fx.goals.home??0)+(fx.goals.away??0);
+  const L=tab==='set'?[]:(S.live||[]).flatMap(f=>ptS(f).filter(x=>x.z==='go').map(x=>({f,x})));el.innerHTML=L.slice(0,3).map(({f,x})=>x.g8?'<button type="button" data-pt="'+f.fixture.id+'"><span class="ptM"><b>ΕΝΑ ΓΚΟΛ ΑΚΟΜΑ</b><span>'+esc(f.teams.home.name)+' – '+esc(f.teams.away.name)+' · '+x.m+'′</span><span>Over '+String(x.ln).replace('.',',')+' · προσδοκία '+ptN(x.e)+'</span></span><em><i>API</i>'+ptN(x.o)+'</em></button>':'<button type="button" data-pt="'+f.fixture.id+'"><span class="ptM"><b>ΠΑΙΞΕ ΤΩΡΑ</b><span>'+esc(f.teams.home.name)+' – '+esc(f.teams.away.name)+' · '+x.m+'′</span><span>'+x.tx+' · από '+ptN(x.T)+'</span></span><em><i>περίπου</i>'+ptN(x.s)+'</em></button>').join('')}catch(_){}}
+function rbOnBox(fx,big){const SK=sgK(),L=rbOn(fx).filter(x=>SK.includes(x.k));/* v288: the strategy-bank robot is not counted as a robot; it gets its own line «παίξε N» */let W=null;if(SK.includes('z21'))try{const h=fx.teams.home.name,a=fx.teams.away.name,ko=+new Date(fx.fixture.date)||0;W=((BOT&&BOT.z21&&BOT.z21.bets)||[]).find(b=>b.res!=='V'&&b.h===h&&b.a===a&&(!ko||(b.t>ko-3*3600e3&&b.t<ko+4*3600e3)))||null}catch(_){}if(!L.length&&!W){const w=wtBox(fx);return w?'<div class="rbo2'+(big?' big':'')+'">'+w+'</div>':''}const ss=fx.fixture.status?.short,fin=['FT','AET','PEN','AWD','WO','ABD','CANC','ET','BT','P'].includes(ss),g=(fx.goals.home??0)+(fx.goals.away??0);
   const n=x=>String(x).replace('.',','),eu=x=>'€'+(Math.round(x*100)/100).toFixed(2).replace(/\.00$/,'').replace('.',',');
   const row=({k,nm,b,sh})=>{let r=b.res;if(!r&&k!=='z3'&&k!=='z28'&&b.line!=null&&g>b.line&&((k!=='z2'&&k!=='x15'&&!b.h1)||ss==='1H'))r='W';
     const st=r==='W'?'<b class="rw">✅ κέρδισε</b>':r==='L'?'<b class="rl">❌ έχασε</b>':(fin||((k==='z2'||k==='x15'||b.h1)&&ss&&ss!=='1H'&&ss!=='NS'))?'<b class="rt">⏳ τέλος</b>':'<b class="rp'+(blkOn(b,k==='z2'||k==='x15')?'':' nb')+'">● παίζει</b>';
