@@ -1,8 +1,10 @@
 // The only robot since 2026-12-28 (v573): one more goal from 85' to the end, added time included (v575).
 // The rule itself is g85S() in index.html, so the robot and the sign on the phone can never differ. Virtual bets of 1 unit, one per match, no notifications.
 // v579: it also notes, once for every match that reaches 85', what the brain (brain85 in index.html) says and what happened, so that the brain can be judged and fitted again: totals in r85.json (brS), every match in r85-brain.jsonl.
-// API use: one call a minute for the live scores; odds only while a match is close to 85'. Nothing else is collected.
-// Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, rec/, hist/) are only kept, never written.
+// v581 (user, 2026-12-28): after the bets, collect() notes every minute the statistics, prices, cards and substitutions of every live match, from the first minute to the end. It places no bets and changes none.
+//   bot-data/live.json: the matches being played now, read by the app for its indices, momentum and graph. bot-data/rec/<Zurich date>.jsonl and rec/results-YYYY-MM.jsonl: the archive for fitting the brain, in the format of the old recorder.
+// API use: the live scores once a minute; while matches are live also their statistics (one call for 20 matches) and the live odds; the pre-match odds once per match.
+// Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, hist/) are only kept, never written.
 // The API key comes only from the API_FOOTBALL_KEY secret and is never written to disk.
 import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -47,10 +49,45 @@ async function step85(R){
   return{live:live.length,near:near.length};
 }
 
+// Also runs inside the app's script, after step85 in the same minute (S.live is fresh). L = the content of live.json: {v,t,M:{fixture id:{t0 first seen,o 1 when the match row is written,R rows}}}
+async function collect(L){
+  const now=Date.now(),rows=[],results=[],M=L.M=L.M||{},r3=v=>v==null||!isFinite(v)?null:+(+v).toFixed(3),FIN=['FT','AET','PEN','CANC','ABD','AWD','WO','PST'];
+  const has=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null),ids=S.live.map(f=>f.fixture.id),gone=Object.keys(M).map(Number).filter(id=>!ids.includes(id)),ask=ids.concat(gone),D=new Map();
+  for(let i=0;i<ask.length;i+=20)try{for(const d of await api('/fixtures?ids='+ask.slice(i,i+20).join('-'))||[])D.set(d.fixture.id,d)}catch(e){console.log('statistics failed',e.message)}
+  if(ids.length&&!(S.lot&&now-S.lot<6e4))try{const lo=await api('/odds/live');S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x);S.lot=now}catch(e){console.log('live odds failed',e.message)}
+  const red=(ev,t)=>ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')&&e.team&&e.team.id===t).length,sub=(ev,t)=>ev.filter(e=>/^subst/i.test(e.type||'')&&e.team&&e.team.id===t).length;
+  const over=(od,h1)=>{const out=[];for(const bt of od||[]){const n=bt.name||'';if(h1!==/(1st|first) *half/i.test(n)||!/over.?under/i.test(n)||/team|home|away|corner|card|asian|handicap|2nd|second/i.test(n))continue;
+    for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const hc=parseFloat(v.handicap!=null&&v.handicap!==''?v.handicap:String(v.value).replace(/[^0-9.]/g,'')),o=parseFloat(v.odd);if(hc>=0&&o>1)out.push([hc,o])}}return out.sort((a,b)=>a[0]-b[0]).slice(0,6)};
+  const cs=x=>({sh:x.sh,sot:x.sot,cor:x.cor,box:x.box,xg:x.xg,pos:x.all['Ball Possession']??null,pas:x.all['Total passes']??null,fou:x.all.Fouls??null});
+  let q=0;
+  for(const f of S.live){
+    const id=f.fixture.id,c=M[id]=M[id]||{t0:now,R:[]};
+    // the pre-match odds of a match are read once; at most 15 matches a minute, so that a busy start does not delay the round
+    if(!c.o&&q<15){q++;try{const od=await oddsFor(f);let o=null;try{o=predict(f,false).o}catch(e){}
+      rows.push({k:'m',id,t:now,lg:f.league.id,lgn:f.league.country+' · '+f.league.name,se:f.league.season,ko:f.fixture.date,h:[f.teams.home.id,f.teams.home.name],a:[f.teams.away.id,f.teams.away.name],lH:o?r3(o.lH):null,lA:o?r3(o.lA):null,pO:od?r3(od.pO):null,tot:od?od.tot:null,mw:od&&od.mw?[od.mw.h,od.mw.a]:null});c.o=1}catch(e){console.log('match row failed',id,e.message)}}
+    const d=D.get(id);if(!d||FIN.includes(d.fixture.status.short))continue;
+    const st=d.fixture.status,ev=d.events||[],h=d.teams.home.id,a=d.teams.away.id,s=statsOf(d);
+    if(s){const x={m:minOf(st),hf:st.short==='1H'?1:2,t:now,h:s.h,a:s.a},p=c.R[c.R.length-1];if(p&&p[0]===x.m&&p[1]===x.hf)c.R.pop();
+      // a match without statistics keeps one row, so that the app can say so. Older than 25 minutes: every second minute is enough for the graph
+      if(!has(s.h)&&!has(s.a))c.R=[];c.R.push(recPack(x));let k=null;c.R=c.R.filter(z=>{if(k&&k[1]===z[1]&&now/1000-z[2]>1500&&z[0]-k[0]<2)return false;k=z;return true})}
+    if(st.short==='HT')continue;
+    const row={k:'s',id,t:now,m:st.elapsed||0,ex:st.extra||null,st:st.short,g:[d.goals.home??0,d.goals.away??0],rc:[red(ev,h),red(ev,a)],sb:[sub(ev,h),sub(ev,a)],s:s&&(has(s.h)||has(s.a))?{h:cs(s.h),a:cs(s.a)}:null},od=S.lodds[id];
+    if(od){row.ov=over(od,false);if(st.short==='1H')row.o1=over(od,true);const n=row.g[0]+row.g[1];
+      for(const bt of od){const w=String(bt.name||'').toLowerCase();if(!w.includes('which team will score')||!w.includes('goal')||w.includes('corner')||w.split(' ').map(z=>parseInt(z)).find(z=>z>0)!==n+1)continue;row.ng=(bt.values||[]).map(v=>[String(v.value),parseFloat(v.odd),v.suspended?1:0]);break}
+      const z=(S.lsc||{})[id];if(z)row.os=[z.h,z.a,z.blk?1:0]}
+    rows.push(row);
+  }
+  for(const id of gone){const d=D.get(id),sh=d&&d.fixture.status.short;
+    if(!d||!FIN.includes(sh)){if(now-M[id].t0>5*36e5)delete M[id];continue}
+    const ft=d.score&&d.score.fulltime||{},ht=d.score&&d.score.halftime||{},sd=e=>e.team&&e.team.id===d.teams.home.id?'h':'a',ev=d.events||[];
+    results.push({k:'r',id,t:now,st:sh,ht:[ht.home??null,ht.away??null],ft:[ft.home??d.goals.home,ft.away??d.goals.away],g:ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e),/own/i.test(e.detail||'')?'og':/pen/i.test(e.detail||'')?'p':'']),rc:ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e)]),x1:d.fixture.status.extra||null});delete M[id]}
+  L.v=1;L.t=now;return{rows,results,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
+}
+
 export function build85(html){
   const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i),tail='render();schedule();cycle(true);',src=html.slice(i+8,j);
   if(i<0||j<0||src.split(tail).length!==2)throw new Error('app trailer not found');
-  return src.replace(tail,()=>'globalThis.__r85='+step85.toString()+';');
+  return src.replace(tail,()=>'globalThis.__r85='+step85.toString()+';globalThis.__rec='+collect.toString()+';');
 }
 
 async function main(){
@@ -72,14 +109,27 @@ async function main(){
   ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
   vm.runInContext(build85(fs.readFileSync(path.join(ROOT,'index.html'),'utf8')),ctx);
+  const saveState=()=>{const keep={};for(const k of ['leagues','odds','teams2','sct'])if(store[k]!=null)keep[k]=store[k];
+    // the collector reads the odds of every match: only those of the last 12 hours are kept
+    if(keep.odds)try{const o=JSON.parse(keep.odds);for(const k in o)if(Date.now()-o[k].t>432e5)delete o[k];keep.odds=JSON.stringify(o)}catch(e){}
+    const txt=JSON.stringify(keep);if(!fs.existsSync(stF)||fs.readFileSync(stF,'utf8')!==txt)fs.writeFileSync(stF,txt)};
   const sig=()=>JSON.stringify([R.bets,R.br||[],R.brS||null]),before=sig();let info;
   try{info=await ctx.__r85(R)}finally{
     // bets that were already placed are saved even when a later call fails
     const done=R.done||[];delete R.done;if(done.length)fs.appendFileSync(path.join(DATA,'r85-brain.jsonl'),done.map(b=>JSON.stringify(b)).join('\n')+'\n');
     if(sig()!==before||(info&&Date.now()-R.updated>4*6e4)){if(info)R.updated=Date.now();fs.writeFileSync(outF,JSON.stringify(R))}
-    const keep={};for(const k of ['leagues','odds','teams2','sct'])if(store[k]!=null)keep[k]=store[k];
-    const txt=JSON.stringify(keep);if(!fs.existsSync(stF)||fs.readFileSync(stF,'utf8')!==txt)fs.writeFileSync(stF,txt)}
+    saveState()}
   const D=R.bets.filter(b=>b.res==='W'||b.res==='L');
   console.log(`85+ robot: live ${info.live}, near 85' ${info.near}, bets ${R.bets.length}, open ${R.bets.filter(b=>!b.res).length}, won ${D.filter(b=>b.res==='W').length} of ${D.length}`);
+  // the bets are already saved: a failure or a slow answer here can only lose one minute of the collection
+  let slow;try{
+    const lvF=path.join(DATA,'live.json'),RD=path.join(DATA,'rec');let L={v:1,t:0,M:{}};try{if(fs.existsSync(lvF))L=JSON.parse(fs.readFileSync(lvF,'utf8'))}catch(e){console.log('live.json unreadable, starting clean:',e.message)}
+    if(!info.live&&!Object.keys(L.M||{}).length)return;
+    const c=await Promise.race([ctx.__rec(L),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
+    if(!c){console.log('collector: no answer in 40 seconds');process.exit(0)}
+    const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),add=(f,a)=>{if(a.length)fs.appendFileSync(path.join(RD,f),a.map(x=>JSON.stringify(x)).join('\n')+'\n')};
+    fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));add(day+'.jsonl',c.rows);add('results-'+day.slice(0,7)+'.jsonl',c.results);saveState();
+    console.log(`collector: ${c.n} live, ${c.st} with statistics, ${c.rows.length} rows, ${c.results.length} finished`);
+  }catch(e){console.log('collector failed:',e.message)}finally{clearTimeout(slow)}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();
