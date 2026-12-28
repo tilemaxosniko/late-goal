@@ -1,4 +1,5 @@
 name: Virtual betting robot
+# Since v573 (user, 2026-12-28) only the 85+ robot runs. The old robots (bot/run.mjs) are switched off; their code and data stay in the repository and in bot-data.
 # GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks every minute (Ultra plan, 75,000 calls/day).
 on:
   schedule:
@@ -26,7 +27,6 @@ jobs:
       - name: Run robot every minute for ~30 minutes
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TZ: Europe/Zurich
         run: |
           cd bot-data
@@ -36,7 +36,7 @@ jobs:
           end=$(( $(date +%s) + 29*60 ))
           while :; do
             t0=$(date +%s)
-            node bot/run.mjs || echo "run failed"
+            node bot/r85.mjs || echo "run failed"
             # guard.yml also pushes guard.json to bot-data: rebase on it before pushing, else every later push is rejected and the run's data is lost
             ( cd bot-data && git add -A && { git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
             gap=60
@@ -49,11 +49,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # keep going for good: after the test weeks betting is closed but the recorder keeps the live archive for the Monday training
           gh workflow run bot.yml --repo ${{ github.repository }} --ref main || echo "could not queue next run"
-          # GitHub's Monday schedules can be skipped: start any Monday job that has not run yet today (history 01:00+, top 300 02:00+, training 03:00+ UTC)
-          if [ $(date -u +%u) = 1 ]; then h=$(date -u +%H); d=$(date -u +%F)
-            for w in history.yml:01 top300.yml:02 ai-train.yml:03; do f=${w%%:*}; s=${w##*:}
-              if [ "$h" -ge "$s" ]; then n=$(gh api "repos/${{ github.repository }}/actions/workflows/$f/runs?created=%3E%3D$d" --jq .total_count 2>/dev/null || echo 1)
-                if [ "$n" = 0 ]; then gh workflow run $f --repo ${{ github.repository }} --ref main || true; fi; fi; done; fi
           exit 0

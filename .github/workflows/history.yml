@@ -2,8 +2,7 @@ name: Historical matches (training data)
 # Collects finished matches of the Sporttip leagues (3 past seasons + current) into bot-data/hist for model training.
 # Every Monday it only adds the new matches of the current season. No change to the app.
 on:
-  schedule:
-    - cron: '47 1 * * 1'
+  # weekly schedule switched off on 2026-12-28 (user): nothing is collected any more. It can still be started by hand
   workflow_dispatch: {}
 permissions:
   contents: write
