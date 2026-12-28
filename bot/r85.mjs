@@ -1,4 +1,4 @@
-// The only robot since 2026-12-28 (v573): one more goal from 85' to 90'.
+// The only robot since 2026-12-28 (v573): one more goal from 85' to the end, added time included (v575).
 // The rule itself is g85S() in index.html, so the robot and the sign on the phone can never differ. Virtual bets of 1 unit, one per match, no notifications.
 // API use: one call a minute for the live scores; odds only while a match is close to 85'. Nothing else is collected.
 // Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, rec/, hist/) are only kept, never written.
@@ -12,14 +12,15 @@ async function step85(R){
   await loadLeagues(false);
   const A=active(),all=await api('/fixtures?live=all'),live=all.filter(f=>A.has(f.league.id));
   S.live=live;sctUpd(live);
-  const near=live.filter(f=>f.fixture.status.short==='2H'&&!f.fixture.status.extra&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&!R.bets.some(b=>b.id===f.fixture.id));
+  const near=live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&!R.bets.some(b=>b.id===f.fixture.id));
   if(near.length){
     S.lodds={};S.lsc={};for(const x of await api('/odds/live')||[])loddsPut(x);S.lot=Date.now();
     for(const f of near){
-      const o=mainOver(S.lodds[f.fixture.id],goals(f)+.5,false);if(!(o>=G8.lo-.004&&o<=G8.hi+.004))continue;
-      try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
       const x=g85S(f,f.fixture.status.elapsed||0,goals(f));if(!x||x.z!=='go')continue;
-      R.bets.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,sc:score(f),line:x.ln,odd:x.o,e:+(+x.e).toFixed(2),res:null});
+      // the expectation is only noted next to the bet, it does not decide
+      try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
+      const e=lamOf(f);
+      R.bets.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,ex:f.fixture.status.extra||0,sc:score(f),line:x.ln,odd:x.o,e:e?+(+e).toFixed(2):null,res:null});
     }
   }
   // a win counts two minutes after the goal, because a goal can still be cancelled; at the final whistle the final score decides
