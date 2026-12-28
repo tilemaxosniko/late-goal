@@ -81,6 +81,9 @@ async function collect(L){
       // v584: the momentum of the last 15 minutes against the normal one, so that the notebook can judge it too
       let mo=null;try{const q=tkMo(f);if(q)mo=+q.r.toFixed(2)}catch(e){}
       c.x=[y.m,y.ex,f.goals.home||0,f.goals.away||0,r3(y.p),y.o,y.lam==null?null:+y.lam.toFixed(2),+y.ph.toFixed(2),y.rd,ix,df('sot'),df('cor'),sum(z,'xg')==null?null:+sum(z,'xg').toFixed(1),ri,mo]}}catch(e){console.log('experience note failed',id,e.message)}
+    // v591: the price of one more goal, one entry a minute from 46' on, for the graph of the match page; 0 = no price, locked, or still at the old score
+    if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];
+      if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
     if(st.short==='HT')continue;
     const row={k:'s',id,t:now,m:st.elapsed||0,ex:st.extra||null,st:st.short,g:[d.goals.home??0,d.goals.away??0],rc:[red(ev,h),red(ev,a)],sb:[sub(ev,h),sub(ev,a)],s:s&&(has(s.h)||has(s.a))?{h:cs(s.h),a:cs(s.a)}:null},od=S.lodds[id];
     if(od){row.ov=over(od,false);if(st.short==='1H')row.o1=over(od,true);const n=row.g[0]+row.g[1];
@@ -97,7 +100,7 @@ async function collect(L){
       const l=X.L[d.league.id]=X.L[d.league.id]||[0,0];l[0]++;l[1]+=y;X.n0++;X.g0+=y;if(x[6]!=null){const k=expKey(x[2]-x[3],x[7],expBin(x[6])),q=X.G[k]=X.G[k]||[0,0];q[0]++;q[1]+=y;X.n1++}X.t=now}
     // the row nearest to each quarter and the last one of each half
     const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,65,75,80,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
-    if(Q.size)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z))};
+    if(Q.size||M[id].P)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P};
     delete M[id]}
   L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
 }
