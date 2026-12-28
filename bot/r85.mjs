@@ -97,8 +97,8 @@ async function collect(L){
     // v591: the price of one more goal, one entry a minute from 46' on, for the graph of the match page; 0 = no price, locked, or still at the old score
     if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];
       if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
-    // v596: the same in the first half from 15' on, for the graph of 30' to half-time
-    if(st.short==='1H'&&(st.elapsed||0)>=15){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,true)||0,m=minOf(st),P=c.A=c.A||[],w=P[P.length-1];
+    // v596: the same in the first half, from the first minute and at every score (v597)
+    if(st.short==='1H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,true)||0,m=minOf(st),P=c.A=c.A||[],w=P[P.length-1];
       if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
     if(st.short==='HT')continue;
     const row={k:'s',id,t:now,m:st.elapsed||0,ex:st.extra||null,st:st.short,g:[d.goals.home??0,d.goals.away??0],rc:[red(ev,h),red(ev,a)],sb:[sub(ev,h),sub(ev,a)],s:s&&(has(s.h)||has(s.a))?{h:cs(s.h),a:cs(s.a)}:null},od=S.lodds[id];
