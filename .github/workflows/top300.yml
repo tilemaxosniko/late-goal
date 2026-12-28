@@ -1,8 +1,7 @@
 name: Weekly top 300 list
 # Every Monday: recompute the "Top 300" teams (most goals 70'-90'+ per match) and publish bot-data/top300.json.
 on:
-  schedule:
-    - cron: '47 2 * * 1'
+  # weekly schedule switched off on 2026-12-28 (user): nothing is collected any more. It can still be started by hand
   workflow_dispatch: {}
 permissions:
   contents: write
