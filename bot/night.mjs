@@ -23,7 +23,7 @@ export function fit(X,y){const k=X[0].length;let b=Array(k).fill(0);b[0]=-1;
 
 // one match -> [id, kick-off, league, expectation, favourite, goals of the 90 minutes, [[minute 80-95, goals, difference, red card, chance from the next-goal prices, price of one more goal]...]]
 export function matchRow(m,pm,r,S){const T=r.ft[0]+r.ft[1],mw=m.mw||pm,ph=mw&&mw[0]>1&&(mw[2]??mw[1])>1?(1/mw[0]-1/(mw[2]??mw[1]))/1.06:0,lam=m.tot||(m.lH||0)+(m.lA||0)||null,seen=new Set(),R=[];
-  for(const x of S.sort((a,b)=>a.t-b.t)){if(x.m<80)continue;const mm=x.ex?90+Math.min(x.ex,6):x.m,g=x.g[0]+x.g[1];if(mm>95||seen.has(mm)||g>T)continue;seen.add(mm);
+  for(const x of S.sort((a,b)=>a.t-b.t)){if(x.m<80)continue;const kd=(x.t-Date.parse(m.ko))/6e4;if(x.m>=90&&kd>40&&kd<75)continue;/* v595: half-time that the API called 90+1, see htFix in index.html */const mm=x.ex?90+Math.min(x.ex,6):x.m,g=x.g[0]+x.g[1];if(mm>95||seen.has(mm)||g>T)continue;seen.add(mm);
     let nx=null,o=null;const z=x.os;if(!(z&&(z[2]||z[0]!=null&&(z[0]!==x.g[0]||z[1]!==x.g[1])))){o=((x.ov||[]).find(q=>q[0]===g+.5)||[])[1]||null;const A=(x.ng||[]).filter(a=>Array.isArray(a)&&a[1]>1),n=A.find(a=>a[0]==='No goal'&&!a[2]);if(n&&A.length===3)nx=+(1-(1/n[1])/A.reduce((s,a)=>s+1/a[1],0)).toFixed(4)}
     R.push([mm,g,x.g[0]-x.g[1],(x.rc||[]).some(v=>v)?1:0,nx,o])}
   return R.length?[m.id,Math.round(Date.parse(m.ko)/1e3),m.lg,lam&&+lam.toFixed(2),+ph.toFixed(3),T,R]:null}

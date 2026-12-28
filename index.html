@@ -512,8 +512,10 @@ async function api(path){
   const j=await r.json();
   const lim=r.headers.get('x-ratelimit-requests-remaining');if(lim)S.used=lim;
   const e=j.errors&&(Array.isArray(j.errors)?j.errors[0]:Object.values(j.errors)[0]);if(e)throw new Error(e);
-  return j.response||[];
+  const z=j.response||[];if(path.startsWith('/fixtures?'))z.forEach(htFix);return z;
 }
+/* v595: at half-time the API sometimes says «90+1, second half» for a minute (28/12 Maritimo - Braga, 13/12 once: 2 of about 1,000 matches). The real 90' comes 105 minutes after the kick-off, so between 40 and 75 minutes after it this is still half-time: without this the sign, the robot and the brain would take it for the end of the match. */
+function htFix(f){const x=f&&f.fixture,s=x&&x.status;if(!s||s.short!=='2H'||!(s.elapsed>=90)||!x.timestamp)return;const m=Date.now()/6e4-x.timestamp/60;if(m>40&&m<75)x.status={...s,short:'HT',long:'Halftime',elapsed:45,extra:null}}
 function setErr(m){$('err').innerHTML=m?`<div class="err">${esc(m)}</div>`:''}
 // Sporttip (Swisslos) football offer, from the user's list (2026-12-06). [API-Football league id, country as the API names it]; country is checked so a wrong id is ignored.
 const SPT=`England:39,40,41,42,45,48,528;Germany:78,79,80,81,529;Spain:140,141,143,556;Italy:135,136,137,547;France:61,62,66,526;Austria:218,219,220;Netherlands:88,89,90;Portugal:94,95,96;Belgium:144,145,147;Scotland:179,180,181,185;Turkey:203,204,206;Greece:197,199;Cyprus:318;Sweden:113,114;Norway:103,104;Denmark:119,120;Finland:244;Poland:106;Czech-Republic:345;Croatia:210;Serbia:286;Romania:283;Bulgaria:172;Hungary:271;Slovakia:332;Slovenia:373;Ukraine:333;Georgia:327;Ireland:357;Northern-Ireland:408;Wales:110;World:2,3,848,531,525,14,1,4,5,9,6,10,666,16,13,11,17;USA:253,257;Mexico:262;Brazil:71,72,73;Argentina:128,130;Chile:265;Colombia:239;Uruguay:268;Japan:98,99;South-Korea:292;Australia:188;Saudi-Arabia:307;Israel:383;Switzerland:207,208`.split(';').map(x=>x.split(':')).flatMap(([c,ids])=>ids.split(',').map(i=>[+i,c]));

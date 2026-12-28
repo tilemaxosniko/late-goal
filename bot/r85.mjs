@@ -141,6 +141,8 @@ async function main(){
     if(keep.odds)try{const o=JSON.parse(keep.odds);for(const k in o)if(Date.now()-o[k].t>432e5)delete o[k];keep.odds=JSON.stringify(o)}catch(e){}
     const txt=JSON.stringify(keep);if(!fs.existsSync(stF)||fs.readFileSync(stF,'utf8')!==txt)fs.writeFileSync(stF,txt)};
   const sig=()=>JSON.stringify([R.bets,R.br||[],R.brS||null]),before=sig();let info;
+  // v595: Maritimo - Braga (28/12) was judged at half-time, when the API said 90+1 (see htFix in index.html). Its place takes, once, what the brain said at the real 80', kept in exp.json: 37%, no goal after it
+  if(R.brS&&!R.fx1){const c=R.brS,b=c.b,r=v=>+v.toFixed(3);R.fx1=1;c.w--;c.p=r(c.p-.48+.369);c.u=r(c.u-.145+.414);b[2][0]--;b[2][1]--;b[2][2]=r(b[2][2]-.48);b[1][0]++;b[1][2]=r(b[1][2]+.369)}
   try{info=await ctx.__r85(R)}finally{
     // bets that were already placed are saved even when a later call fails
     const done=R.done||[];delete R.done;if(done.length)fs.appendFileSync(path.join(DATA,'r85-brain.jsonl'),done.map(b=>JSON.stringify(b)).join('\n')+'\n');
