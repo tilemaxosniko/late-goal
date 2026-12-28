@@ -108,7 +108,7 @@ async function collect(L){
 export function build85(html){
   const i=html.lastIndexOf('<script>\n{'),j=html.indexOf('</script>',i),tail='render();schedule();cycle(true);',src=html.slice(i+8,j);
   if(i<0||j<0||src.split(tail).length!==2)throw new Error('app trailer not found');
-  return src.replace(tail,()=>'globalThis.__r85='+step85.toString()+';globalThis.__rec='+collect.toString()+';globalThis.__exp=x=>{EXP=x};');
+  return src.replace(tail,()=>'globalThis.__r85='+step85.toString()+';globalThis.__rec='+collect.toString()+';globalThis.__exp=x=>{EXP=x;expB()};');
 }
 
 async function main(){

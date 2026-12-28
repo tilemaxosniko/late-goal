@@ -24,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Night lesson of the brain (once a night, first run after 23:30 Zurich time)
+        # reads only what the collector wrote; the robot goes on even when the lesson fails
+        run: timeout 180 node bot/night.mjs || echo "night lesson failed"
       - name: Run robot every minute for ~30 minutes
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
