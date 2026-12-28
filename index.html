@@ -878,8 +878,9 @@ function g85S(fx,m,g){const id=fx.fixture.id,st=fx.fixture.status||{};if(st.shor
   if(o&&o<=G8.hi+.004){if(!L)G85[id]={g,m};return{...x,z:'go'}}
   return L?{...x,z:o?'gone':'look'}:null}
 /* v596 (user 2026-12-28 22:03: «να στήσουμε την ίδια κατάσταση όπως στο 80′ και στο 30′ … ένα γκολ μέχρι τέλος ημιχρόνου, με σκορ 0:0», «καρμπόν όπως στα 80′»): one goal from 30' to half-time at 0-0, API price of the first half Over 0.5 up to 2.20, with at least G3.sot shots on target of both teams together.
-   Recorder 8-28/12, first minute from 30' on with that price: all 100 of 208, 48%, needed 50%; with 2+ shots on target 52 of 90, 58%; with 0-1 31 of 77, 40%. The price passes 2.20 at about 31', so it is a sign of one or two minutes. Robot: R85.b30, like that of 80' it keeps the score without money. Judged after 30 matches. */
-const G3={a:30,hi:2.2,sot:2,w:52,n:90,lw:31,ln:77,need:50},G30={};
+   Recorder 8-28/12, first minute from 30' on with that price: all 100 of 208, 48%, needed 50%; with 2+ shots on target 52 of 90, 58%; with 0-1 31 of 77, 40%. The price passes 2.20 at about 31', so it is a sign of one or two minutes. Robot: R85.b30, like that of 80' it keeps the score without money. Judged after 30 matches. 
+   User 22:15: «2.40 ανώτερη απόδοση»: the highest price is 2.40 here (80' stays at 2.20). With 2+ shots on target, by highest price: 2.00 19 of 37; 2.20 53 of 94, 56%, needed 50; 2.40 82 of 146, 56%, needed 47 (halves 53/60%); 2.75 94 of 195, 48%, needed 45. With 0-1 shots up to 2.40 53 of 130, 41%. The price stays inside for about 3 minutes. */
+const G3={a:30,hi:2.4,sot:2,w:82,n:146,lw:53,ln:130,need:47},G30={};
 const is30=fx=>fx.fixture.status.short==='1H'&&!(fx.goals.home||0)&&!(fx.goals.away||0);
 function sot30(fx){const R=tkRows(fx).filter(r=>(r.hf||1)===1),z=R[R.length-1];return z?(z.h&&z.h.sot||0)+(z.a&&z.a.sot||0):null}
 function g30S(fx){const id=fx.fixture.id,st=fx.fixture.status||{},m=st.elapsed||0;if(st.short!=='1H'||m<G3.a)return null;const L=G30[id];if(!is30(fx))return L?{g8:1,h1:1,z:'goal',m}:null;
@@ -1166,7 +1167,7 @@ function pxBox(fx){const s=fx.fixture.status.short,h1=is30(fx)&&(fx.fixture.stat
   const t={low:'<b>Κρατιέται χαμηλά.</b> Η αγορά περιμένει γκολ πιο πολύ από το συνηθισμένο.',up:'<b>Ανεβαίνει γρήγορα.</b> Η αγορά περιμένει γκολ λιγότερο από το συνηθισμένο.',mid:'<b>Κινείται κανονικά.</b> Ανεβαίνει όσο περνά ο χρόνος, τίποτα το ιδιαίτερο.'}[x.k]||'Θέλω λίγα λεπτά ακόμα με το ίδιο σκορ για να πω πώς κινείται.';
   const f=!h1&&x.e[0]>=78&&x.k?'<p class="q">Σε παλιά ματς στο 80′ με 85′, όταν η τιμή '+{low:'κρατιόταν χαμηλά, μπήκε γκολ στα 45',up:'ανέβαινε γρήγορα, μπήκε γκολ μόνο στα 27',mid:'κινιόταν κανονικά, μπήκε γκολ στα 37'}[x.k]+' από 100.</p>':'';
   return hd(C,ln+(x.lock?', κλειδωμένη τώρα':''),ptN(x.e[2]))+svg+'<div class="pxt"><div><b>'+(x.w?ptN(x.w[2]):'–')+'</b><small>'+(x.w?'πριν '+(x.e[0]-x.w[0])+'′':'πριν 5′')+'</small></div><div><b>'+(x.span>=3?ptN(x.usual):'–')+'</b><small>συνήθως τώρα</small></div><div><b>'+(x.low?x.low+'′':'–')+'</b><small>μένει χαμηλά</small></div></div><p>'+t+'</p>'+f+pxLg(h1)+'</div>'}
-const pxLg=h1=>'<p class="q"><i class="pxk"></i>η συνηθισμένη πορεία, αν δεν μπει γκολ<br><i class="pxk z"></i>η ζώνη μας, από το '+(h1?G3.a:G8.a)+'′ ως '+ptN(G8.hi)+'</p>',pxTry=fx=>{try{return pxBox(fx)}catch(_){return''}};
+const pxLg=h1=>'<p class="q"><i class="pxk"></i>η συνηθισμένη πορεία, αν δεν μπει γκολ<br><i class="pxk z"></i>η ζώνη μας, από το '+(h1?G3.a:G8.a)+'′ ως '+ptN((h1?G3:G8).hi)+'</p>',pxTry=fx=>{try{return pxBox(fx)}catch(_){return''}};
 function tkCard(fx){try{expLoad();recLoad();r85Load();const s=fx.fixture.status.short;if(tkFin(s))doneLoad();const L=tkSay(fx);if(!L.length)return'';const x=late85(fx),c=x?brC(x):'',O=tkOp(fx),F=tkFeel(fx),Fl=(t,A,k)=>A.length?'<div class="tkf '+k+'"><b>'+t+'</b>'+A.map(q=>'<span>'+esc(q)+'</span>').join('')+'</div>':'',N=tkNotes(fx).filter(n=>n.t).reverse(),on=TKV.id===fx.fixture.id;tkTick(fx);
   return'<div class="br8 tk '+c+'"><div class="brh">🧠 Ο εγκέφαλος'+(tkOn(s)?'<span class="tkl"><i></i>παρακολουθεί</span>':'<span>'+(tkFin(s)?'τελείωσε':'περιμένει τη σέντρα')+'</span>')+'</div>'
     +pxStrip(fx)+(O?'<div class="tko '+O.c+'"><small>Η γνώμη μου</small><b>'+O.t+'</b><span>'+esc(O.b)+'</span></div>':'')+tkPushBox(fx)+pxTry(fx)+'<div class="tkb">'+L.map(t=>esc(t)).join(' ')+'</div>'+tkListBox(fx,tkList(fx))+Fl('Με ενθαρρύνει',F.up,'up')+Fl('Με φοβίζει',F.dn,'dn')+'<button type="button" class="tkv'+(on?' on':'')+'" data-tkv="1">'+(on?'🔇 Σταμάτα τη φωνή':'🔊 Πες το μου')+'</button>'+(x?brBody(fx,x):'')
@@ -1182,7 +1183,7 @@ function g85Box(x){const bx=(a,t)=>'<div class="wtB off"><b>'+a+'</b><span>'+t+'
   const U=x.h1?'Γκολ ως το ημίχρονο':'Ένα γκολ ακόμα';
   if(x.z==='goal')return bx('⚽ Μπήκε το γκολ','Το σήμα του '+(x.h1?30:80)+'′ βγήκε. Αν δεν έπαιξες, άφησέ το.');
   if(x.z==='mine')return bx('✓ Το έπαιξες',U+', σήμα του '+(x.h1?30:80)+'′. Δεν χρειάζεται δεύτερο στοίχημα.');
-  if(x.z==='gone')return bx('⛔ Μην παίξεις πια',U+': η τιμή είναι τώρα '+ptN(x.o)+', πάνω από '+ptN(G8.hi)+'.');
+  if(x.z==='gone')return bx('⛔ Μην παίξεις πια',U+': η τιμή είναι τώρα '+ptN(x.o)+', πάνω από '+ptN((x.h1?G3:G8).hi)+'.');
   if(x.z==='look')return bx('⏳ Περίμενε',U+': η τιμή δεν φαίνεται αυτή τη στιγμή.');
   if(x.z==='sot')return bx('✋ Μην παίξεις',U+': η τιμή είναι '+ptN(x.o)+', αλλά '+(x.n==null?'δεν βλέπω στοιχεία για σουτ':x.n?'βλέπω μόνο '+n30(x.n):'δεν βλέπω κανένα σουτ στην εστία')+'. Θέλω '+G3.sot+'.');
   if(x.h1)return'<div class="wtB go big"><b>ΓΚΟΛ ΩΣ ΤΟ ΗΜΙΧΡΟΝΟ</b><em><i>API</i>'+ptN(x.o)+'</em><span>Over 0,5 στο α′ ημίχρονο<br>βγήκε στα '+Math.round(100*G3.w/G3.n)+' από 100, θέλει '+Math.ceil(100/x.o)+'</span></div>';
