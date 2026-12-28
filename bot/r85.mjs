@@ -19,13 +19,14 @@ async function step85(R){
   const A=active(),all=await api('/fixtures?live=all'),live=all.filter(f=>A.has(f.league.id));
   S.live=live;sctUpd(live);
   const near=live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&(!R.bets.some(b=>b.id===f.fixture.id)||!R.br.some(b=>b.id===f.fixture.id)));
-  // v596: 0-0 from 30' on, one goal before half-time (g30S in index.html), bets in R.b30
+  // v596: 0-0 from 30' on, one goal before half-time (g30S in index.html), bets in R.b30; v599: also with one goal in the score (G4), line 1.5
   const B3=R.b30=R.b30||[],n30=live.filter(f=>is30(f)&&(f.fixture.status.elapsed||0)>=G3.a&&!B3.some(b=>b.id===f.fixture.id));
   if(near.length||n30.length){S.lodds={};S.lsc={};for(const x of await api('/odds/live')||[])loddsPut(x);S.lot=Date.now()}
-  {const c=n30.filter(f=>{const o=mainOver(S.lodds[f.fixture.id],.5,true);return o&&o<=G3.hi+.004});
-    for(let i=0;i<c.length;i+=20)try{for(const d of await api('/fixtures?ids='+c.slice(i,i+20).map(f=>f.fixture.id).join('-'))||[]){const f=c.find(q=>q.fixture.id===d.fixture.id),s=statsOf(d);if(!f||!s||!is30(d))continue;
-      S.snap[d.fixture.id]=[{m:minOf(d.fixture.status),hf:1,t:now,h:s.h,a:s.a}];const x=g30S(f);delete S.snap[d.fixture.id];if(!x||x.z!=='go')continue;const e=lamOf(f);
-      B3.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,sc:'0-0',line:.5,odd:x.o,n:x.n,e:e?+(+e).toFixed(2):null,res:null})}}catch(e){console.log("30' round failed",e.message)}}
+  {const c=n30.filter(f=>{const o=pr30(f);return o&&o<=G3.hi+.004});
+    for(let i=0;i<c.length;i+=20)try{for(const d of await api('/fixtures?ids='+c.slice(i,i+20).map(f=>f.fixture.id).join('-'))||[]){const f=c.find(q=>q.fixture.id===d.fixture.id),s=statsOf(d);if(!f||!s||!is30(d)||gl30(d)!==gl30(f))continue;
+      S.snap[d.fixture.id]=[{m:minOf(d.fixture.status),hf:1,t:now,h:s.h,a:s.a}];if(gl30(f)&&sot30(f)>=G4.sot)try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
+      const x=g30S(f);delete S.snap[d.fixture.id];if(!x||x.z!=='go')continue;const e=lamOf(f);
+      B3.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,sc:score(f),line:x.ln,odd:x.o,n:x.n,e:e?+(+e).toFixed(2):null,res:null})}}catch(e){console.log("30' round failed",e.message)}}
   if(near.length){
     for(const f of near){
       const id=f.fixture.id,x=R.bets.some(b=>b.id===id)?null:g85S(f,f.fixture.status.elapsed||0,goals(f)),go=x&&x.z==='go',fresh=!R.br.some(b=>b.id===id);
@@ -49,8 +50,8 @@ async function step85(R){
   // 30': two minutes after the goal, or the score of half-time
   for(const b of op3){const f=seen.get(b.id);if(!f)continue;const s=f.fixture.status.short,ht=f.score&&f.score.halftime,has=ht&&ht.home!=null,end=(r,x)=>{b.res=r;b.rt=now;b.fs=x;delete b.gt};
     if(['CANC','ABD','AWD','WO','PST'].includes(s)&&!has){end('V',score(f));continue}
-    if(s==='1H'){if(goals(f)>0){if(!b.gt)b.gt=now;else if(now-b.gt>=120000)end('W',score(f))}else delete b.gt;continue}
-    if(s==='HT'||has){const n=has?ht.home+ht.away:goals(f);end(n>0?'W':'L',has?ht.home+'-'+ht.away:score(f))}}
+    if(s==='1H'){if(goals(f)>b.line){if(!b.gt)b.gt=now;else if(now-b.gt>=120000)end('W',score(f))}else delete b.gt;continue}
+    if(s==='HT'||has){const n=has?ht.home+ht.away:goals(f);end(n>b.line?'W':'L',has?ht.home+'-'+ht.away:score(f))}}
   // the brain is judged on the score of the 90 minutes
   for(const b of wait){const f=seen.get(b.id);if(!f)continue;const s=f.fixture.status.short,ft=f.score&&f.score.fulltime;
     if(['CANC','ABD','AWD','WO','PST'].includes(s)){b.y=-1;b.rt=now;continue}
@@ -92,8 +93,8 @@ async function collect(L){
       // v584: the momentum of the last 15 minutes against the normal one, so that the notebook can judge it too
       let mo=null;try{const q=tkMo(f);if(q)mo=+q.r.toFixed(2)}catch(e){}
       c.x=[y.m,y.ex,f.goals.home||0,f.goals.away||0,r3(y.p),y.o,y.lam==null?null:+y.lam.toFixed(2),+y.ph.toFixed(2),y.rd,ix,df('sot'),df('cor'),sum(z,'xg')==null?null:+sum(z,'xg').toFixed(1),ri,mo]}}catch(e){console.log('experience note failed',id,e.message)}
-    // v596: what the brain gives the first time a 0-0 match is at 30'-32', for the notebook of the match page; kept 48 hours
-    if(st.short==='1H'&&(st.elapsed||0)>=30&&(st.elapsed||0)<=32&&is30(f)&&is30(d)&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f)]}catch(e){console.log("30' note failed",id,e.message)}
+    // v596: what the brain gives the first time a match with 0-0 or one goal is at 30'-32', for the notebook of the match page; kept 48 hours
+    if(st.short==='1H'&&(st.elapsed||0)>=30&&(st.elapsed||0)<=32&&is30(f)&&is30(d)&&gl30(f)===gl30(d)&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f),y.g]}catch(e){console.log("30' note failed",id,e.message)}
     // v591: the price of one more goal, one entry a minute from 46' on, for the graph of the match page; 0 = no price, locked, or still at the old score
     if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];
       if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
