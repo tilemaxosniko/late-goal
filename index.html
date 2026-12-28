@@ -568,12 +568,27 @@ async function oddsFor(fx){
   const o={t:Date.now(),pO,n:ps.length,tot:pO!=null?Math.round(poisTot(pO)*100)/100:null,mw:mh.length?{h:av(mh),a:av(ma)}:null,fts,fta:fq&&fq.h&&fq.a?{h:av(fq.h),a:av(fq.a)}:null};if(o.tot==null&&c&&c.tot!=null){c.t=o.t;return c}
   S.odds[id]=o;const keys=Object.keys(S.odds);if(keys.length>3000)for(const k of keys.slice(0,1000))delete S.odds[k];LS.set('odds',S.odds);return o;
 }
+/* v586 (user 2026-12-28 14:12: a live cup match showed an expectation of 1,00). When the API has no price before kick-off, the expectation of the match is read once from the live Over prices and kept: the average of the goals still to come that makes the price nearest to 1.90 fair, divided by the share of the match still to be played.
+   Recorder 8-26/12, 940 matches that had both: from the 1st half it is on average 0.12 to 0.21 away from the price before kick-off, up to 75' 0.39. On the 40 matches without one: 3.15 against 3.13 goals scored, squared error 3.44, the team averages 5.49. */
+S.le=LS.get('le',{});
+const poisLe=(k,u)=>{if(k<0)return 0;let p=Math.exp(-u),q=p;for(let i=1;i<=k;i++){p*=u/i;q+=p}return q};
+function overEv(L,u,o){const one=l=>{const f=Math.floor(l);return l===f?(1-poisLe(f,u))*(o-1)-poisLe(f-1,u):(1-poisLe(f,u))*o-1};return(L*2)%1?(one(L-.25)+one(L+.25))/2:one(L)}
+function lamLive(fx){const id=fx.fixture.id,c=S.le[id];if(c)return c.e;const st=fx.fixture.status,m=st.elapsed||0;if(!['1H','2H'].includes(st.short)||m<1||m>75||!(S.lodds||{})[id]||!oddsOk(fx))return null;
+  const g=(fx.goals.home||0)+(fx.goals.away||0);let B=null;for(const bt of S.lodds[id]){const n=bt.name||'';if(!/over.?under/i.test(n)||/1st|first|2nd|second|half|team|home|away|corner|card|asian|handicap/i.test(n))continue;
+    for(const v of bt.values||[]){if(!/^over/i.test(String(v.value))||v.suspended)continue;const L=parseFloat(v.handicap!=null&&v.handicap!==''?v.handicap:String(v.value).replace(/[^0-9.]/g,''))-g,o=parseFloat(v.odd);if(L>=.5&&o>=1.35&&o<=2.6&&(!B||Math.abs(o-1.9)<Math.abs(B.o-1.9)))B={L,o}}}
+  if(!B)return null;let a=.02,b=9;for(let i=0;i<30;i++){const u=(a+b)/2;overEv(B.L,u,B.o*1.08)<0?a=u:b=u}
+  const t=Math.max(0,Math.min(m,93)-45),q=st.short==='1H'?1-.0089*Math.min(m,45)-.0000245*Math.min(m,45)**2:.55*(1-.0195*t-.00002*t*t),e=Math.round(100*Math.min(6,(a+b)/2/q))/100;
+  if(e<1.2)return null; /* no real match starts that low: a wrong price */
+  leSet(id,{e,m:st.short==='1H'?Math.min(m,45):m});return e}
+function leSet(id,x){S.le[id]={...x,t:Date.now()};for(const k in S.le)if(Date.now()-S.le[k].t>2*864e5)delete S.le[k];LS.set('le',S.le)}
 function lambdas(fx,H,A){
-  const dflt=1.35;
+  const dflt=1.35,od=fx&&S.odds[fx.fixture.id],tl=!(od&&od.tot)&&fx?lamLive(fx):null;
   let lH=((H?.fh??dflt)+(A?.aa??dflt))/2,lA=((A?.fa??dflt*0.85)+(H?.ah??dflt*0.85))/2;
   /* v523: cup teams without a match or a goal yet have averages of 0; 0 and 0 gave a division by zero below and the match lost its percentage (5 of 7 cup matches on 25/12) */
   if(!(lH+lA>0)){lH=dflt;lA=dflt*0.85}
-  const od=fx&&S.odds[fx.fixture.id];if(od&&od.tot){const k=od.tot/(lH+lA);lH*=k;lA*=k}
+  /* v586: without a price the averages of the teams count as much as the matches behind them: 8 normal matches are added to each one (54,000 matches of the archive: smallest error; after one match 2.84 against 3.90) */
+  if(!(od&&od.tot)){const w=(v,n,d)=>v==null?d:(v*(n||0)+8*d)/((n||0)+8),h=(H&&H.pl)||{},a=(A&&A.pl)||{};lH=(w(H?.fh,h.home,dflt)+w(A?.aa,a.away,dflt))/2;lA=(w(A?.fa,a.away,dflt*0.85)+w(H?.ah,h.home,dflt*0.85))/2}
+  const tt=od&&od.tot||tl;if(tt){const k=tt/(lH+lA);lH*=k;lA*=k}
   const B=LateModel.BASE_SHARE,f=(x,y)=>Math.sqrt((x?x/B:1)*(y?y/B:1));
   // shrink late factors toward 1 (small samples)
   const s=v=>1+(v-1)*0.5;
@@ -632,7 +647,7 @@ const LK=['Total Shots','Shots on Goal','Corner Kicks','expected_goals','Shots i
 const recPack=s=>[s.m,s.hf,Math.round(s.t/1000),...[s.h,s.a].map(x=>LK.map(k=>x.all&&x.all[k]!=null?x.all[k]:null))];
 const recOpen=r=>{const T=v=>{const all={};LK.forEach((k,i)=>{if(v[i]!=null)all[k]=v[i]});const g=i=>v[i]==null?null:v[i];return{sh:g(0),sot:g(1),cor:g(2),xg:g(3),box:g(4),all}};return{m:r[0],hf:r[1],t:r[2]*1000,h:T(r[3]),a:T(r[4]),rb:1}};
 let REC=null,RECT=0;
-function recMerge(j){for(const id in j.M||{}){const own=(S.snap[id]||[]).filter(x=>!x.rb),hf=x=>x.hf||(x.m<=45?1:2),K=new Set(own.map(x=>hf(x)+'_'+x.m)),add=(j.M[id].R||[]).map(recOpen).filter(x=>!K.has(x.hf+'_'+x.m));if(!add.length)continue;
+function recMerge(j){for(const id in j.M||{}){const e=j.M[id].e;if(e&&!(S.le[id]&&S.le[id].m<=e[1]))leSet(id,{e:e[0],m:e[1]});const own=(S.snap[id]||[]).filter(x=>!x.rb),hf=x=>x.hf||(x.m<=45?1:2),K=new Set(own.map(x=>hf(x)+'_'+x.m)),add=(j.M[id].R||[]).map(recOpen).filter(x=>!K.has(x.hf+'_'+x.m));if(!add.length)continue;
   S.snap[id]=own.concat(add).sort((x,y)=>hf(x)-hf(y)||x.m-y.m).slice(-130)}}
 async function recLoad(){if(globalThis.__noBot||key==='demo'||Date.now()-RECT<4*6e4)return;const t0=RECT;RECT=Date.now();try{const r=await fetch('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/live.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(!j||!j.M)return;REC={t:j.t,n:Object.keys(j.M).length};recMerge(j);if(['live','det','ov'].includes(tab))render()}catch(_){RECT=t0?Date.now()-3*6e4:0}}
 function recordSnap(d){const st=statsOf(d);if(!st)return;const id=d.fixture.id,m=minOf(d.fixture.status);
@@ -709,7 +724,8 @@ function lamOf(fx){try{const od=S.odds&&S.odds[fx.fixture.id];if(od&&od.tot)retu
 // v541 (user 2026-12-25): background class of a match card from its goal expectation: 3,5+ green, 3+ gold, below that plain
 function lamCls(l){return l>=3.5?' lm4':l>=3?' lm3':''}
 // v257 (user): goal expectation of the match on every card and on the match page, with the points it gives to the «Ζωντανό ή ψόφιο» index (<3 → −5, 3+ → +4, 3.5+ → +10)
-function lamTag(fx,big){const l=lamOf(fx);if(l==null)return'';const p=l>=3.5?10:l>=3?4:-5,c=l>=3.5?'#1db954':l>=3?'#ffc61a':'var(--mut)';return`<span class="lmx" style="border:1px solid ${c};color:${c};border-radius:8px;padding:${big?'3px 10px':'1px 6px'};font-weight:700;white-space:nowrap${big?';font-size:15px;display:inline-block;margin-top:6px':''}" title="Προσδοκία γκολ όλου του ματς">⚽ Προσδοκία ${l.toFixed(2).replace('.',',')}${big?' γκολ · δείκτης '+(p>0?'+':'−')+Math.abs(p):''}</span>`}
+const lamEst=fx=>!(S.odds&&S.odds[fx.fixture.id]&&S.odds[fx.fixture.id].tot)&&!preLam(fx)&&!S.le[fx.fixture.id];
+function lamTag(fx,big){const l=lamOf(fx);if(l==null)return'';const p=l>=3.5?10:l>=3?4:-5,c=l>=3.5?'#1db954':l>=3?'#ffc61a':'var(--mut)';return`<span class="lmx" style="border:1px solid ${c};color:${c};border-radius:8px;padding:${big?'3px 10px':'1px 6px'};font-weight:700;white-space:nowrap${big?';font-size:15px;display:inline-block;margin-top:6px':''}" title="Προσδοκία γκολ όλου του ματς">⚽ Προσδοκία ${lamEst(fx)?'≈':''}${l.toFixed(2).replace('.',',')}${big?' γκολ · δείκτης '+(p>0?'+':'−')+Math.abs(p):''}</span>`}
 function h2Sup(fx,side){const o=H2L&&H2L.get(side==='h'?fx.teams.home.id:fx.teams.away.id);return o?`<span class="tb tbh" title="Top 300 Over 1,5 β′ ημιχρόνου: ${Math.round(o.o*100)}% σε ${o.n} αγώνες (${o.r}η από 300)">🌗 2+ γκολ στο β′ ημίχρονο · ${o.r}η</span>`:''}
 function t3Sup(fx,side){const x=t3(fx),o=x&&(side==='h'?x.h:x.a);return o?`<span class="tb tb3" title="Top 300: γκολ 70'-90'+ (${o.r}η από 300)">🔥 Αργά γκολ 70′+ · ${o.r}η</span>`:''}
 function t3Tag(fx){const x=t3(fx);if(!x)return'';const rk=[x.h&&('#'+x.h.r),x.a&&('#'+x.a.r)].filter(Boolean).join(' & ');return x.n===2?`<span class="t3x">🔥🔥 Αργά γκολ: και οι δύο στη λίστα · ${rk}</span>`:`<span class="t3">🔥 Λίστα αργών γκολ ${rk}</span>`}

@@ -67,6 +67,8 @@ async function collect(L){
     // the pre-match odds of a match are read once; at most 15 matches a minute, so that a busy start does not delay the round
     if(!c.o&&q<15){q++;try{const od=await oddsFor(f);let o=null;try{o=predict(f,false).o}catch(e){}
       rows.push({k:'m',id,t:now,lg:f.league.id,lgn:f.league.country+' · '+f.league.name,se:f.league.season,ko:f.fixture.date,h:[f.teams.home.id,f.teams.home.name],a:[f.teams.away.id,f.teams.away.name],lH:o?r3(o.lH):null,lA:o?r3(o.lA):null,pO:od?r3(od.pO):null,tot:od?od.tot:null,mw:od&&od.mw?[od.mw.h,od.mw.a]:null});c.o=1}catch(e){console.log('match row failed',id,e.message)}}
+    // v586: the expectation from the first live price, for a match without a price before kick-off
+    try{lamOf(f);const e=S.le[id];if(e)c.e=[e.e,e.m]}catch(e){}
     const d=D.get(id);if(!d||FIN.includes(d.fixture.status.short))continue;
     const st=d.fixture.status,ev=d.events||[],h=d.teams.home.id,a=d.teams.away.id,s=statsOf(d);
     if(s){const x={m:minOf(st),hf:st.short==='1H'?1:2,t:now,h:s.h,a:s.a},p=c.R[c.R.length-1];if(p&&p[0]===x.m&&p[1]===x.hf)c.R.pop();
@@ -127,7 +129,7 @@ async function main(){
   vm.runInContext(build85(fs.readFileSync(path.join(ROOT,'index.html'),'utf8')),ctx);
   // an unreadable memory stops only the memory: it is never started again over an existing file
   const exF=path.join(DATA,'exp.json');let X=null,xt=0;try{X=JSON.parse(fs.readFileSync(fs.existsSync(exF)?exF:path.join(ROOT,'bot','exp-seed.json'),'utf8'));xt=fs.existsSync(exF)?X.t:-1;ctx.__exp(X)}catch(e){X=null;console.log('memory unreadable:',e.message)}
-  const saveState=()=>{const keep={};for(const k of ['leagues','odds','teams2','sct'])if(store[k]!=null)keep[k]=store[k];
+  const saveState=()=>{const keep={};for(const k of ['leagues','odds','teams2','sct','le'])if(store[k]!=null)keep[k]=store[k];
     // the collector reads the odds of every match: only those of the last 12 hours are kept
     if(keep.odds)try{const o=JSON.parse(keep.odds);for(const k in o)if(Date.now()-o[k].t>432e5)delete o[k];keep.odds=JSON.stringify(o)}catch(e){}
     const txt=JSON.stringify(keep);if(!fs.existsSync(stF)||fs.readFileSync(stF,'utf8')!==txt)fs.writeFileSync(stF,txt)};
