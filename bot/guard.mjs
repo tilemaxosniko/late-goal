@@ -16,6 +16,9 @@ try{let j=null;try{j=ghR85()}catch(_){/* not written yet: fine only while a run 
   if(m==null&&active)ok.push('🤖 ρομπότ 85+ ξεκινάει');
   else if(m==null||m>15||!active){const d=active?false:ghRun('bot.yml');bad.push(`🤖 Ρομπότ: ${m==null?'δεν έχει γράψει ακόμα':`τελευταία ενημέρωση πριν ${m}'`}${active?' (τρέχει αλλά δεν γράφει)':''}`);if(d)fixed.push('ξαναξεκίνησα το ρομπότ')}
   else ok.push(`🤖 ρομπότ 85+ ενημερώθηκε πριν ${m}'`)}catch(e){bad.push('🤖 Ρομπότ: δεν διαβάζω το r85.json ('+e.message.slice(0,60)+')')}
+// 1b) collector (v581): while matches are being played live.json is written every minute
+try{const L=JSON.parse(execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/live.json?ref=bot-data"`,{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']})),n=Object.keys(L.M||{}).length,m=minsAgo(L.t);
+  if(n&&m>20)bad.push(`🛰 Συλλογή στοιχείων: τελευταία ενημέρωση πριν ${m}'`);else ok.push(n?`🛰 συλλογή: ${n} ματς, πριν ${m}'`:'🛰 συλλογή: κανένα ματς τώρα')}catch(_){/* not written yet */}
 // 2) app version on the phone = code on main, last Pages deploy ok
 try{const sw=Buffer.from(gh(`repos/${REPO}/contents/sw.js?ref=main`).content,'base64').toString();const want=(sw.match(/lategoal-v(\d+)/)||[])[1];
   let live=null;try{const r=await fetch(`https://${REPO.split('/')[0]}.github.io/${REPO.split('/')[1]}/sw.js?x=${Date.now()}`,{cache:'no-store'});live=((await r.text()).match(/lategoal-v(\d+)/)||[])[1]}catch(_){}

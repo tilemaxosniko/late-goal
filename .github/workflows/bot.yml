@@ -1,5 +1,5 @@
 name: Virtual betting robot
-# Since v573 (user, 2026-12-28) only the 85+ robot runs. The old robots (bot/run.mjs) are switched off; their code and data stay in the repository and in bot-data.
+# Since v573 (user, 2026-12-28) only the 85+ robot runs; since v581 it also collects the statistics and prices of all live matches (live.json, rec/). The old robots (bot/run.mjs) are switched off; their code and data stay in the repository and in bot-data.
 # GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks every minute (Ultra plan, 75,000 calls/day).
 on:
   schedule:
