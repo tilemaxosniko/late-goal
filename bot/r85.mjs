@@ -1,9 +1,9 @@
-// The only robot since 2026-12-28 (v573): one more goal from 85' to the end, added time included (v575).
+// The only robot since 2026-12-28 (v573): one more goal from 80' to the end, added time included (v575; from 80' since v587, before it was 85'. The file names keep the 85).
 // The rule itself is g85S() in index.html, so the robot and the sign on the phone can never differ. Virtual bets of 1 unit, one per match, no notifications.
-// v579: it also notes, once for every match that reaches 85', what the brain (brain85 in index.html) says and what happened, so that the brain can be judged and fitted again: totals in r85.json (brS), every match in r85-brain.jsonl.
+// v579: it also notes, once for every match that reaches 80', what the brain (brain85 in index.html) says and what happened, so that the brain can be judged and fitted again: totals in r85.json (brS), every match in r85-brain.jsonl.
 // v581 (user, 2026-12-28): after the bets, collect() notes every minute the statistics, prices, cards and substitutions of every live match, from the first minute to the end. It places no bets and changes none.
 //   bot-data/live.json: the matches being played now, read by the app for its indices, momentum and graph. bot-data/rec/<Zurich date>.jsonl and rec/results-YYYY-MM.jsonl: the archive for fitting the brain, in the format of the old recorder.
-// v582: bot-data/exp.json is the memory of the brain (see EXP in index.html). It starts from bot/exp-seed.json; collect() writes every match that reached 85' with what the brain said, all its signals and what happened.
+// v582: bot-data/exp.json is the memory of the brain (see EXP in index.html). It starts from bot/exp-seed.json; collect() writes every match that reached 80' with what the brain said, all its signals and what happened.
 // v583: bot-data/done.json keeps for 48 hours the rows of the quarters of every finished match, so that the notebook of the match (tkNotes in index.html) stays complete.
 // API use: the live scores once a minute; while matches are live also their statistics (one call for 20 matches) and the live odds; the pre-match odds once per match.
 // Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, hist/) are only kept, never written.
@@ -44,7 +44,7 @@ async function step85(R){
   for(const b of wait){const f=seen.get(b.id);if(!f)continue;const s=f.fixture.status.short,ft=f.score&&f.score.fulltime;
     if(['CANC','ABD','AWD','WO','PST'].includes(s)){b.y=-1;b.rt=now;continue}
     if(!['FT','AET','PEN'].includes(s))continue;
-    b.y=(ft&&ft.home!=null?ft.home+ft.away:goals(f))>b.g?1:0;b.rt=now;const c=R.brS=R.brS||{n:0,w:0,p:0,u:0,b:[[0,0,0],[0,0,0],[0,0,0]]},q=c.b[b.p<.3?0:b.p<.4?1:2];
+    b.y=(ft&&ft.home!=null?ft.home+ft.away:goals(f))>b.g?1:0;b.rt=now;const c=R.brS=R.brS||{n:0,w:0,p:0,u:0,b:[[0,0,0],[0,0,0],[0,0,0]]},q=c.b[b.p<.35?0:b.p<.45?1:2];
     c.n++;c.w+=b.y;c.p=+(c.p+b.p).toFixed(3);c.u=+(c.u+b.u).toFixed(3);q[0]++;q[1]+=b.y;q[2]=+(q[2]+b.p).toFixed(3);R.done.push(b)}
   // a settled match stays for a while, so that a late «2H» answer of the API cannot count it twice
   R.br=R.br.filter(b=>now-(b.rt||b.t)<(b.rt?36e5:864e5));
@@ -74,8 +74,8 @@ async function collect(L){
     if(s){const x={m:minOf(st),hf:st.short==='1H'?1:2,t:now,h:s.h,a:s.a},p=c.R[c.R.length-1];if(p&&p[0]===x.m&&p[1]===x.hf)c.R.pop();
       // a match without statistics keeps one row, so that the app can say so. Older than 25 minutes: every second minute is enough for the graph
       if(!has(s.h)&&!has(s.a))c.R=[];c.R.push(recPack(x));let k=null;c.R=c.R.filter(z=>{if(k&&k[1]===z[1]&&now/1000-z[2]>1500&&z[0]-k[0]<2)return false;k=z;return true})}
-    // what the brain sees the first time the match is at 85'-87'
-    if(X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=85&&(st.elapsed||0)<=87&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
+    // what the brain sees the first time the match is at 80'-82'
+    if(X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=80&&(st.elapsed||0)<=82&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
       const sn=S.snap[id]||[],z=sn[sn.length-1],b=z&&sn.filter(v=>v.hf===2&&v.m<=z.m-15).pop(),sum=(v,k)=>v&&v.h[k]!=null&&v.a[k]!=null?v.h[k]+v.a[k]:null,df=k=>sum(z,k)!=null&&sum(b,k)!=null?Math.max(0,sum(z,k)-sum(b,k)):null;let ix=null,ri=null;
       try{const q=pulse15(f);if(q&&q.idx!=null)ix=q.idx}catch(e){}try{const q=realIdx(f);if(q&&q.P!=null)ri=r3(q.P)}catch(e){}
       // v584: the momentum of the last 15 minutes against the normal one, so that the notebook can judge it too
@@ -92,11 +92,11 @@ async function collect(L){
     if(!d||!FIN.includes(sh)){if(now-M[id].t0>5*36e5)delete M[id];continue}
     const ft=d.score&&d.score.fulltime||{},ht=d.score&&d.score.halftime||{},sd=e=>e.team&&e.team.id===d.teams.home.id?'h':'a',ev=d.events||[];
     results.push({k:'r',id,t:now,st:sh,ht:[ht.home??null,ht.away??null],ft:[ft.home??d.goals.home,ft.away??d.goals.away],g:ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e),/own/i.test(e.detail||'')?'og':/pen/i.test(e.detail||'')?'p':'']),rc:ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e)]),x1:d.fixture.status.extra||null});
-    const x=M[id].x;if(X&&x&&['FT','AET','PEN'].includes(sh)&&ft.home!=null&&!X.M.some(m=>m[0]===id)){const g=x[2]+x[3],y=ft.home+ft.away>g?1:0,e=ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&e.time.elapsed<=90).sort((a,b)=>a.time.elapsed-b.time.elapsed||(a.time.extra||0)-(b.time.extra||0))[g];
+    const x=M[id].x;if(X&&x&&x[0]<=82&&['FT','AET','PEN'].includes(sh)&&ft.home!=null&&!X.M.some(m=>m[0]===id)){const g=x[2]+x[3],y=ft.home+ft.away>g?1:0,e=ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&e.time.elapsed<=90).sort((a,b)=>a.time.elapsed-b.time.elapsed||(a.time.extra||0)-(b.time.extra||0))[g];
       X.M.push([id,Math.round(new Date(d.fixture.date).getTime()/1000),d.teams.home.name,d.teams.away.name,d.league.id,x[0],x[1],x[2],x[3],ft.home,ft.away,y,y&&e?e.time.elapsed+(e.time.extra?'+'+e.time.extra:''):null,x[4],x[5],x[6],x[7],x[8],x[9],x[10],x[11],x[12],x[13],1,x[14]??null]);if(X.M.length>3000)X.M.splice(0,X.M.length-3000);
       const l=X.L[d.league.id]=X.L[d.league.id]||[0,0];l[0]++;l[1]+=y;X.n0++;X.g0+=y;if(x[6]!=null){const k=expKey(x[2]-x[3],x[7],expBin(x[6])),q=X.G[k]=X.G[k]||[0,0];q[0]++;q[1]+=y;X.n1++}X.t=now}
     // the row nearest to each quarter and the last one of each half
-    const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,70,75,85,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
+    const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,65,75,80,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
     if(Q.size)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z))};
     delete M[id]}
   L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
@@ -114,7 +114,9 @@ async function main(){
   fs.mkdirSync(DATA,{recursive:true});
   const stF=path.join(DATA,'r85-state.json'),outF=path.join(DATA,'r85.json');
   // an unreadable results file stops the run: starting from an empty list would wipe the history
-  const R=fs.existsSync(outF)?JSON.parse(fs.readFileSync(outF,'utf8')):{v:1,since:Date.now(),updated:0,bets:[]};
+  const R=fs.existsSync(outF)?JSON.parse(fs.readFileSync(outF,'utf8')):{v:2,since:Date.now(),updated:0,bets:[]};
+  // v587: the record starts again at 80'; what was played and judged at 85' stays in the file, apart
+  if(R.v!==2){R.old85={bets:R.bets,br:R.br||[],brS:R.brS||null};R.bets=[];R.br=[];delete R.brS;R.v=2;R.since=Date.now();R.updated=0}
   let store={};try{if(fs.existsSync(stF))store=JSON.parse(fs.readFileSync(stF,'utf8'))}catch(e){console.log('state unreadable, starting clean:',e.message)}
   store.key=JSON.stringify(KEY);
   const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
@@ -128,7 +130,9 @@ async function main(){
   vm.runInContext(fs.readFileSync(path.join(ROOT,'model.js'),'utf8'),ctx);
   vm.runInContext(build85(fs.readFileSync(path.join(ROOT,'index.html'),'utf8')),ctx);
   // an unreadable memory stops only the memory: it is never started again over an existing file
-  const exF=path.join(DATA,'exp.json');let X=null,xt=0;try{X=JSON.parse(fs.readFileSync(fs.existsSync(exF)?exF:path.join(ROOT,'bot','exp-seed.json'),'utf8'));xt=fs.existsSync(exF)?X.t:-1;ctx.__exp(X)}catch(e){X=null;console.log('memory unreadable:',e.message)}
+  const exF=path.join(DATA,'exp.json');let X=null,xt=0;try{X=fs.existsSync(exF)?JSON.parse(fs.readFileSync(exF,'utf8')):null;xt=X?X.t:-1;
+    // v587: v 2 counts the goals after 80'. The memory of 85' is kept once as exp-85.json and the new one starts from the seed
+    if(X&&X.v!==2){fs.writeFileSync(path.join(DATA,'exp-85.json'),JSON.stringify(X));X=null;xt=-1}if(!X)X=JSON.parse(fs.readFileSync(path.join(ROOT,'bot','exp-seed.json'),'utf8'));ctx.__exp(X)}catch(e){X=null;console.log('memory unreadable:',e.message)}
   const saveState=()=>{const keep={};for(const k of ['leagues','odds','teams2','sct','le'])if(store[k]!=null)keep[k]=store[k];
     // the collector reads the odds of every match: only those of the last 12 hours are kept
     if(keep.odds)try{const o=JSON.parse(keep.odds);for(const k in o)if(Date.now()-o[k].t>432e5)delete o[k];keep.odds=JSON.stringify(o)}catch(e){}
@@ -140,7 +144,7 @@ async function main(){
     if(sig()!==before||(info&&Date.now()-R.updated>4*6e4)){if(info)R.updated=Date.now();fs.writeFileSync(outF,JSON.stringify(R))}
     saveState()}
   const D=R.bets.filter(b=>b.res==='W'||b.res==='L');
-  console.log(`85+ robot: live ${info.live}, near 85' ${info.near}, bets ${R.bets.length}, open ${R.bets.filter(b=>!b.res).length}, won ${D.filter(b=>b.res==='W').length} of ${D.length}`);
+  console.log(`80+ robot: live ${info.live}, near 80' ${info.near}, bets ${R.bets.length}, open ${R.bets.filter(b=>!b.res).length}, won ${D.filter(b=>b.res==='W').length} of ${D.length}`);
   // the bets are already saved: a failure or a slow answer here can only lose one minute of the collection
   let slow;try{
     const lvF=path.join(DATA,'live.json'),RD=path.join(DATA,'rec');let L={v:1,t:0,M:{}};try{if(fs.existsSync(lvF))L=JSON.parse(fs.readFileSync(lvF,'utf8'))}catch(e){console.log('live.json unreadable, starting clean:',e.message)}

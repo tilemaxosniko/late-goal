@@ -8,14 +8,14 @@ const ghRun=f=>{if(process.env.DRY)return false;try{execSync(`gh workflow run ${
 async function push(title,message,tags){console.log('NTFY',title,'|',message);if(!TOPIC)return;try{await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,tags})})}catch(e){console.log('ntfy failed',e.message)}}
 const bad=[],ok=[],fixed=[];
 const minsAgo=t=>Math.round((Date.now()-t)/60000);
-// 1) 85+ robot alive (the only one since 2026-12-28): r85.json updated recently + a bot.yml run queued/in progress
+// 1) 80+ robot alive (the only one since 2026-12-28): r85.json updated recently + a bot.yml run queued/in progress
 try{let j=null;try{j=ghR85()}catch(_){/* not written yet: fine only while a run is on its way (first start on 2026-12-28) */}
   const m=j?minsAgo(j.updated):null;
   const runs=gh(`repos/${REPO}/actions/workflows/bot.yml/runs?per_page=5`).workflow_runs||[];
   const active=runs.some(r=>['queued','in_progress','waiting','pending'].includes(r.status));
-  if(m==null&&active)ok.push('🤖 ρομπότ 85+ ξεκινάει');
+  if(m==null&&active)ok.push('🤖 ρομπότ 80+ ξεκινάει');
   else if(m==null||m>15||!active){const d=active?false:ghRun('bot.yml');bad.push(`🤖 Ρομπότ: ${m==null?'δεν έχει γράψει ακόμα':`τελευταία ενημέρωση πριν ${m}'`}${active?' (τρέχει αλλά δεν γράφει)':''}`);if(d)fixed.push('ξαναξεκίνησα το ρομπότ')}
-  else ok.push(`🤖 ρομπότ 85+ ενημερώθηκε πριν ${m}'`)}catch(e){bad.push('🤖 Ρομπότ: δεν διαβάζω το r85.json ('+e.message.slice(0,60)+')')}
+  else ok.push(`🤖 ρομπότ 80+ ενημερώθηκε πριν ${m}'`)}catch(e){bad.push('🤖 Ρομπότ: δεν διαβάζω το r85.json ('+e.message.slice(0,60)+')')}
 // 1b) collector (v581): while matches are being played live.json is written every minute
 try{const L=JSON.parse(execSync(`gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/live.json?ref=bot-data"`,{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']})),n=Object.keys(L.M||{}).length,m=minsAgo(L.t);
   if(n&&m>20)bad.push(`🛰 Συλλογή στοιχείων: τελευταία ενημέρωση πριν ${m}'`);else ok.push(n?`🛰 συλλογή: ${n} ματς, πριν ${m}'`:'🛰 συλλογή: κανένα ματς τώρα')}catch(_){/* not written yet */}
@@ -51,7 +51,7 @@ if(MORNING){
     try{const r=await(await fetch('https://v3.football.api-sports.io/odds/live',H)).json();const n=(r.response||[]).length;
       ready.push(n>0?`💹 live αποδόσεις: ${n} αγώνες τώρα`:'💹 live αποδόσεις: κανένας αγώνας live αυτή τη στιγμή (κανονικό αν δεν παίζεται κάτι)')}catch(_){bad.push('💹 Δεν απαντά το feed live αποδόσεων')}}
   try{const B=ghR85().bets,D=B.filter(b=>b.res==='W'||b.res==='L'),o=B.filter(b=>!b.res).length;
-    ready.push(`🤖 ρομπότ 85+: ${D.filter(b=>b.res==='W').length} από ${D.length} βγήκαν`+(o?`, ${o} ανοιχτά`:''))}catch(_){bad.push('🤖 Δεν διαβάζω την κατάσταση του ρομπότ')}}
+    ready.push(`🤖 ρομπότ 80+: ${D.filter(b=>b.res==='W').length} από ${D.length} βγήκαν`+(o?`, ${o} ανοιχτά`:''))}catch(_){bad.push('🤖 Δεν διαβάζω την κατάσταση του ρομπότ')}}
 console.log({ok,bad,fixed,ready});
 // alert only on new problems (state in bot-data via env STATE file), plus the morning summary
 import fs from 'node:fs';const SF=process.env.STATE||'guard.json';let st={};try{st=JSON.parse(fs.readFileSync(SF,'utf8'))}catch(_){}
