@@ -61,7 +61,27 @@ export function gather(DATA,known,from){const RD=path.join(DATA,'rec'),M={},PM={
     try{const x=JSON.parse(l);if(known.has(x.id)||!R[x.id])continue;if(x.k==='m')M[x.id]=x;else if(x.k==='pm'){if(x.mw&&x.mw[0]&&x.mw[2])PM[x.id]=x.mw}else if(x.m>=80)(S[x.id]=S[x.id]||[]).push(x)}catch(e){}}
   return Object.keys(S).filter(id=>M[id]).map(id=>matchRow(M[id],PM[id],R[id],S[id])).filter(Boolean).sort((a,b)=>a[1]-b[1])}
 
-function main(){const DATA=process.env.BOT_DATA||path.join(ROOT,'bot-data'),now=+(process.env.NIGHT_NOW||Date.now()),day=nightKey(now),exF=path.join(DATA,'exp.json'),rwF=path.join(DATA,'brain-rows.jsonl');
+// v596: the same lesson for the zone 30' to half-time at 0-0 (brain30 in index.html). bot-data/brain-rows30.jsonl: [id, kick-off, expectation, goal before half-time 0/1, [[minute from 30', price or null, shots on target of both teams up to 4]...]]
+// exp.json: B3 = numbers in use {u,n,c}, N3 = the last nights, nk3 = last night done. A change of more than 3 points is blended, as at 80'
+export function row30(m,r,S){const lam=m.tot||(m.lH||0)+(m.lA||0)||2.8,seen=new Set(),A=[],ko=Date.parse(m.ko);for(const x of S.sort((a,b)=>a.t-b.t)){const L=x.m+(x.ex||0)-30;if(x.m<30||L>18||x.g[0]+x.g[1]||seen.has(L))continue;seen.add(L);
+    const z=x.os,ok=!(z&&(z[2]||z[0]!=null&&z[0]+z[1]>0)),o=ok?Math.max(0,...(x.o1||[]).filter(q=>q[0]===.5).map(q=>q[1])):0,n=x.s?Math.min(4,(x.s.h.sot||0)+(x.s.a.sot||0)):1.5;A.push([L,o>1?o:null,n])}
+  return A.length?[m.id,Math.round(ko/1e3),+lam.toFixed(2),r.ht[0]+r.ht[1]>0?1:0,A]:null}
+const x30=(q,r)=>{const L=r[0],l=Math.log(cl(q[2],1.2,6)/2.7);return{u:[1,L,L*L],n:[1,L,L*L,l,r[2]],c:[1,L,L*L,r[1]?1:0,r[1]?H(1/r[1]):0,l,r[2]]}};
+export const ask30=(B,q,r)=>{const x=x30(q,r);return r[1]?P(dot(B.c,x.c)):P(dot(B.n,x.n))};
+export function train30(Q){const X={u:[],n:[],c:[]},y=[];for(const q of Q)for(const r of q[4]){const x=x30(q,r);for(const k in X)X[k].push(x[k]);y.push(q[3])}const B={};for(const k in X)B[k]=fit(X[k],y).map(rd);return B}
+export const okB3=B=>!!B&&[['u',3],['n',5],['c',7]].every(([k,n])=>Array.isArray(B[k])&&B[k].length===n&&B[k].every(v=>Number.isFinite(v)&&Math.abs(v)<6));
+export function lesson30(DATA,X,W,day){if(X.nk3===day)return null;const f=path.join(DATA,'brain-rows30.jsonl'),Q=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[],known=new Set(Q.map(q=>q[0])),from=Q.length?zDay(Date.parse(X.nk3||day)-3*864e5):'2026-01-01',RD=path.join(DATA,'rec'),M={},S={},R={},J=n=>fs.readFileSync(path.join(RD,n),'utf8').split('\n'),F=fs.readdirSync(RD).sort();
+  for(const n of F.filter(n=>/^results-/.test(n)&&n.slice(8,15)>=from.slice(0,7)))for(const l of J(n))if(l)try{const x=JSON.parse(l);if(x.ht&&x.ht[0]!=null&&x.ht[1]!=null)R[x.id]=x}catch(e){}
+  for(const n of F.filter(n=>/^\d{4}-/.test(n)&&n.slice(0,10)>=from))for(const l of J(n)){const s=l.includes('"k":"s"');if(!s&&!l.includes('"k":"m"')||s&&!l.includes('"st":"1H"'))continue;try{const x=JSON.parse(l);if(known.has(x.id)||!R[x.id])continue;if(x.k==='m')M[x.id]=x;else if(x.m>=30)(S[x.id]=S[x.id]||[]).push(x)}catch(e){}}
+  const add=Object.keys(S).filter(id=>M[id]).map(id=>row30(M[id],R[id],S[id])).filter(Boolean).sort((a,b)=>a[1]-b[1]),all=Q.concat(add);X.nk3=day;if(!add.length||all.length<200)return null;
+  const B=okB3(X.B3)?X.B3:W,e={d:day,n:0,w:0,p:0,m:all.length};if(X.N3)for(const q of add)if(q[4][0][0]<=2){e.n++;e.w+=q[3];e.p+=ask30(B,q,q[4][0])}e.p=+e.p.toFixed(1);
+  const A=train30(all);let U=B;if(okB3(A)){let j=0;for(const L of [0,4,8,13])for(const lam of [2,2.8,3.8])for(const n of [0,1,2,4])for(const o of [null,1.9,2.2,3,4.5]){const q=[0,0,lam,0],r=[L,o,n];j=Math.max(j,100*Math.abs(ask30(B,q,r)-ask30(A,q,r)))}U={};for(const k of ['u','n','c'])U[k]=j>3?B[k].map((v,i)=>rd(v+(A[k][i]-v)*3/j)):A[k];e.j=+Math.min(3,j).toFixed(1)}
+  X.B3=U;X.N3=[e,...(X.N3||[])].slice(0,30);fs.appendFileSync(f,add.map(q=>JSON.stringify(q)).join('\n')+'\n');return e}
+
+function main(){try{second()}catch(e){console.log("lesson of 30' failed:",e.message)}first()}
+function second(){const DATA=process.env.BOT_DATA||path.join(ROOT,'bot-data'),day=nightKey(+(process.env.NIGHT_NOW||Date.now())),exF=path.join(DATA,'exp.json');if(!fs.existsSync(exF))return;const X=JSON.parse(fs.readFileSync(exF,'utf8'));if(X.v!==2||X.nk3===day)return;
+  const m=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').match(/\nconst B30=(\{.*\});\n/);if(!m)throw new Error('B30 not found');const e=lesson30(DATA,X,new Function('return '+m[1])(),day);fs.writeFileSync(exF,JSON.stringify(X));console.log("night lesson 30'",JSON.stringify(e),JSON.stringify(X.B3||null))}
+function first(){const DATA=process.env.BOT_DATA||path.join(ROOT,'bot-data'),now=+(process.env.NIGHT_NOW||Date.now()),day=nightKey(now),exF=path.join(DATA,'exp.json'),rwF=path.join(DATA,'brain-rows.jsonl');
   if(!fs.existsSync(exF))return;const X=JSON.parse(fs.readFileSync(exF,'utf8'));if(X.v!==2||X.nk===day)return;
   const Q=fs.existsSync(rwF)?fs.readFileSync(rwF,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[];
   // four days back: a match that finished after the last lesson, or a night that was missed
