@@ -4,6 +4,7 @@
 // v581 (user, 2026-12-28): after the bets, collect() notes every minute the statistics, prices, cards and substitutions of every live match, from the first minute to the end. It places no bets and changes none.
 //   bot-data/live.json: the matches being played now, read by the app for its indices, momentum and graph. bot-data/rec/<Zurich date>.jsonl and rec/results-YYYY-MM.jsonl: the archive for fitting the brain, in the format of the old recorder.
 // v582: bot-data/exp.json is the memory of the brain (see EXP in index.html). It starts from bot/exp-seed.json; collect() writes every match that reached 85' with what the brain said, all its signals and what happened.
+// v583: bot-data/done.json keeps for 48 hours the rows of the quarters of every finished match, so that the notebook of the match (tkNotes in index.html) stays complete.
 // API use: the live scores once a minute; while matches are live also their statistics (one call for 20 matches) and the live odds; the pre-match odds once per match.
 // Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, hist/) are only kept, never written.
 // The API key comes only from the API_FOOTBALL_KEY secret and is never written to disk.
@@ -52,7 +53,7 @@ async function step85(R){
 
 // Also runs inside the app's script, after step85 in the same minute (S.live is fresh). L = the content of live.json: {v,t,M:{fixture id:{t0 first seen,o 1 when the match row is written,R rows}}}
 async function collect(L){
-  const X=EXP,now=Date.now(),rows=[],results=[],M=L.M=L.M||{},r3=v=>v==null||!isFinite(v)?null:+(+v).toFixed(3),FIN=['FT','AET','PEN','CANC','ABD','AWD','WO','PST'];
+  const X=EXP,now=Date.now(),rows=[],results=[],ends={},M=L.M=L.M||{},r3=v=>v==null||!isFinite(v)?null:+(+v).toFixed(3),FIN=['FT','AET','PEN','CANC','ABD','AWD','WO','PST'];
   const has=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null),ids=S.live.map(f=>f.fixture.id),gone=Object.keys(M).map(Number).filter(id=>!ids.includes(id)),ask=ids.concat(gone),D=new Map();
   for(let i=0;i<ask.length;i+=20)try{for(const d of await api('/fixtures?ids='+ask.slice(i,i+20).join('-'))||[])D.set(d.fixture.id,d)}catch(e){console.log('statistics failed',e.message)}
   if(ids.length&&!(S.lot&&now-S.lot<6e4))try{const lo=await api('/odds/live');S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x);S.lot=now}catch(e){console.log('live odds failed',e.message)}
@@ -90,8 +91,11 @@ async function collect(L){
     const x=M[id].x;if(X&&x&&['FT','AET','PEN'].includes(sh)&&ft.home!=null&&!X.M.some(m=>m[0]===id)){const g=x[2]+x[3],y=ft.home+ft.away>g?1:0,e=ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&e.time.elapsed<=90).sort((a,b)=>a.time.elapsed-b.time.elapsed||(a.time.extra||0)-(b.time.extra||0))[g];
       X.M.push([id,Math.round(new Date(d.fixture.date).getTime()/1000),d.teams.home.name,d.teams.away.name,d.league.id,x[0],x[1],x[2],x[3],ft.home,ft.away,y,y&&e?e.time.elapsed+(e.time.extra?'+'+e.time.extra:''):null,x[4],x[5],x[6],x[7],x[8],x[9],x[10],x[11],x[12],x[13],1]);if(X.M.length>3000)X.M.splice(0,X.M.length-3000);
       const l=X.L[d.league.id]=X.L[d.league.id]||[0,0];l[0]++;l[1]+=y;X.n0++;X.g0+=y;if(x[6]!=null){const k=expKey(x[2]-x[3],x[7],expBin(x[6])),q=X.G[k]=X.G[k]||[0,0];q[0]++;q[1]+=y;X.n1++}X.t=now}
+    // the row nearest to each quarter and the last one of each half
+    const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,75,85,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
+    if(Q.size)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z))};
     delete M[id]}
-  L.v=1;L.t=now;return{rows,results,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
+  L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
 }
 
 export function build85(html){
@@ -141,7 +145,9 @@ async function main(){
     const c=await Promise.race([ctx.__rec(L),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
     if(!c){console.log('collector: no answer in 40 seconds');process.exit(0)}
     const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),add=(f,a)=>{if(a.length)fs.appendFileSync(path.join(RD,f),a.map(x=>JSON.stringify(x)).join('\n')+'\n')};
-    fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));if(X&&X.t!==xt)fs.writeFileSync(exF,JSON.stringify(X));add(day+'.jsonl',c.rows);add('results-'+day.slice(0,7)+'.jsonl',c.results);saveState();
+    fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));if(X&&X.t!==xt)fs.writeFileSync(exF,JSON.stringify(X));add(day+'.jsonl',c.rows);
+    if(Object.keys(c.ends).length){const dnF=path.join(DATA,'done.json');let N={v:1,M:{}};try{if(fs.existsSync(dnF))N=JSON.parse(fs.readFileSync(dnF,'utf8'))}catch(e){console.log('done.json unreadable, starting clean:',e.message)}Object.assign(N.M,c.ends);for(const k in N.M)if(Date.now()-N.M[k].t>1728e5)delete N.M[k];fs.writeFileSync(dnF,JSON.stringify(N))}
+    add('results-'+day.slice(0,7)+'.jsonl',c.results);saveState();
     console.log(`collector: ${c.n} live, ${c.st} with statistics, ${c.rows.length} rows, ${c.results.length} finished`);
   }catch(e){console.log('collector failed:',e.message)}finally{clearTimeout(slow)}
 }
