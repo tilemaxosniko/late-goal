@@ -19,8 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Get bot data
         run: |
-          # only the latest state (depth 1): the full history of bot-data took over a minute to download and kept growing
-          git fetch --depth 1 origin bot-data && git worktree add bot-data origin/bot-data || mkdir -p bot-data
+          # only the latest state (depth 1): the full history of bot-data took over a minute to download and kept growing. Time limits and tries: bot/git.sh
+          bash bot/git.sh get
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -40,25 +40,24 @@ jobs:
           while :; do
             t0=$(date +%s)
             node bot/r85.mjs || echo "run failed"
-            # most minutes change nothing: a commit without changes fails and would end the job (28/12)
-            # guard.yml also pushes guard.json to bot-data: rebase on it before pushing, else every later push is rejected and the run's data is lost
-            ( cd bot-data && git add -A && { git diff --cached --quiet && exit 0; git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
+            bash bot/git.sh save
             # v600: half a minute later a light round, only bets, scores and prices. It is pushed at once only when the bets changed, else together with the next full round
             w=$(( t0 + 30 - $(date +%s) ))
             if [ $w -gt -10 ]; then
               [ $w -gt 0 ] && sleep $w
               LIGHT=1 node bot/r85.mjs || echo "light run failed"
-              git -C bot-data diff --quiet -- r85.json || ( cd bot-data && git add -A && { git diff --cached --quiet && exit 0; git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
+              git -C bot-data diff --quiet -- r85.json || bash bot/git.sh save
             fi
             gap=60
             next=$(( t0 + gap ))
             [ $next -ge $end ] && break
             sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
           done
+          bash bot/git.sh last
       - name: Start the next run (GitHub's schedule is unreliable)
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run bot.yml --repo ${{ github.repository }} --ref main || echo "could not queue next run"
+          for k in 1 2 3 4 5 6; do timeout 20 gh workflow run bot.yml --repo ${{ github.repository }} --ref main && exit 0; echo "could not queue next run, try $k"; sleep $(( k * 5 )); done
           exit 0
