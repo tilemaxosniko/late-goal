@@ -579,3 +579,8 @@
 {"k":"s","id":1643050,"t":1798555965366,"m":90,"ex":7,"st":"2H","g":[0,1],"rc":[0,0],"sb":[4,4],"s":{"h":{"sh":15,"sot":3,"cor":8,"box":12,"xg":1.44,"pos":55,"pas":462,"fou":11},"a":{"sh":4,"sot":1,"cor":4,"box":4,"xg":0.56,"pos":45,"pas":399,"fou":3}},"ov":[],"ng":[["1",0,1],["No goal",1.002,1],["2",0,1]],"os":[0,1,1]}
 {"k":"m","id":1612328,"t":1798556446553,"lg":233,"lgn":"Egypt · Premier League","se":2026,"ko":"2026-12-29T15:00:00+00:00","h":[1039,"El Geish"],"a":[14651,"Ceramica Cleopatra"],"lH":1.146,"lA":0.974,"pO":0.356,"tot":2.12,"mw":[3.33,2.27]}
 {"k":"s","id":1612328,"t":1798556446553,"m":1,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":0,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":0,"pas":null,"fou":null}}}
+{"k":"p","id":1612326,"t":1798556475368,"m":1,"ex":null,"g":[0,0],"o":0}
+{"k":"p","id":1612328,"t":1798556475368,"m":2,"ex":null,"g":[0,0],"o":0}
+{"k":"m","id":1612326,"t":1798556505918,"lg":233,"lgn":"Egypt · Premier League","se":2026,"ko":"2026-12-29T15:00:00+00:00","h":[1046,"Wadi Degla"],"a":[18021,"Asyut Petrol"],"lH":1.249,"lA":1.061,"pO":0.406,"tot":2.31,"mw":[1.6,5.74]}
+{"k":"s","id":1612326,"t":1798556505918,"m":1,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":0,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":100,"pas":null,"fou":null}}}
+{"k":"s","id":1612328,"t":1798556505918,"m":2,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":0,"pos":47,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":0,"pos":53,"pas":null,"fou":null}}}
