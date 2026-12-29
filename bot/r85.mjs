@@ -5,7 +5,8 @@
 //   bot-data/live.json: the matches being played now, read by the app for its indices, momentum and graph. bot-data/rec/<Zurich date>.jsonl and rec/results-YYYY-MM.jsonl: the archive for fitting the brain, in the format of the old recorder.
 // v582: bot-data/exp.json is the memory of the brain (see EXP in index.html). It starts from bot/exp-seed.json; collect() writes every match that reached 80' with what the brain said, all its signals and what happened.
 // v583: bot-data/done.json keeps for 48 hours the rows of the quarters of every finished match, so that the notebook of the match (tkNotes in index.html) stays complete.
-// API use: the live scores once a minute; while matches are live also their statistics (one call for 20 matches) and the live odds; the pre-match odds once per match.
+// v600 (user, 2026-12-29): a light round (LIGHT=1) half a minute after each full one: bets, scores and prices, no statistics. Its archive rows are k 'p' = the price of one more goal.
+// API use: the live scores and the live odds twice a minute; while matches are live also their statistics once a minute (one call for 20 matches); the pre-match odds once per match.
 // Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, hist/) are only kept, never written.
 // The API key comes only from the API_FOOTBALL_KEY secret and is never written to disk.
 import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import {fileURLToPath} from 'node:url';
@@ -64,9 +65,11 @@ async function step85(R){
 }
 
 // Also runs inside the app's script, after step85 in the same minute (S.live is fresh). L = the content of live.json: {v,t,M:{fixture id:{t0 first seen,o 1 when the match row is written,R rows}}}
-async function collect(L){
+async function collect(L,light){
   const X=EXP,now=Date.now(),rows=[],results=[],ends={},M=L.M=L.M||{},r3=v=>v==null||!isFinite(v)?null:+(+v).toFixed(3),FIN=['FT','AET','PEN','CANC','ABD','AWD','WO','PST'];
-  const has=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null),ids=S.live.map(f=>f.fixture.id),gone=Object.keys(M).map(Number).filter(id=>!ids.includes(id)),ask=ids.concat(gone),D=new Map();
+  const has=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null),ids=S.live.map(f=>f.fixture.id),gone=Object.keys(M).map(Number).filter(id=>!ids.includes(id)),ask=light?[]:ids.concat(gone),D=new Map(light?S.live.map(f=>[f.fixture.id,f]):[]);
+  // v600: at most two prices a minute, the second one as m+.5. A locked market never replaces a price of the same score
+  const put=(P,w,m,n,o)=>{if(!w||Math.floor(w[0])!==m)P.push([m,n,o]);else if(o||w[1]!==n){if(w[0]!==m)P[P.length-1]=[w[0],n,o];else if(!w[2]&&w[1]===n)P[P.length-1]=[m,n,o];else P.push([m+.5,n,o])}};
   for(let i=0;i<ask.length;i+=20)try{for(const d of await api('/fixtures?ids='+ask.slice(i,i+20).join('-'))||[])D.set(d.fixture.id,d)}catch(e){console.log('statistics failed',e.message)}
   if(ids.length&&!(S.lot&&now-S.lot<6e4))try{const lo=await api('/odds/live');S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x);S.lot=now}catch(e){console.log('live odds failed',e.message)}
   const red=(ev,t)=>ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')&&e.team&&e.team.id===t).length,sub=(ev,t)=>ev.filter(e=>/^subst/i.test(e.type||'')&&e.team&&e.team.id===t).length;
@@ -77,38 +80,36 @@ async function collect(L){
   for(const f of S.live){
     const id=f.fixture.id,c=M[id]=M[id]||{t0:now,R:[]};
     // the pre-match odds of a match are read once; at most 15 matches a minute, so that a busy start does not delay the round
-    if(!c.o&&q<15){q++;try{const od=await oddsFor(f);let o=null;try{o=predict(f,false).o}catch(e){}
+    if(!light&&!c.o&&q<15){q++;try{const od=await oddsFor(f);let o=null;try{o=predict(f,false).o}catch(e){}
       rows.push({k:'m',id,t:now,lg:f.league.id,lgn:f.league.country+' · '+f.league.name,se:f.league.season,ko:f.fixture.date,h:[f.teams.home.id,f.teams.home.name],a:[f.teams.away.id,f.teams.away.name],lH:o?r3(o.lH):null,lA:o?r3(o.lA):null,pO:od?r3(od.pO):null,tot:od?od.tot:null,mw:od&&od.mw?[od.mw.h,od.mw.a]:null});c.o=1}catch(e){console.log('match row failed',id,e.message)}}
     // v586: the expectation from the first live price, for a match without a price before kick-off
     try{lamOf(f);const e=S.le[id];if(e)c.e=[e.e,e.m]}catch(e){}
     const d=D.get(id);if(!d||FIN.includes(d.fixture.status.short))continue;
-    const st=d.fixture.status,ev=d.events||[],h=d.teams.home.id,a=d.teams.away.id,s=statsOf(d);
+    const st=d.fixture.status,ev=d.events||[],h=d.teams.home.id,a=d.teams.away.id,s=light?null:statsOf(d);
     if(s){const x={m:minOf(st),hf:st.short==='1H'?1:2,t:now,h:s.h,a:s.a},p=c.R[c.R.length-1];if(p&&p[0]===x.m&&p[1]===x.hf)c.R.pop();
       // a match without statistics keeps one row, so that the app can say so. Older than 25 minutes: every second minute is enough for the graph
       if(!has(s.h)&&!has(s.a))c.R=[];c.R.push(recPack(x));let k=null;c.R=c.R.filter(z=>{if(k&&k[1]===z[1]&&now/1000-z[2]>1500&&z[0]-k[0]<2)return false;k=z;return true})}
     // what the brain sees the first time the match is at 80'-82'
-    if(X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=80&&(st.elapsed||0)<=82&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
+    if(!light&&X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=80&&(st.elapsed||0)<=82&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
       const sn=S.snap[id]||[],z=sn[sn.length-1],b=z&&sn.filter(v=>v.hf===2&&v.m<=z.m-15).pop(),sum=(v,k)=>v&&v.h[k]!=null&&v.a[k]!=null?v.h[k]+v.a[k]:null,df=k=>sum(z,k)!=null&&sum(b,k)!=null?Math.max(0,sum(z,k)-sum(b,k)):null;let ix=null,ri=null;
       try{const q=pulse15(f);if(q&&q.idx!=null)ix=q.idx}catch(e){}try{const q=realIdx(f);if(q&&q.P!=null)ri=r3(q.P)}catch(e){}
       // v584: the momentum of the last 15 minutes against the normal one, so that the notebook can judge it too
       let mo=null;try{const q=tkMo(f);if(q)mo=+q.r.toFixed(2)}catch(e){}
       c.x=[y.m,y.ex,f.goals.home||0,f.goals.away||0,r3(y.p),y.o,y.lam==null?null:+y.lam.toFixed(2),+y.ph.toFixed(2),y.rd,ix,df('sot'),df('cor'),sum(z,'xg')==null?null:+sum(z,'xg').toFixed(1),ri,mo]}}catch(e){console.log('experience note failed',id,e.message)}
     // v596: what the brain gives the first time a match with 0-0 or one goal is at 30'-32', for the notebook of the match page; kept 48 hours
-    if(st.short==='1H'&&(st.elapsed||0)>=30&&(st.elapsed||0)<=32&&is30(f)&&is30(d)&&gl30(f)===gl30(d)&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f),y.g]}catch(e){console.log("30' note failed",id,e.message)}
+    if(st.short==='1H'&&(st.elapsed||0)>=30&&(st.elapsed||0)<=32&&is30(f)&&is30(d)&&gl30(f)===gl30(d)&&!light&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f),y.g]}catch(e){console.log("30' note failed",id,e.message)}
     // v591: the price of one more goal, one entry a minute from 46' on, for the graph of the match page; 0 = no price, locked, or still at the old score
-    if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];
-      if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
+    if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];put(P,w,m,g+k,o);if(light)rows.push({k:'p',id,t:now,m:st.elapsed||0,ex:st.extra||null,g:[g,k],o})}
     // v596: the same in the first half, from the first minute and at every score (v597)
-    if(st.short==='1H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,true)||0,m=minOf(st),P=c.A=c.A||[],w=P[P.length-1];
-      if(w&&w[0]===m){if(o||w[1]!==g+k)P[P.length-1]=[m,g+k,o]}else P.push([m,g+k,o])}
-    if(st.short==='HT')continue;
+    if(st.short==='1H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,true)||0,m=minOf(st),P=c.A=c.A||[],w=P[P.length-1];put(P,w,m,g+k,o);if(light)rows.push({k:'p',id,t:now,m:st.elapsed||0,ex:st.extra||null,g:[g,k],o})}
+    if(light||st.short==='HT')continue;
     const row={k:'s',id,t:now,m:st.elapsed||0,ex:st.extra||null,st:st.short,g:[d.goals.home??0,d.goals.away??0],rc:[red(ev,h),red(ev,a)],sb:[sub(ev,h),sub(ev,a)],s:s&&(has(s.h)||has(s.a))?{h:cs(s.h),a:cs(s.a)}:null},od=S.lodds[id];
     if(od){row.ov=over(od,false);if(st.short==='1H')row.o1=over(od,true);const n=row.g[0]+row.g[1];
       for(const bt of od){const w=String(bt.name||'').toLowerCase();if(!w.includes('which team will score')||!w.includes('goal')||w.includes('corner')||w.split(' ').map(z=>parseInt(z)).find(z=>z>0)!==n+1)continue;row.ng=(bt.values||[]).map(v=>[String(v.value),parseFloat(v.odd),v.suspended?1:0]);break}
       const z=(S.lsc||{})[id];if(z)row.os=[z.h,z.a,z.blk?1:0]}
     rows.push(row);
   }
-  for(const id of gone){const d=D.get(id),sh=d&&d.fixture.status.short;
+  if(!light)for(const id of gone){const d=D.get(id),sh=d&&d.fixture.status.short;
     if(!d||!FIN.includes(sh)){if(now-M[id].t0>5*36e5)delete M[id];continue}
     const ft=d.score&&d.score.fulltime||{},ht=d.score&&d.score.halftime||{},sd=e=>e.team&&e.team.id===d.teams.home.id?'h':'a',ev=d.events||[];
     results.push({k:'r',id,t:now,st:sh,ht:[ht.home??null,ht.away??null],ft:[ft.home??d.goals.home,ft.away??d.goals.away],g:ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e),/own/i.test(e.detail||'')?'og':/pen/i.test(e.detail||'')?'p':'']),rc:ev.filter(e=>e.type==='Card'&&/red|second/i.test(e.detail||'')).map(e=>[e.time.elapsed,e.time.extra||0,sd(e)]),x1:d.fixture.status.extra||null});
@@ -172,7 +173,7 @@ async function main(){
     const lvF=path.join(DATA,'live.json'),RD=path.join(DATA,'rec');let L={v:1,t:0,M:{}};try{if(fs.existsSync(lvF))L=JSON.parse(fs.readFileSync(lvF,'utf8'))}catch(e){console.log('live.json unreadable, starting clean:',e.message)}
     if(X&&xt<0){fs.writeFileSync(exF,JSON.stringify(X));xt=X.t}
     if(!info.live&&!Object.keys(L.M||{}).length)return;
-    const c=await Promise.race([ctx.__rec(L),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
+    const c=await Promise.race([ctx.__rec(L,process.env.LIGHT==='1'),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
     if(!c){console.log('collector: no answer in 40 seconds');process.exit(0)}
     const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),add=(f,a)=>{if(a.length)fs.appendFileSync(path.join(RD,f),a.map(x=>JSON.stringify(x)).join('\n')+'\n')};
     fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));if(X&&X.t!==xt)fs.writeFileSync(exF,JSON.stringify(X));add(day+'.jsonl',c.rows);

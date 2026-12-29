@@ -1,6 +1,6 @@
 name: Virtual betting robot
 # Since v573 (user, 2026-12-28) only the 85+ robot runs; since v581 it also collects the statistics and prices of all live matches (live.json, rec/). The old robots (bot/run.mjs) are switched off; their code and data stay in the repository and in bot-data.
-# GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks every minute (Ultra plan, 75,000 calls/day).
+# GitHub cron can't go below 5 minutes, so each job runs for ~30 minutes and checks scores and prices every 30 seconds, statistics every minute (Ultra plan, 75,000 calls/day).
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -43,6 +43,13 @@ jobs:
             # most minutes change nothing: a commit without changes fails and would end the job (28/12)
             # guard.yml also pushes guard.json to bot-data: rebase on it before pushing, else every later push is rejected and the run's data is lost
             ( cd bot-data && git add -A && { git diff --cached --quiet && exit 0; git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
+            # v600: half a minute later a light round, only bets, scores and prices. It is pushed at once only when the bets changed, else together with the next full round
+            w=$(( t0 + 30 - $(date +%s) ))
+            if [ $w -gt -10 ]; then
+              [ $w -gt 0 ] && sleep $w
+              LIGHT=1 node bot/r85.mjs || echo "light run failed"
+              git -C bot-data diff --quiet -- r85.json || ( cd bot-data && git add -A && { git diff --cached --quiet && exit 0; git commit -q -m "bot run $(date -u +%FT%TZ)"; for k in 1 2 3; do git push -q origin HEAD:bot-data && break; git pull -q --rebase origin bot-data || { git rebase --abort 2>/dev/null; break; }; done; true; } )
+            fi
             gap=60
             next=$(( t0 + gap ))
             [ $next -ge $end ] && break
