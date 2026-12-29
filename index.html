@@ -495,6 +495,16 @@ nav.rbhd::before{content:'';position:absolute;inset:0;pointer-events:none;z-inde
 <script>
 {
 const API='https://v3.football.api-sports.io';
+/* v611 (deep check 29/12): every request has a time limit, body included. A connection that hangs (tunnel, change from Wi-Fi to mobile) used to stop the refresh of the lists and of the match page until the app was closed. The questions to Claude take longer and keep no limit. */
+const fetch=(u,o)=>globalThis.__noBot||(o&&o.signal)||String(u).includes('api.anthropic.com')||!(globalThis.AbortSignal&&AbortSignal.timeout)?globalThis.fetch(u,o):globalThis.fetch(u,{...o,signal:AbortSignal.timeout(String(u).startsWith(API)?15000:30000)});
+/* v611: the usual faults of the connection in plain words, with what happens next */
+function errTxt(e){const m=String(e&&e.message||e),n=String(e&&e.name||'');
+  if(/Timeout|Abort/.test(n)||/timed? ?out|aborted/i.test(m))return'Η σύνδεση είναι αργή και δεν ήρθε απάντηση. Δοκιμάζω ξανά σε λίγο.';
+  if(/Failed to fetch|Load failed|NetworkError|network connection|offline/i.test(m))return'Δεν υπάρχει σύνδεση στο ίντερνετ. Δοκιμάζω ξανά σε λίγο.';
+  if(/request limit for the day/i.test(m))return'Τελείωσαν οι σημερινές κλήσεις του API. Ανανεώνονται τα μεσάνυχτα UTC.';
+  if(/HTTP 429|too many requests|rate ?limit/i.test(m))return'Το API δέχτηκε πολλές κλήσεις μαζί. Δοκιμάζω ξανά σε λίγο.';
+  if(/HTTP 5\d\d|not valid JSON|JSON Parse|Unexpected/i.test(m))return'Το API δεν απαντά σωστά αυτή τη στιγμή. Δοκιμάζω ξανά σε λίγο.';
+  return'Σφάλμα: '+m+(m.includes('401')||/key/i.test(m)?' (έλεγξε το API key)':'')}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* v573 (user 2026-12-28: «όλα τα υπάρχοντα ρομπότ να απενεργοποιηθούν … θέλω μόνο τη ζώνη 85 plus … αλλά να μείνουν στη μνήμη όλα τα στοιχεία»): every robot, shadow and the brain (hunter, Compass, opinion, golden list, analysis windows, Lamborghini card) is switched off here; their code and data stay. The only robot is bot/r85.mjs. The old robot sandbox (__noBot) is not touched, so bot/run.mjs still works if it is ever switched on again */
@@ -1482,11 +1492,11 @@ ${ONLY85?'<p class="note">Το σήμα του 80′ φαίνεται μόνο �
   $('relg').onclick=async()=>{await safe(()=>loadLeagues(true));render()};
   $('view').querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>{if(c.checked)delete S.off[c.dataset.l];else S.off[c.dataset.l]=1;LS.set('off',S.off)});
 }
-async function safe(fn){try{setErr('');await fn();return true}catch(e){setErr('Σφάλμα: '+e.message+(String(e.message).includes('401')||/key/i.test(e.message)?' (έλεγξε το API key)':''));return false}}
+async function safe(fn){try{setErr('');await fn();return true}catch(e){setErr(errTxt(e));return false}}
 async function cycle(full){
   if(!key||inflight)return;inflight=true;$('st').textContent='ενημέρωση…';
-  await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full||(tab==='live'&&Date.now()-(S.preT||0)>6e5))await refreshPre();await refreshLive();try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}await giSettle()});
-  inflight=false;$('st').textContent=new Date().toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});render();
+  const okC=await safe(async()=>{await loadLeagues(false);if(tab==='pre'||full||(tab==='live'&&Date.now()-(S.preT||0)>6e5))await refreshPre();await refreshLive();try{await legFetch(S.live)}catch(_){}try{await coachFetch(S.live)}catch(_){}try{await sqFetch(S.live)}catch(_){}try{await h2lFetch(S.live.filter(f=>f.fixture.status.short==='2H'))}catch(_){}await giSettle()});
+  inflight=false;/* v611: the clock is the time of the last refresh that worked */if(okC)S.okT=Date.now();$('st').textContent=!S.okT?'–':new Date(S.okT).toLocaleTimeString('el-CH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});render();
 }
 
 const D={inj:null,ref:null,ts:null,id:null,fx:null,pred:null,odds:null,lodds:null,h2h:null,from:'live',loading:false};
@@ -1607,32 +1617,33 @@ function wkRender(){const v=$('view'),ds=WK.d,c=WK.L[ds];if(!c){v.innerHTML=wkBa
   for(const k of Object.keys(G).sort()){h+='<div class="wkh">'+k+':00<span>'+G[k].length+' ματς</span></div>';for(const f of G[k]){const x=Math.round(wkX(f).x*10)/10;h+='<button type="button" class="wkr'+lamCls(x)+'" data-wm="'+f.fixture.id+'"><span class="wkt">'+tm(f)+'</span><span class="wkm"><b>'+esc(f.teams.home.name)+' – '+esc(f.teams.away.name)+'</b><small>'+esc(f.league.country+' · '+f.league.name)+'</small>'+o25Tag(f.fixture.id)+'</span>'+wkXh(f)+'</button>'}}
   v.innerHTML=h+'<p class="note" style="margin:10px 2px">Προσδοκία = πόσα γκολ περιμένει η αγορά συνολικά στο ματς. Πράσινο από 3 και πάνω. Το ≈ είναι εκτίμηση από τους μέσους όρους των δύο ομάδων, μέχρι να βγουν αποδόσεις.</p>';wkBind()}
 function findAny(id){return findFx(id)||(FAV[id]&&FAV[id].fx)||null}
-async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=null;tab='det';history.pushState({d:id},'','#m'+id);render();/* v260 (user): open the match under the robot bars, not at the top */const y0=detTop();await loadDetail(true);if(Math.abs(window.scrollY-y0.y)<2&&y0.y<y0.t-2)detTop()}
+async function openMatch(id){D.id=+id;D.from=tab;D.fx=findAny(id);D.pred=D.odds=D.lodds=D.h2h=D.inj=D.ref=D.ts=D.lh=D.la=null;D.loading=false;D.n=(D.n||0)+1;tab='det';history.pushState({d:id},'','#m'+id);render();/* v260 (user): open the match under the robot bars, not at the top */const y0=detTop();await loadDetail(true);if(Math.abs(window.scrollY-y0.y)<2&&y0.y<y0.t-2)detTop()}
 /* v268 (user): the robots button stays pinned while scrolling and does a small 3D bounce when a scroll starts or changes direction */{let ly=window.scrollY,ld=0,lt=0,lb=0;window.addEventListener('scroll',()=>{const y=window.scrollY,d=y>ly?1:y<ly?-1:0,n=Date.now();if(d&&(n-lt>260||d!==ld)&&n-lb>650&&Math.abs(y-ly)>2){const b=document.getElementById('rbT');if(b){lb=n;b.classList.remove('bn');void b.offsetWidth;b.classList.add('bn');setTimeout(()=>{const x=document.getElementById('rbT');if(x)x.classList.remove('bn')},600)}}if(d){ld=d;lt=n}ly=y},{passive:true})}
 function detTop(){let t=0;try{const r=document.getElementById('rbB'),hd=document.querySelector('header');if(r&&r.offsetHeight&&!r.classList.contains('rbcl')&&getComputedStyle(r).display!=='none')t=Math.max(0,Math.round(r.getBoundingClientRect().bottom+window.scrollY-(hd?hd.getBoundingClientRect().height:0)))}catch(_){}window.scrollTo(0,t);return{t,y:window.scrollY}}
 async function loadDetail(full){
   if(!D.id||D.loading)return;D.loading=true;
+  /* v611: an answer that arrives after another match was opened must not touch the page of the new match */const id=D.id,n0=D.n,mine=()=>D.id===id&&D.n===n0,put=(k,x)=>{if(mine())D[k]=x};
   await safe(async()=>{
-    const r=await api('/fixtures?id='+D.id);if(r[0])D.fx=r[0];try{if(D.fx&&typeof avGoalScan==='function')avGoalScan([D.fx])}catch(_){}
+    const r=await api('/fixtures?id='+id);if(!mine())return;if(r[0])D.fx=r[0];try{if(D.fx&&typeof avGoalScan==='function')avGoalScan([D.fx])}catch(_){}
     const fx=D.fx;if(!fx)return;
     const lg=fx.league;
     const isLive=!['NS','TBD','FT','AET','PEN','PST','CANC'].includes(fx.fixture.status.short);
     const tasks=[teamStats(fx.teams.home.id,lg.id,lg.season),teamStats(fx.teams.away.id,lg.id,lg.season),standings(lg.id,lg.season,isLive?15*6e4:null)];
     if(full){
-      for(const [t,kk] of [[fx.teams.home.id,'lh'],[fx.teams.away.id,'la']])tasks.push(lastFx(t).then(x=>{D[kk]=x;return lateEv(x)}).catch(()=>{}));
-      tasks.push(api('/predictions?fixture='+D.id).then(x=>D.pred=x[0]||null).catch(()=>{}));
-      tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>D.h2h=x).catch(()=>{}));
-      tasks.push(api('/odds?fixture='+D.id).then(x=>D.odds=x[0]||null).catch(()=>{}));
-      tasks.push(injuriesFor(D.id).then(x=>D.inj=x).catch(()=>{}));
-      tasks.push(topPlayers(lg.id,lg.season).then(x=>D.ts=x).catch(()=>{}));
-      if(fx.fixture.referee)tasks.push(refStats(fx.fixture.referee,lg.id,lg.season).then(x=>D.ref=x).catch(()=>{}));
+      for(const [t,kk] of [[fx.teams.home.id,'lh'],[fx.teams.away.id,'la']])tasks.push(lastFx(t).then(x=>{put(kk,x);return lateEv(x)}).catch(()=>{}));
+      tasks.push(api('/predictions?fixture='+id).then(x=>put('pred',x[0]||null)).catch(()=>{}));
+      tasks.push(api('/fixtures/headtohead?h2h='+fx.teams.home.id+'-'+fx.teams.away.id+'&last=6').then(x=>put('h2h',x)).catch(()=>{}));
+      tasks.push(api('/odds?fixture='+id).then(x=>put('odds',x[0]||null)).catch(()=>{}));
+      tasks.push(injuriesFor(id).then(x=>put('inj',x)).catch(()=>{}));
+      tasks.push(topPlayers(lg.id,lg.season).then(x=>put('ts',x)).catch(()=>{}));
+      if(fx.fixture.referee)tasks.push(refStats(fx.fixture.referee,lg.id,lg.season).then(x=>put('ref',x)).catch(()=>{}));
     }
     tasks.push(wxFor(fx).catch(()=>null));tasks.push(oddsFor(fx).catch(()=>null));
-    if(isLive){/* v507: the hunter on the match page follows the new score and the new lines at once, not those of the last Live refresh */try{sctUpd([fx],true)}catch(_){}tasks.push(api('/odds/live?fixture='+D.id).then(x=>{S.lot=Date.now();D.lodds=x[0]||null;if(D.lodds)loddsPut(D.lodds);else delete S.lodds[D.id]}).catch(()=>{}))}
+    if(isLive){/* v507: the hunter on the match page follows the new score and the new lines at once, not those of the last Live refresh */try{sctUpd([fx],true)}catch(_){}tasks.push(api('/odds/live?fixture='+id).then(x=>{S.lot=Date.now();const l=x[0]||null;put('lodds',l);if(l)loddsPut(l);else delete S.lodds[id]}).catch(()=>{}))}
     await Promise.all(tasks.map(p=>p.catch?p.catch(()=>{}):p));
-    if(fx.statistics){const x={};for(const t of fx.statistics){const v=(t.statistics||[]).find(s=>/expected_goals/i.test(s.type));if(v&&v.value!=null)x[t.team.id]=parseFloat(v.value)}S.xg[D.id]={x,events:fx.events};if(isLive)recordSnap(fx)}
+    if(fx.statistics){const x={};for(const t of fx.statistics){const v=(t.statistics||[]).find(s=>/expected_goals/i.test(s.type));if(v&&v.value!=null)x[t.team.id]=parseFloat(v.value)}S.xg[id]={x,events:fx.events};if(isLive)recordSnap(fx)}
   });
-  D.loading=false;if(tab==='det')render();/* v545: the match page has its own refresh, so his bets are called here as well */settleBets().catch(()=>{});
+  if(!mine())return;D.loading=false;if(tab==='det')render();/* v545: the match page has its own refresh, so his bets are called here as well */settleBets().catch(()=>{});
 }
 function closeDetail(){if(TKV.id){TKV.id=0;try{speechSynthesis.cancel()}catch(_){}}tab=D.from||'live';D.id=null;if(location.hash.startsWith('#m'))history.replaceState(null,'',location.pathname);render()}
 window.addEventListener('popstate',()=>{if(tab==='det')closeDetail()});
