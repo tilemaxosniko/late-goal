@@ -144,7 +144,7 @@ async function main(){
   const el=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='then'?undefined:el,set:()=>true,apply:()=>el,construct:()=>el});
   const document={getElementById:()=>el,querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el,body:el,addEventListener(){},visibilityState:'hidden'};
   // the app also loads its team lists from GitHub when it starts: the robot does not need them
-  const apiOnly=(u,o)=>String(u).startsWith('https://v3.football.api-sports.io/')?fetch(u,o):Promise.reject(new Error('not used by the robot'));
+  const apiOnly=(u,o)=>String(u).startsWith('https://v3.football.api-sports.io/')?fetch(u,{...o,signal:AbortSignal.timeout(15000)}):Promise.reject(new Error('not used by the robot'));
   const ctx={console,fetch:apiOnly,Date,Math,JSON,URL,Promise,setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},localStorage,document,navigator:{},location:{hash:'',pathname:'/',search:''},history:{pushState(){},replaceState(){}},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),
     Notification:undefined,Intl,Number,String,Array,Object,Set,Map,RegExp,Error,parseFloat,parseInt,isNaN,isFinite,encodeURIComponent,structuredClone,__noBot:1};
   ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
