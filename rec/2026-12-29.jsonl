@@ -584,3 +584,7 @@
 {"k":"m","id":1612326,"t":1798556505918,"lg":233,"lgn":"Egypt · Premier League","se":2026,"ko":"2026-12-29T15:00:00+00:00","h":[1046,"Wadi Degla"],"a":[18021,"Asyut Petrol"],"lH":1.249,"lA":1.061,"pO":0.406,"tot":2.31,"mw":[1.6,5.74]}
 {"k":"s","id":1612326,"t":1798556505918,"m":1,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":0,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":100,"pas":null,"fou":null}}}
 {"k":"s","id":1612328,"t":1798556505918,"m":2,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":0,"pos":47,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":0,"pos":53,"pas":null,"fou":null}}}
+{"k":"p","id":1612326,"t":1798556535526,"m":1,"ex":null,"g":[0,0],"o":0}
+{"k":"p","id":1612328,"t":1798556535526,"m":2,"ex":null,"g":[0,0],"o":0}
+{"k":"s","id":1612326,"t":1798556566034,"m":2,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":45,"pas":null,"fou":null},"a":{"sh":0,"sot":0,"cor":0,"box":null,"xg":null,"pos":55,"pas":null,"fou":null}}}
+{"k":"s","id":1612328,"t":1798556566034,"m":3,"ex":null,"st":"1H","g":[0,0],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":null,"sot":0,"cor":null,"box":null,"xg":0,"pos":33,"pas":0,"fou":1},"a":{"sh":null,"sot":0,"cor":null,"box":null,"xg":0,"pos":67,"pas":5,"fou":0}}}
