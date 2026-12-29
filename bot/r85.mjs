@@ -20,8 +20,8 @@ async function step85(R){
   const A=active(),all=await api('/fixtures?live=all'),live=all.filter(f=>A.has(f.league.id));
   S.live=live;sctUpd(live);
   const near=live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&(!R.bets.some(b=>b.id===f.fixture.id)||!R.br.some(b=>b.id===f.fixture.id)));
-  // v596: 0-0 from 30' on, one goal before half-time (g30S in index.html), bets in R.b30; v599: also with one goal in the score (G4), line 1.5
-  const B3=R.b30=R.b30||[],n30=live.filter(f=>is30(f)&&(f.fixture.status.elapsed||0)>=G3.a&&!B3.some(b=>b.id===f.fixture.id));
+  // v596: 0-0 from 30' on, one goal before half-time (g30S in index.html), bets in R.b30; v599: also with one goal in the score (G4), line 1.5; v607: at 0-0 only to 34' (G3.b)
+  const B3=R.b30=R.b30||[],n30=live.filter(f=>is30(f)&&(f.fixture.status.elapsed||0)>=G3.a&&(f.fixture.status.elapsed||0)<=(z3(f).b||99)&&!B3.some(b=>b.id===f.fixture.id));
   if(near.length||n30.length){S.lodds={};S.lsc={};for(const x of await api('/odds/live')||[])loddsPut(x);S.lot=Date.now()}
   {const c=n30.filter(f=>{const o=pr30(f);return o&&o<=G3.hi+.004});
     for(let i=0;i<c.length;i+=20)try{for(const d of await api('/fixtures?ids='+c.slice(i,i+20).map(f=>f.fixture.id).join('-'))||[]){const f=c.find(q=>q.fixture.id===d.fixture.id),s=statsOf(d);if(!f||!s||!is30(d)||gl30(d)!==gl30(f))continue;
