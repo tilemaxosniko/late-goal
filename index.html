@@ -3390,6 +3390,8 @@ const eur=x=>(x<-0.004?'−':'')+'€'+Math.abs(x).toFixed(2);
 function bkSave(){const a=LS.set('bk',BK);return LS.set('bets',BETS)&&a}
 function pnl(b){return b.res==='W'?b.stake*(b.odd-1):b.res==='L'?-b.stake:0}
 function bank(){return BK.start+BETS.reduce((a,b)=>a+pnl(b),0)}
+/* v614 (user 2026-12-29 13:16: «Αφαίρεσέ μου όλα τα παλιά μου τα στοιχήματα και μηδένισε την λίστα»): once, on the phone, every own bet before that moment leaves the list and the counts start from zero. The money stays: the starting amount becomes what the bank had. A copy stays in the phone as betsOld */
+if(!globalThis.__noBot&&!LS.get('clr614',0)){const T0=1798546597000,O=BETS.filter(b=>b.t<T0);if(!O.length)LS.set('clr614',1);else if(LS.set('betsOld',{t:Date.now(),start:BK.start,bets:O})){const s0=BK.start,A0=BETS;BK.start=+(BK.start+O.reduce((a,b)=>a+pnl(b),0)).toFixed(2);BETS=BETS.filter(b=>!(b.t<T0));if(bkSave())LS.set('clr614',1);else{BK.start=s0;BETS=A0;bkSave()}}}
 function openStake(){return BETS.filter(b=>!b.res).reduce((a,b)=>a+b.stake,0)}
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE');
 function todayBets(){const k=dayKey(Date.now());return BETS.filter(b=>dayKey(b.t)===k)}
