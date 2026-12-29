@@ -118,7 +118,7 @@ async function collect(L,light){
       const l=X.L[d.league.id]=X.L[d.league.id]||[0,0];l[0]++;l[1]+=y;X.n0++;X.g0+=y;if(x[6]!=null){const k=expKey(x[2]-x[3],x[7],expBin(x[6])),q=X.G[k]=X.G[k]||[0,0];q[0]++;q[1]+=y;X.n1++}X.t=now}
     // the row nearest to each quarter and the last one of each half
     const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,65,75,80,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
-    if(Q.size||M[id].P||M[id].y)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P,y:M[id].y};
+    if(Q.size||M[id].P||M[id].y)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P,A:M[id].A,y:M[id].y};
     delete M[id]}
   L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
 }
