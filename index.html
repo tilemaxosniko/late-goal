@@ -1711,11 +1711,13 @@ function predSec(){const p=D.pred;if(!p)return'';const pr=p.predictions||{},c=p.
 ${Object.keys(c).map(k=>{const a=parseFloat(c[k].home)||0,b=parseFloat(c[k].away)||0;return`<div class="sr"><div class="lb">${esc(GR[k]||k)}</div><span class="v">${esc(c[k].home)}</span><div class="dual"><i style="width:${a+b?(a/(a+b)*100).toFixed(0):50}%"></i></div><span class="v">${esc(c[k].away)}</span></div>`}).join('')}`}
 function h2hSec(){const h=D.h2h;if(!h||!h.length)return'';
   return`<table>${h.slice().sort((a,b)=>new Date(b.fixture.date)-new Date(a.fixture.date)).map(f=>`<tr><td class="note">${esc(new Date(f.fixture.date).toLocaleDateString('el-CH'))}</td><td>${esc(f.teams.home.name)}</td><td class="n"><b>${esc(f.goals.home??'-')}-${esc(f.goals.away??'-')}</b></td><td>${esc(f.teams.away.name)}</td></tr>`).join('')}</table>`}
+/* v622: no first goal markets in the odds list */
+const no1g=b=>!/first team to score|team to score first|(1st|first) goal(?!s)|score the 1st/i.test(b.name||'');
 function oddsSec(){let h='';
-  if(D.lodds&&D.lodds.odds&&D.lodds.odds.length){h+=`<div class="note">Live αποδόσεις</div>`+D.lodds.odds.map(b=>`<details><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}${v.handicap?' '+esc(v.handicap):''}: <b>${esc(v.odd)}</b>${v.suspended?' ⛔':''}</span>`).join('')}</details>`).join('')}
+  if(D.lodds&&D.lodds.odds&&D.lodds.odds.length){h+=`<div class="note">Live αποδόσεις</div>`+D.lodds.odds.filter(no1g).map(b=>`<details><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}${v.handicap?' '+esc(v.handicap):''}: <b>${esc(v.odd)}</b>${v.suspended?' ⛔':''}</span>`).join('')}</details>`).join('')}
   const bm=D.odds&&D.odds.bookmakers&&D.odds.bookmakers[0];
   if(bm){const pri=b=>/Goals Over\/Under|Match Winner|Both Teams|Last|Minute|Interval|Second Half/i.test(b.name)?0:1;
-    h+=`<div class="note" style="margin-top:6px">Αποδόσεις πριν τον αγώνα · ${esc(bm.name)}</div>`+bm.bets.slice().sort((a,b)=>pri(a)-pri(b)).map((b,i)=>`<details${i<2?' open':''}><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}: <b>${esc(v.odd)}</b></span>`).join('')}</details>`).join('')}
+    h+=`<div class="note" style="margin-top:6px">Αποδόσεις πριν τον αγώνα · ${esc(bm.name)}</div>`+bm.bets.filter(no1g).sort((a,b)=>pri(a)-pri(b)).map((b,i)=>`<details${i<2?' open':''}><summary>${esc(b.name)}</summary>${(b.values||[]).map(v=>`<span class="pill">${esc(v.value)}: <b>${esc(v.odd)}</b></span>`).join('')}</details>`).join('')}
   return h}
 function lateSec(fx){const live=!['NS','TBD'].includes(fx.fixture.status.short);
   return`<div class="cols2" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${[70,75,80,85,90].map(t=>{const sv=thr;thr=t;const r=predict(fx,live);thr=sv;return`<div><div class="note">${t===90?"90'+":t+"'+"}</div><b style="font:800 24px var(--num);color:${pcol(r.any)}">${pc(r.any)}</b><div class="note">${r.any>0.01?(1/r.any).toFixed(2):'–'}</div></div>`}).join('')}</div>`}
