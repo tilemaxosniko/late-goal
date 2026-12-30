@@ -404,3 +404,4 @@
 {"k":"s","id":1667369,"t":1798627963006,"m":90,"ex":4,"st":"2H","g":[1,1],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":3,"sot":1,"cor":5,"box":null,"xg":null,"pos":51,"pas":null,"fou":null},"a":{"sh":3,"sot":3,"cor":1,"box":null,"xg":null,"pos":49,"pas":null,"fou":null}}}
 {"k":"p","id":1667369,"t":1798627992947,"m":90,"ex":5,"g":[1,1],"o":0}
 {"k":"s","id":1667369,"t":1798628023377,"m":90,"ex":6,"st":"2H","g":[1,1],"rc":[0,0],"sb":[0,0],"s":{"h":{"sh":3,"sot":1,"cor":5,"box":null,"xg":null,"pos":51,"pas":null,"fou":null},"a":{"sh":3,"sot":3,"cor":1,"box":null,"xg":null,"pos":49,"pas":null,"fou":null}}}
+{"k":"p","id":1667369,"t":1798628053338,"m":90,"ex":6,"g":[1,1],"o":0}
