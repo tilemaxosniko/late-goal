@@ -13,7 +13,7 @@ import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';i
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
 // Runs inside the app's own script (added in place of its start line), so it sees the app's functions and state.
-async function step85(R){
+async function step85(R,LV){
   R.br=R.br||[];R.done=[];/* br: matches the brain has judged and are still being played or were just settled */
   const now=Date.now(),PLAY=['1H','HT','2H','ET','BT','P','INT','SUSP'],goals=f=>(f.goals.home||0)+(f.goals.away||0),score=f=>(f.goals.home||0)+'-'+(f.goals.away||0);
   await loadLeagues(false);
@@ -36,7 +36,14 @@ async function step85(R){
       try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
       const e=lamOf(f),y=brain85(f),r3=v=>v==null?null:+(+v).toFixed(3);
       if(fresh&&y)R.br.push({id,t:now,lg:f.league.id,m:y.m,ex:y.ex,g:goals(f),d:y.d,p:r3(y.p),u:r3(y.u),k:r3(y.mk),o:y.o,e:r3(y.lam),f:r3(y.ph),r:y.rd,y:null});
-      if(go)R.bets.push({p:y?r3(y.p):null,id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,ex:f.fixture.status.extra||0,sc:score(f),line:x.ln,odd:x.o,e:e?+(+e).toFixed(2):null,res:null});
+      // v634 (user, 2026-12-30): the Real Index as it was until 24/12, noted next to the bet; 53% and more is a strong sign (ST8 in index.html). It decides nothing: without it the bet stays the same
+      let ri=null;if(go)try{const d=(await api('/fixtures?ids='+id)||[])[0],s=d&&statsOf(d);
+        for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season);
+        S.xg[id]={events:d&&d.events||f.events,lineups:d&&d.lineups,x:s?{[f.teams.home.id]:s.h.xg,[f.teams.away.id]:s.a.xg}:null};
+        delete S.snap[id];const c=LV&&LV.M&&LV.M[id];if(c)recMerge({M:{[id]:{R:c.R}}});
+        if(s){const m=minOf(d.fixture.status);S.snap[id]=(S.snap[id]||[]).filter(v=>v.hf!==2||v.m<m).concat({m,hf:2,t:Date.now(),h:s.h,a:s.a})}
+        const q=realIdx(f,1);ri=q&&r3(q.P);console.log('80+ sign',id,'index',ri,q&&q.F.map(v=>v[0]+' '+r3(v[1])).join(', '))}catch(e){console.log('index of the sign failed',id,e.message)}finally{delete S.snap[id];delete S.xg[id]}
+      if(go)R.bets.push({ri,p:y?r3(y.p):null,id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,ex:f.fixture.status.extra||0,sc:score(f),line:x.ln,odd:x.o,e:e?+(+e).toFixed(2):null,res:null});
     }
   }
   // a win counts two minutes after the goal, because a goal can still be cancelled; at the final whistle the final score decides
@@ -161,7 +168,8 @@ async function main(){
   const sig=()=>JSON.stringify([R.bets,R.br||[],R.brS||null,R.b30||[]]),before=sig();let info;
   // v595: Maritimo - Braga (28/12) was judged at half-time, when the API said 90+1 (see htFix in index.html). Its place takes, once, what the brain said at the real 80', kept in exp.json: 37%, no goal after it
   if(R.brS&&!R.fx1){const c=R.brS,b=c.b,r=v=>+v.toFixed(3);R.fx1=1;c.w--;c.p=r(c.p-.48+.369);c.u=r(c.u-.145+.414);b[2][0]--;b[2][1]--;b[2][2]=r(b[2][2]-.48);b[1][0]++;b[1][2]=r(b[1][2]+.369)}
-  try{info=await ctx.__r85(R)}finally{
+  let LV=null;try{LV=JSON.parse(fs.readFileSync(path.join(DATA,'live.json'),'utf8'))}catch(e){}
+  try{info=await ctx.__r85(R,LV)}finally{
     // bets that were already placed are saved even when a later call fails
     const done=R.done||[];delete R.done;if(done.length)fs.appendFileSync(path.join(DATA,'r85-brain.jsonl'),done.map(b=>JSON.stringify(b)).join('\n')+'\n');
     if(sig()!==before||(info&&Date.now()-R.updated>4*6e4)){if(info)R.updated=Date.now();fs.writeFileSync(outF,JSON.stringify(R))}
