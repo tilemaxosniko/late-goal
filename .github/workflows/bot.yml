@@ -27,6 +27,8 @@ jobs:
       - name: Night lesson of the brain (once a night, first run after 23:30 Zurich time)
         # reads only what the collector wrote; the robot goes on even when the lesson fails
         run: timeout 180 node bot/night.mjs || echo "night lesson failed"
+      - name: First-half goals of the teams for the pair of each match (once a night, no API calls)
+        run: timeout 90 node bot/pair.mjs || echo "pairs failed"
       - name: Run robot every minute for ~30 minutes
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
