@@ -72,7 +72,7 @@ async function step85(R,LV){
 }
 
 // Also runs inside the app's script, after step85 in the same minute (S.live is fresh). L = the content of live.json: {v,t,M:{fixture id:{t0 first seen,o 1 when the match row is written,R rows}}}
-async function collect(L,light){
+async function collect(L,light,F){
   const X=EXP,now=Date.now(),rows=[],results=[],ends={},M=L.M=L.M||{},r3=v=>v==null||!isFinite(v)?null:+(+v).toFixed(3),FIN=['FT','AET','PEN','CANC','ABD','AWD','WO','PST'];
   const has=x=>x&&(x.sh!=null||x.sot!=null||x.cor!=null),ids=S.live.map(f=>f.fixture.id),gone=Object.keys(M).map(Number).filter(id=>!ids.includes(id)),ask=light?[]:ids.concat(gone),D=new Map(light?S.live.map(f=>[f.fixture.id,f]):[]);
   // v600: at most two prices a minute, the second one as m+.5. A locked market never replaces a price of the same score
@@ -87,7 +87,7 @@ async function collect(L,light){
   for(const f of S.live){
     const id=f.fixture.id,c=M[id]=M[id]||{t0:now,R:[]};
     // the pre-match odds of a match are read once; at most 15 matches a minute, so that a busy start does not delay the round
-    if(!light&&!c.o&&q<15){q++;try{const od=await oddsFor(f);let o=null;try{o=predict(f,false).o}catch(e){}
+    if(!light&&!c.o&&q<15){q++;try{const od=await oddsFor(f);if(F&&od&&od.fta)F.M[id]=[od.fta.h,od.fta.a];let o=null;try{o=predict(f,false).o}catch(e){}
       rows.push({k:'m',id,t:now,lg:f.league.id,lgn:f.league.country+' · '+f.league.name,se:f.league.season,ko:f.fixture.date,h:[f.teams.home.id,f.teams.home.name],a:[f.teams.away.id,f.teams.away.name],lH:o?r3(o.lH):null,lA:o?r3(o.lA):null,pO:od?r3(od.pO):null,tot:od?od.tot:null,mw:od&&od.mw?[od.mw.h,od.mw.a]:null});c.o=1}catch(e){console.log('match row failed',id,e.message)}}
     // v586: the expectation from the first live price, for a match without a price before kick-off
     try{lamOf(f);const e=S.le[id];if(e)c.e=[e.e,e.m]}catch(e){}
@@ -127,6 +127,11 @@ async function collect(L,light){
     const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,65,75,80,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
     if(Q.size||M[id].P||M[id].y)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P,A:M[id].A,y:M[id].y};
     delete M[id]}
+  // v636: F = bot-data/fgp.json, the price of each team to score first, for the season line of the match page: {M:{match id:[home,away]},d:[days done],q:[ids to read]}. The API keeps a price 7 days: what was missed in the last 6 days is read again, at most 6 matches a minute and only while the round is quick
+  if(F&&!light)try{F.d=F.d||[];F.q=F.q||[];const quick=()=>Date.now()-now<12e3;
+    if(!F.q.length&&quick()){let day=null;for(let k=new Date(now).getUTCHours()<6?2:1;k<=6&&!day;k++){const x=new Date(now-k*864e5).toISOString().slice(0,10);if(!F.d.includes(x))day=x}
+      if(day){const a=active();for(const f of await api('/fixtures?date='+day)||[])if(a.has(f.league.id)&&['FT','AET','PEN'].includes(f.fixture.status.short)&&!F.M[f.fixture.id])F.q.push([f.fixture.id,f.fixture.date]);F.d.push(day);F.d=F.d.slice(-10)}}
+    for(let i=0;i<6&&F.q.length&&quick();i++){const [id,date]=F.q.shift(),o=await oddsFor({fixture:{id,date}});if(o&&o.fta)F.M[id]=[o.fta.h,o.fta.a]}}catch(e){console.log('first goal prices failed',e.message)}
   L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
 }
 
@@ -181,10 +186,12 @@ async function main(){
     const lvF=path.join(DATA,'live.json'),RD=path.join(DATA,'rec');let L={v:1,t:0,M:{}};try{if(fs.existsSync(lvF))L=JSON.parse(fs.readFileSync(lvF,'utf8'))}catch(e){console.log('live.json unreadable, starting clean:',e.message)}
     if(X&&xt<0){fs.writeFileSync(exF,JSON.stringify(X));xt=X.t}
     if(!info.live&&!Object.keys(L.M||{}).length)return;
-    const c=await Promise.race([ctx.__rec(L,process.env.LIGHT==='1'),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
+    // an unreadable price file is left alone
+    const fgF=path.join(DATA,'fgp.json');let FG=null;try{FG=fs.existsSync(fgF)?JSON.parse(fs.readFileSync(fgF,'utf8')):{v:1,M:{}}}catch(e){console.log('fgp.json unreadable:',e.message)}const fg0=JSON.stringify(FG);
+    const c=await Promise.race([ctx.__rec(L,process.env.LIGHT==='1',FG),new Promise(ok=>{slow=setTimeout(ok,4e4,null)})]);
     if(!c){console.log('collector: no answer in 40 seconds');process.exit(0)}
     const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'}),add=(f,a)=>{if(a.length)fs.appendFileSync(path.join(RD,f),a.map(x=>JSON.stringify(x)).join('\n')+'\n')};
-    fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));if(X&&X.t!==xt)fs.writeFileSync(exF,JSON.stringify(X));add(day+'.jsonl',c.rows);
+    fs.mkdirSync(RD,{recursive:true});fs.writeFileSync(lvF,JSON.stringify(L));if(X&&X.t!==xt)fs.writeFileSync(exF,JSON.stringify(X));add(day+'.jsonl',c.rows);if(FG&&JSON.stringify(FG)!==fg0)fs.writeFileSync(fgF,JSON.stringify(FG));
     if(Object.keys(c.ends).length){const dnF=path.join(DATA,'done.json');let N={v:1,M:{}};try{if(fs.existsSync(dnF))N=JSON.parse(fs.readFileSync(dnF,'utf8'))}catch(e){console.log('done.json unreadable, starting clean:',e.message)}Object.assign(N.M,c.ends);for(const k in N.M)if(Date.now()-N.M[k].t>1728e5)delete N.M[k];fs.writeFileSync(dnF,JSON.stringify(N))}
     add('results-'+day.slice(0,7)+'.jsonl',c.results);saveState();
     console.log(`collector: ${c.n} live, ${c.st} with statistics, ${c.rows.length} rows, ${c.results.length} finished`);
