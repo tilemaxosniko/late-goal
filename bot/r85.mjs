@@ -6,6 +6,7 @@
 // v582: bot-data/exp.json is the memory of the brain (see EXP in index.html). It starts from bot/exp-seed.json; collect() writes every match that reached 80' with what the brain said, all its signals and what happened.
 // v583: bot-data/done.json keeps for 48 hours the rows of the quarters of every finished match, so that the notebook of the match (tkNotes in index.html) stays complete.
 // v600 (user, 2026-12-29): a light round (LIGHT=1) half a minute after each full one: bets, scores and prices, no statistics. Its archive rows are k 'p' = the price of one more goal.
+// v641 (user, 2026-12-31): only the zone 20' to half-time runs (0-0 to 34', one goal to 29'), bets in R.b20. The zone of 80' is off (Z80 in index.html); R.bets, R.b30 and R.br stay in the file as they are, and what was still open is only settled.
 // API use: the live scores and the live odds twice a minute; while matches are live also their statistics once a minute (one call for 20 matches); the pre-match odds once per match.
 // Results: bot-data/r85.json (read by the app), own state: bot-data/r85-state.json. The files of the old robots (state.json, bets.json, hist/) are only kept, never written.
 // The API key comes only from the API_FOOTBALL_KEY secret and is never written to disk.
@@ -19,15 +20,15 @@ async function step85(R,LV){
   await loadLeagues(false);
   const A=active(),all=await api('/fixtures?live=all'),live=all.filter(f=>A.has(f.league.id));
   S.live=live;sctUpd(live);
-  const near=live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&(!R.bets.some(b=>b.id===f.fixture.id)||!R.br.some(b=>b.id===f.fixture.id)));
+  const near=!Z80?[]:live.filter(f=>f.fixture.status.short==='2H'&&(f.fixture.status.elapsed||0)>=G8.a&&(f.fixture.status.elapsed||0)<=G8.b&&(!R.bets.some(b=>b.id===f.fixture.id)||!R.br.some(b=>b.id===f.fixture.id)));
   // v596: 0-0 from 30' on, one goal before half-time (g30S in index.html), bets in R.b30; v599: also with one goal in the score (G4), line 1.5; v607: at 0-0 only to 34' (G3.b)
-  const B3=R.b30=R.b30||[],n30=live.filter(f=>is30(f)&&(f.fixture.status.elapsed||0)>=G3.a&&(f.fixture.status.elapsed||0)<=(z3(f).b||99)&&!B3.some(b=>b.id===f.fixture.id));
+  const B3=R.b20=R.b20||[],n30=live.filter(f=>is30(f)&&(f.fixture.status.elapsed||0)>=G3.a&&(f.fixture.status.elapsed||0)<=(z3(f).b||99)&&!B3.some(b=>b.id===f.fixture.id)&&!(R.b30||[]).some(b=>b.id===f.fixture.id));
   if(near.length||n30.length){S.lodds={};S.lsc={};for(const x of await api('/odds/live')||[])loddsPut(x);S.lot=Date.now()}
   {const c=n30.filter(f=>{const o=pr30(f);return o&&o<=G3.hi+.004});
     for(let i=0;i<c.length;i+=20)try{for(const d of await api('/fixtures?ids='+c.slice(i,i+20).map(f=>f.fixture.id).join('-'))||[]){const f=c.find(q=>q.fixture.id===d.fixture.id),s=statsOf(d);if(!f||!s||!is30(d)||gl30(d)!==gl30(f))continue;
-      S.snap[d.fixture.id]=[{m:minOf(d.fixture.status),hf:1,t:now,h:s.h,a:s.a}];if(gl30(f)&&sot30(f)>=G4.sot)try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
+      S.snap[d.fixture.id]=[{m:minOf(d.fixture.status),hf:1,t:now,h:s.h,a:s.a}];if(sot30(f)>=z3(f).sot)try{await oddsFor(f);if(!(S.odds[f.fixture.id]||{}).tot)for(const t of [f.teams.home.id,f.teams.away.id])await teamStats(t,f.league.id,f.league.season)}catch(e){console.log('pre-match data failed',f.fixture.id,e.message)}
       const x=g30S(f);delete S.snap[d.fixture.id];if(!x||x.z!=='go')continue;const e=lamOf(f);
-      B3.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,sc:score(f),line:x.ln,odd:x.o,n:x.n,e:e?+(+e).toFixed(2):null,res:null})}}catch(e){console.log("30' round failed",e.message)}}
+      B3.push({id:f.fixture.id,t:Date.now(),h:f.teams.home.name,a:f.teams.away.name,lg:f.league.country+' · '+f.league.name,min:x.m,sc:score(f),line:x.ln,odd:x.o,n:x.n,e:e?+(+e).toFixed(2):null,res:null})}}catch(e){console.log("20' round failed",e.message)}}
   if(near.length){
     for(const f of near){
       const id=f.fixture.id,x=R.bets.some(b=>b.id===id)?null:g85S(f,f.fixture.status.elapsed||0,goals(f)),go=x&&x.z==='go',fresh=!R.br.some(b=>b.id===id);
@@ -47,7 +48,7 @@ async function step85(R,LV){
     }
   }
   // a win counts two minutes after the goal, because a goal can still be cancelled; at the final whistle the final score decides
-  const open=R.bets.filter(b=>!b.res),wait=R.br.filter(b=>b.y==null),seen=new Map(all.map(f=>[f.fixture.id,f])),op3=B3.filter(b=>!b.res),miss=[...new Set([...open,...wait,...op3].map(b=>b.id))].filter(id=>!seen.has(id));
+  const open=R.bets.filter(b=>!b.res),wait=R.br.filter(b=>b.y==null),seen=new Map(all.map(f=>[f.fixture.id,f])),op3=B3.concat(R.b30||[]).filter(b=>!b.res),miss=[...new Set([...open,...wait,...op3].map(b=>b.id))].filter(id=>!seen.has(id));
   for(let i=0;i<miss.length;i+=20)for(const f of await api('/fixtures?ids='+miss.slice(i,i+20).join('-'))||[])seen.set(f.fixture.id,f);
   for(const b of open){const f=seen.get(b.id);if(!f)continue;const s=f.fixture.status.short,ft=f.score&&f.score.fulltime;
     const end=r=>{b.res=r;b.rt=now;b.fs=ft&&ft.home!=null?ft.home+'-'+ft.away:score(f);delete b.gt};
@@ -97,14 +98,14 @@ async function collect(L,light){
       // a match without statistics keeps one row, so that the app can say so. Older than 25 minutes: every second minute is enough for the graph
       if(!has(s.h)&&!has(s.a))c.R=[];c.R.push(recPack(x));let k=null;c.R=c.R.filter(z=>{if(k&&k[1]===z[1]&&now/1000-z[2]>1500&&z[0]-k[0]<2)return false;k=z;return true})}
     // what the brain sees the first time the match is at 80'-82'
-    if(!light&&X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=80&&(st.elapsed||0)<=82&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
+    if(Z80&&!light&&X&&!c.x&&st.short==='2H'&&(st.elapsed||0)>=80&&(st.elapsed||0)<=82&&f.fixture.status.short==='2H')try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain85(f);if(y){
       const sn=S.snap[id]||[],z=sn[sn.length-1],b=z&&sn.filter(v=>v.hf===2&&v.m<=z.m-15).pop(),sum=(v,k)=>v&&v.h[k]!=null&&v.a[k]!=null?v.h[k]+v.a[k]:null,df=k=>sum(z,k)!=null&&sum(b,k)!=null?Math.max(0,sum(z,k)-sum(b,k)):null;let ix=null,ri=null;
       try{const q=pulse15(f);if(q&&q.idx!=null)ix=q.idx}catch(e){}try{const q=realIdx(f);if(q&&q.P!=null)ri=r3(q.P)}catch(e){}
       // v584: the momentum of the last 15 minutes against the normal one, so that the notebook can judge it too
       let mo=null;try{const q=tkMo(f);if(q)mo=+q.r.toFixed(2)}catch(e){}
       c.x=[y.m,y.ex,f.goals.home||0,f.goals.away||0,r3(y.p),y.o,y.lam==null?null:+y.lam.toFixed(2),+y.ph.toFixed(2),y.rd,ix,df('sot'),df('cor'),sum(z,'xg')==null?null:+sum(z,'xg').toFixed(1),ri,mo]}}catch(e){console.log('experience note failed',id,e.message)}
-    // v596: what the brain gives the first time a match with 0-0 or one goal is at 30'-32', for the notebook of the match page; kept 48 hours
-    if(st.short==='1H'&&(st.elapsed||0)>=30&&(st.elapsed||0)<=32&&is30(f)&&is30(d)&&gl30(f)===gl30(d)&&!light&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f),y.g]}catch(e){console.log("30' note failed",id,e.message)}
+    // v596: what the brain gives the first time a match with 0-0 or one goal is at 20'-22' (v641, before it 30'-32'), for the notebook of the match page; kept 48 hours
+    if(st.short==='1H'&&(st.elapsed||0)>=20&&(st.elapsed||0)<=22&&is30(f)&&is30(d)&&gl30(f)===gl30(d)&&!light&&!c.y)try{delete S.snap[id];recMerge({M:{[id]:c}});const y=brain30(f);if(y&&y.now)c.y=[y.m,r3(y.p),r3(y.u),y.o,sot30(f),y.g,y.lam==null?null:+y.lam.toFixed(2)]}catch(e){console.log("20' note failed",id,e.message)}
     // v591: the price of one more goal, one entry a minute from 46' on, for the graph of the match page; 0 = no price, locked, or still at the old score
     if(st.short==='2H'){const g=d.goals.home??0,k=d.goals.away??0,z=(S.lsc||{})[id],o=z&&(z.blk||z.h!=null&&z.h!==g||z.a!=null&&z.a!==k)?0:mainOver(S.lodds[id],g+k+.5,false)||0,m=minOf(st),P=c.P=c.P||[],w=P[P.length-1];put(P,w,m,g+k,o);if(light)rows.push({k:'p',id,t:now,m:st.elapsed||0,ex:st.extra||null,g:[g,k],o})}
     // v596: the same in the first half, from the first minute and at every score (v597)
@@ -123,6 +124,9 @@ async function collect(L,light){
     const x=M[id].x;if(X&&x&&x[0]<=82&&['FT','AET','PEN'].includes(sh)&&ft.home!=null&&!X.M.some(m=>m[0]===id)){const g=x[2]+x[3],y=ft.home+ft.away>g?1:0,e=ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&e.time.elapsed<=90).sort((a,b)=>a.time.elapsed-b.time.elapsed||(a.time.extra||0)-(b.time.extra||0))[g];
       X.M.push([id,Math.round(new Date(d.fixture.date).getTime()/1000),d.teams.home.name,d.teams.away.name,d.league.id,x[0],x[1],x[2],x[3],ft.home,ft.away,y,y&&e?e.time.elapsed+(e.time.extra?'+'+e.time.extra:''):null,x[4],x[5],x[6],x[7],x[8],x[9],x[10],x[11],x[12],x[13],1,x[14]??null]);if(X.M.length>3000)X.M.splice(0,X.M.length-3000);
       const l=X.L[d.league.id]=X.L[d.league.id]||[0,0];l[0]++;l[1]+=y;X.n0++;X.g0+=y;if(x[6]!=null){const k=expKey(x[2]-x[3],x[7],expBin(x[6])),q=X.G[k]=X.G[k]||[0,0];q[0]++;q[1]+=y;X.n1++}X.t=now}
+    // v641: the memory of the zone 20' to half-time: what the brain said there and whether the goal came before half-time (EXP.M2 in index.html)
+    const y=M[id].y;if(X&&y&&y[0]<=22&&ht.home!=null&&!(X.M2=X.M2||[]).some(m=>m[0]===id)){const w=ht.home+ht.away>y[5]?1:0,e=ev.filter(e=>e.type==='Goal'&&!/missed/i.test(e.detail||'')&&e.time.elapsed<=45).sort((a,b)=>a.time.elapsed-b.time.elapsed||(a.time.extra||0)-(b.time.extra||0))[y[5]];
+      X.M2.push([id,Math.round(new Date(d.fixture.date).getTime()/1000),d.teams.home.name,d.teams.away.name,d.league.id,y[0],y[1],y[2],y[3],y[4],y[5],w,w&&e?e.time.elapsed+(e.time.extra?'+'+e.time.extra:''):null,y[6]??null,ht.home+'-'+ht.away]);if(X.M2.length>3000)X.M2.splice(0,X.M2.length-3000);X.t=now}
     // the row nearest to each quarter and the last one of each half
     const Q=new Set();for(const[hf,ms]of[[1,[15,30,99]],[2,[46,60,65,75,80,99]]]){const A=(M[id].R||[]).filter(z=>z[1]===hf);for(const m of ms){let b=null;for(const z of A)if(!b||Math.abs(z[0]-m)<=Math.abs(b[0]-m))b=z;if(b)Q.add(b)}}
     if(Q.size||M[id].P||M[id].y)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P,A:M[id].A,y:M[id].y};
@@ -165,7 +169,7 @@ async function main(){
     // the collector reads the odds of every match: only those of the last 12 hours are kept
     if(keep.odds)try{const o=JSON.parse(keep.odds);for(const k in o)if(Date.now()-o[k].t>432e5)delete o[k];keep.odds=JSON.stringify(o)}catch(e){}
     const txt=JSON.stringify(keep);if(!fs.existsSync(stF)||fs.readFileSync(stF,'utf8')!==txt)fs.writeFileSync(stF,txt)};
-  const sig=()=>JSON.stringify([R.bets,R.br||[],R.brS||null,R.b30||[]]),before=sig();let info;
+  const sig=()=>JSON.stringify([R.bets,R.br||[],R.brS||null,R.b30||[],R.b20||[]]),before=sig();let info;
   // v595: Maritimo - Braga (28/12) was judged at half-time, when the API said 90+1 (see htFix in index.html). Its place takes, once, what the brain said at the real 80', kept in exp.json: 37%, no goal after it
   if(R.brS&&!R.fx1){const c=R.brS,b=c.b,r=v=>+v.toFixed(3);R.fx1=1;c.w--;c.p=r(c.p-.48+.369);c.u=r(c.u-.145+.414);b[2][0]--;b[2][1]--;b[2][2]=r(b[2][2]-.48);b[1][0]++;b[1][2]=r(b[1][2]+.369)}
   let LV=null;try{LV=JSON.parse(fs.readFileSync(path.join(DATA,'live.json'),'utf8'))}catch(e){}
@@ -174,8 +178,8 @@ async function main(){
     const done=R.done||[];delete R.done;if(done.length)fs.appendFileSync(path.join(DATA,'r85-brain.jsonl'),done.map(b=>JSON.stringify(b)).join('\n')+'\n');
     if(sig()!==before||(info&&Date.now()-R.updated>4*6e4)){if(info)R.updated=Date.now();fs.writeFileSync(outF,JSON.stringify(R))}
     saveState()}
-  const D=R.bets.filter(b=>b.res==='W'||b.res==='L');
-  console.log(`80+ robot: live ${info.live}, near 80' ${info.near}, bets ${R.bets.length}, open ${R.bets.filter(b=>!b.res).length}, won ${D.filter(b=>b.res==='W').length} of ${D.length}; 30': near ${info.n30}, bets ${(R.b30||[]).length}`);
+  const N=R.b20||[],D=N.filter(b=>b.res==='W'||b.res==='L');
+  console.log(`20' robot: live ${info.live}, in the zone ${info.n30}, bets ${N.length}, open ${N.filter(b=>!b.res).length}, won ${D.filter(b=>b.res==='W').length} of ${D.length}`);
   // the bets are already saved: a failure or a slow answer here can only lose one minute of the collection
   let slow;try{
     const lvF=path.join(DATA,'live.json'),RD=path.join(DATA,'rec');let L={v:1,t:0,M:{}};try{if(fs.existsSync(lvF))L=JSON.parse(fs.readFileSync(lvF,'utf8'))}catch(e){console.log('live.json unreadable, starting clean:',e.message)}
