@@ -87,7 +87,7 @@ async function collect(L,light,F){
   for(const f of S.live){
     const id=f.fixture.id,c=M[id]=M[id]||{t0:now,R:[]};
     // the pre-match odds of a match are read once; at most 15 matches a minute, so that a busy start does not delay the round
-    if(!light&&!c.o&&q<15){q++;try{const od=await oddsFor(f);if(F&&od&&od.fta)F.M[id]=[od.fta.h,od.fta.a];let o=null;try{o=predict(f,false).o}catch(e){}
+    if(!light&&!c.o&&q<15){q++;try{const od=await oddsFor(f);if(F&&od&&od.fta)F.M[id]=[od.fta.h,od.fta.a];if(F&&od&&od.h2){F.H=F.H||{};F.H[id]=[od.h2]}let o=null;try{o=predict(f,false).o}catch(e){}
       rows.push({k:'m',id,t:now,lg:f.league.id,lgn:f.league.country+' · '+f.league.name,se:f.league.season,ko:f.fixture.date,h:[f.teams.home.id,f.teams.home.name],a:[f.teams.away.id,f.teams.away.name],lH:o?r3(o.lH):null,lA:o?r3(o.lA):null,pO:od?r3(od.pO):null,tot:od?od.tot:null,mw:od&&od.mw?[od.mw.h,od.mw.a]:null});c.o=1}catch(e){console.log('match row failed',id,e.message)}}
     // v586: the expectation from the first live price, for a match without a price before kick-off
     try{lamOf(f);const e=S.le[id];if(e)c.e=[e.e,e.m]}catch(e){}
@@ -128,10 +128,11 @@ async function collect(L,light,F){
     if(Q.size||M[id].P||M[id].y)ends[id]={t:now,R:M[id].R.filter(z=>Q.has(z)),P:M[id].P,A:M[id].A,y:M[id].y};
     delete M[id]}
   // v636: F = bot-data/fgp.json, the price of each team to score first, for the season line of the match page: {M:{match id:[home,away]},d:[days done],q:[ids to read]}. The API keeps a price 7 days: what was missed in the last 6 days is read again, at most 6 matches a minute and only while the round is quick
-  if(F&&!light)try{F.d=F.d||[];F.q=F.q||[];const quick=()=>Date.now()-now<12e3;
+  // v639: H = {match id:[price of over 1.5 in the second half]}; the first time the last 6 days are read again for it
+  if(F&&!light)try{if(!F.h){F.h=1;F.H=F.H||{};F.d=[];F.q=[]}F.d=F.d||[];F.q=F.q||[];const quick=()=>Date.now()-now<12e3;
     if(!F.q.length&&quick()){let day=null;for(let k=new Date(now).getUTCHours()<6?2:1;k<=6&&!day;k++){const x=new Date(now-k*864e5).toISOString().slice(0,10);if(!F.d.includes(x))day=x}
-      if(day){const a=active();for(const f of await api('/fixtures?date='+day)||[])if(a.has(f.league.id)&&['FT','AET','PEN'].includes(f.fixture.status.short)&&!F.M[f.fixture.id])F.q.push([f.fixture.id,f.fixture.date]);F.d.push(day);F.d=F.d.slice(-10)}}
-    for(let i=0;i<6&&F.q.length&&quick();i++){const [id,date]=F.q.shift(),o=await oddsFor({fixture:{id,date}});if(o&&o.fta)F.M[id]=[o.fta.h,o.fta.a]}}catch(e){console.log('first goal prices failed',e.message)}
+      if(day){const a=active();for(const f of await api('/fixtures?date='+day)||[])if(a.has(f.league.id)&&['FT','AET','PEN'].includes(f.fixture.status.short)&&!(F.M[f.fixture.id]&&F.H[f.fixture.id]))F.q.push([f.fixture.id,f.fixture.date]);F.d.push(day);F.d=F.d.slice(-10)}}
+    for(let i=0;i<6&&F.q.length&&quick();i++){const [id,date]=F.q.shift(),o=await oddsFor({fixture:{id,date}});if(o&&o.fta)F.M[id]=[o.fta.h,o.fta.a];if(o&&o.h2)F.H[id]=[o.h2]}}catch(e){console.log('first goal prices failed',e.message)}
   L.v=1;L.t=now;return{rows,results,ends,n:S.live.length,st:Object.values(M).filter(c=>c.R.length>1).length};
 }
 
