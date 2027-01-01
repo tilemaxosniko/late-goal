@@ -716,7 +716,11 @@ const LK=['Total Shots','Shots on Goal','Corner Kicks','expected_goals','Shots i
 const recPack=s=>[s.m,s.hf,Math.round(s.t/1000),...[s.h,s.a].map(x=>LK.map(k=>x.all&&x.all[k]!=null?x.all[k]:null))];
 const recOpen=r=>{const T=v=>{const all={};LK.forEach((k,i)=>{if(v[i]!=null)all[k]=v[i]});const g=i=>v[i]==null?null:v[i];return{sh:g(0),sot:g(1),cor:g(2),xg:g(3),box:g(4),all}};return{m:r[0],hf:r[1],t:r[2]*1000,h:T(r[3]),a:T(r[4]),rb:1}};
 let REC=null,RECT=0;
-function recMerge(j){for(const id in j.M||{}){for(const p of j.M[id].P||[])pxPut(id,p);for(const p of j.M[id].A||[])pxPut('a'+id,p);if(j.M[id].y)Y30[id]=j.M[id].y;const e=j.M[id].e;if(e&&!(S.le[id]&&S.le[id].m<=e[1]))leSet(id,{e:e[0],m:e[1]});const own=(S.snap[id]||[]).filter(x=>!x.rb),hf=x=>x.hf||(x.m<=45?1:2),K=new Set(own.map(x=>hf(x)+'_'+x.m)),add=(j.M[id].R||[]).map(recOpen).filter(x=>!K.has(x.hf+'_'+x.m));if(!add.length)continue;
+/* v674 (user 1/1 16:47): three minutes after the end of the first half a match leaves the Live list and the companion. When the half ended: the recorder's first half-time minute; else the moment this phone saw the change; else the real kick-off + 48' (usual whistle 47'-48') */
+const HTS={},H1S={};
+function htNote(f){const s=f.fixture.status.short,id=f.fixture.id,n=Date.now();if(s==='1H'){H1S[id]=n;delete HTS[id]}else if(s==='HT'&&!HTS[id]){const k=f.fixture.periods&&f.fixture.periods.first;HTS[id]=k&&!(n-H1S[id]<18e4)?Math.min(n,k*1000+288e4):n}return HTS[id]}
+const htOver=f=>f.fixture.status.short==='HT'&&Date.now()-htNote(f)>=18e4;
+function recMerge(j){for(const id in j.M||{}){const q=(j.M[id].R||[]).find(r=>r[1]===2&&r[0]<=46);if(q)HTS[id]=q[2]*1000;for(const p of j.M[id].P||[])pxPut(id,p);for(const p of j.M[id].A||[])pxPut('a'+id,p);if(j.M[id].y)Y30[id]=j.M[id].y;const e=j.M[id].e;if(e&&!(S.le[id]&&S.le[id].m<=e[1]))leSet(id,{e:e[0],m:e[1]});const own=(S.snap[id]||[]).filter(x=>!x.rb),hf=x=>x.hf||(x.m<=45?1:2),K=new Set(own.map(x=>hf(x)+'_'+x.m)),add=(j.M[id].R||[]).map(recOpen).filter(x=>!K.has(x.hf+'_'+x.m));if(!add.length)continue;
   S.snap[id]=own.concat(add).sort((x,y)=>hf(x)-hf(y)||x.m-y.m).slice(-130)}}
 async function recLoad(){if(globalThis.__noBot||key==='demo'||Date.now()-RECT<4*6e4)return;const t0=RECT;RECT=Date.now();try{const r=await fetch('https://raw.githubusercontent.com/tilemaxosniko/late-goal/bot-data/live.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(!j||!j.M)return;REC={t:j.t,n:Object.keys(j.M).length};recMerge(j);if(['live','det','ov'].includes(tab))render()}catch(_){RECT=t0?Date.now()-3*6e4:0}}
 function recordSnap(d){const st=statsOf(d);if(!st)return;const id=d.fixture.id,m=minOf(d.fixture.status);
@@ -838,7 +842,7 @@ async function refreshLive(){
       S.xg[d.fixture.id]={x,events:d.events,lineups:d.lineups};recordSnap(d)}}catch(_){}}
   await withLimit(live.flatMap(f=>[[f.teams.home.id,f],[f.teams.away.id,f]]),4,([t,f])=>teamStats(t,f.league.id,f.league.season));
   await withLimit(live,4,f=>oddsFor(f));
-  S.live=live;
+  S.live=live;live.forEach(htNote);
   await standFor(live,15*6e4);
   S.live=live;
   try{const lo=await api('/odds/live');S.lot=Date.now();S.lodds={};S.lsc={};for(const x of lo||[])loddsPut(x)}catch(_){}try{sctUpd(live)}catch(_){}try{if(typeof avGoalScan==='function')avGoalScan(live)}catch(_){}
@@ -1489,7 +1493,7 @@ function cpMake(fx,nm,sg){const st=fx.fixture.status,s=st.short,H=fx.teams.home.
 function cpSc(fx,m){const G=tkGoals(fx).filter(g=>g.m<=m&&g.m<=45),l=G[G.length-1],s=fx.fixture.status.short,ht=fx.score&&fx.score.halftime,n=s==='1H'?fx.fixture.status.elapsed||0:45;if(m>=n){if(s==='1H')return(fx.goals.home||0)+'-'+(fx.goals.away||0);if(ht&&ht.home!=null)return ht.home+'-'+ht.away}return l?l.h+'-'+l.a:'0-0'}
 /* which match: LS cpF = id of the followed one; it is let go when the second half is under way */
 const cpGet=id=>D.fx&&D.fx.fixture.id==id&&tab==='det'?D.fx:(S.live||[]).find(f=>f.fixture.id==id)||(D.fx&&D.fx.fixture.id==id?D.fx:null)||findFx(id);
-const cpAct=fx=>{if(!fx)return false;const s=fx.fixture.status,k=s.short;return k==='1H'||k==='HT'||['NS','TBD'].includes(k)&&+new Date(fx.fixture.date)-Date.now()<12*36e5};
+const cpAct=fx=>{if(!fx)return false;const s=fx.fixture.status,k=s.short;return k==='1H'||k==='HT'&&!htOver(fx)||['NS','TBD'].includes(k)&&+new Date(fx.fixture.date)-Date.now()<12*36e5};
 function cpFx(){const id=LS.get('cpF',0);if(!id)return null;const fx=cpGet(id);return cpAct(fx)?fx:null}
 function cpSet(id){LS.set('cpF',id||0);cpDraw()}
 /* opening a match takes the companion along when it follows no other */
@@ -1723,7 +1727,7 @@ function zwRender(o){const x=o.x||{},sg=v=>(v>0.004?'+':v<-0.004?'−':'')+'€'
   return '<div class="zwP'+(op.length?' on'+(op.some(x=>blkOn(x))?'':' nb'):'')+(o.ghost?' gh':'')+(o.cls?' '+o.cls:'')+'" data-k="'+K+'"><div class="zwh"><div class="zwt">'+(o.rank?'<span class="rbrk">'+o.rank+'</span>':'')+(o.ghost?'<span class="rbgh" title="Σκιώδες: μόνο καταγραφή">👻</span> ':'')+o.title+' '+zwHr(w,l)+(o.sub?'<i>'+o.sub+'</i>':'')+'</div>'+(typeof o.bank==='number'?'<div class="zwb"><b class="'+((o.pl??0)>=-0.004?'zwg':'zwr')+'">'+eur(o.bank)+'</b><i class="'+cl(o.pl||0)+'">'+sg(o.pl||0)+' από την αρχή</i></div>':'')+'</div>'
     +zwCrit(K)+'<div class="zwg3">'+cell('Σήμερα',typeof x.day==='number'?sg(x.day):'–',typeof x.day==='number'?cl(x.day):'')+cell('Σήμερα Κ-Χ',typeof x.dw==='number'?x.dw+'-'+x.dl:'–')+cell('Ανοιχτά',op.length+(op.length&&op.every(b=>b._s!=null)?' · '+eur(op.reduce((a,b)=>a+b._s,0)):''))+cell('Σύνολο Κ-Χ',w+'-'+l)+cell('Ευστοχία',w+l?Math.round(100*w/(w+l))+'%':'–')+((u)=>cell('Συνήθως',u==null?'–':Math.round(100*u)+'%'))(uslAv(String(K).replace(/^T/,'').replace(/^undefined$/,'z1'),dn.filter(b=>!b.wk&&(b.res==='W'||b.res==='L'))))+(o.cells||[]).map(c=>cell(c[0],c[1],c[2])).join('')+'</div>'
     +opH+tbl+(o.by||'')+'</div>'}
-const lvOut=f=>!Z80&&['2H','ET','BT','P','FT','AET','PEN'].includes(f.fixture.status.short);
+const lvOut=f=>!Z80&&(htOver(f)||['2H','ET','BT','P','FT','AET','PEN'].includes(f.fixture.status.short));
 function render(){try{aixLoad()}catch(_){}try{botLoad();bkPill()}catch(_){}try{gdBar()}catch(_){}try{ptBar()}catch(_){}try{o25Bar()}catch(_){}try{rbBar()}catch(_){}try{znK()}catch(_){}cpDraw();
   /* v535 (user 2026-12-25): the minute picker is back, at the end of the page under the matches (its old place has his bankroll); in Έλεγχος it stays on top */{const T=$('thrBox'),V=$('view');T.style.display=!ONLY85&&['live','pre','fav','bt'].includes(tab)?'flex':'none';if(tab==='bt'){if(T.nextElementSibling!==V)V.before(T)}else if(T.previousElementSibling!==V)V.after(T)}
   $('thrBox').innerHTML='<span>Γκολ μετά</span>'+[70,75,80,85,90].map(t=>`<button data-t="${t}" aria-pressed="${t===thr}">${t===90?"90'+":t+"'"}</button>`).join('');
@@ -1906,13 +1910,13 @@ function findAny(id){return findFx(id)||(FAV[id]&&FAV[id].fx)||null}
 /* v672 (user 16:29 «να λειτουργεί καλύτερα»): the bars follow the finger pixel by pixel (z 0 = in sight, 1 = away), also while the page coasts; when it rests they finish in the last direction; near the top they slide in with the page */
 /* v673 (user 16:41 «με το που 1 δευτερόλεπτο δεν ακουμπώ … όλη η οθόνη»): one second without a touch and the bars leave; a tap brings them back for 2.5 s, time to reach a button. At the top of the page the empty place of the title closes too */
 const ZN={y:0,z:0,d:0,h:0,f:0,g:0,w:0,s:0,k:'',i:0,m:0,a:-1};
-function znI(ms){clearTimeout(ZN.i);ZN.i=setTimeout(()=>{const m=document.getElementById('moreSh'),c=document.getElementById('cpS'),A=document.activeElement,g=document.getElementById('gdB');if(ZN.f||m&&!m.hidden||c&&!c.hidden||GDX||A&&(/^(INPUT|TEXTAREA|SELECT)$/.test(A.tagName)||A.matches('header *,nav *')&&A.matches(':focus-visible')))return znI(1000);if(ZN.z===1)return;
-  const o=e=>e?e.offsetHeight:0,t=o(document.querySelector('header'))+(g&&g.classList.contains('bad')?0:o(g))-o(document.getElementById('znS')),y=window.scrollY;if(y<t){ZN.a=Math.min(t,document.documentElement.scrollHeight-innerHeight);if(ZN.a>y)znS(ZN.a)}zn(1)},ms||1000)}
+function znI(ms){clearTimeout(ZN.i);ZN.i=setTimeout(()=>{const m=document.getElementById('moreSh'),c=document.getElementById('cpS'),A=document.activeElement,g=document.getElementById('gdB');if(ZN.f||m&&!m.hidden||c&&!c.hidden||GDX||A&&(/^(INPUT|TEXTAREA|SELECT)$/.test(A.tagName)||A.matches('header *,nav *')&&A.matches(':focus-visible')))return znI(1000);
+  const o=e=>e?e.offsetHeight:0,t=o(document.querySelector('header'))+(g&&g.classList.contains('bad')?0:o(g))-o(document.getElementById('znS')),y=window.scrollY;if(y<t){ZN.a=Math.min(t,document.documentElement.scrollHeight-innerHeight);if(ZN.a>y)znS(ZN.a)}if(ZN.z!==1)zn(1)},ms||1000)}
 function znS(t){ZN.g=0;window.scrollTo({top:t,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function znT(){if(ZN.z>0){const b=ZN.a>=0&&Math.abs(window.scrollY-ZN.a)<3;ZN.a=-1;zn(0);if(b)znS(0);znI(2500)}}
 function znA(){for(const e of[document.querySelector('header'),document.querySelector('nav'),...['gdB','cpB','znS'].map(i=>document.getElementById(i))])if(e&&e._z!==ZN.z){e._z=ZN.z;e.style.setProperty('--z',ZN.z)}}
 function zn(z){document.body.classList.remove('zf');if(ZN.z!==z)ZN.s=Date.now();ZN.z=z;ZN.d=0;ZN.y=window.scrollY;znA()}
-function znK(){const k=tab+(tab==='det'?D.id:'');if(k!==ZN.k){ZN.k=k;ZN.g=0;ZN.a=-1;zn(0);if(!globalThis.__noBot)znI()}else znA()}
+function znK(){const k=tab+(tab==='det'?D.id:'');if(k!==ZN.k){ZN.k=k;ZN.g=0;ZN.a=-1;zn(0);if(!globalThis.__noBot)znI()}else{znA();/* v674: the page was still short when the bars left (the app was loading): close the empty place as soon as the list is there */if(ZN.z===1&&!ZN.f&&!ZN.g&&!globalThis.__noBot&&window.scrollY<70)znI(150)}}
 function znE(){clearTimeout(ZN.w);ZN.w=setTimeout(()=>{if(ZN.f)return;ZN.g=0;if(ZN.z>0&&ZN.z<1)zn(window.scrollY<160?0:Math.abs(ZN.d)>8?+(ZN.d<0):+(ZN.z>.5));else zn(ZN.z)},130)}
 function znInit(){if(globalThis.__noBot)return;const e=document.createElement('div');e.id='znS';document.body.appendChild(e);const on=(k,f)=>window.addEventListener(k,f,{passive:true});on('touchstart',()=>{ZN.f=ZN.g=1;ZN.m=0;clearTimeout(ZN.i)});on('touchmove',()=>{ZN.m=1});on('wheel',()=>{ZN.g=1;znE();znI()});on('pointermove',e=>{if(e.pointerType==='mouse'&&ZN.z<1)znI()});on('click',e=>{if(!ZN.f&&e.pointerType==='mouse')setTimeout(znT,0)});for(const k of['touchend','touchcancel'])on(k,e=>{ZN.f=e.touches.length;znE();znI();if(!ZN.f&&!ZN.m&&k==='touchend')setTimeout(znT,80)});document.addEventListener('focusin',e=>{if(e.target.closest('header,nav,#gdB')&&e.target.matches(':focus-visible'))zn(0)});
   on('scroll',()=>{const h=document.documentElement.scrollHeight,y=Math.max(0,Math.min(window.scrollY,h-innerHeight)),d=y-ZN.y,m=document.getElementById('moreSh'),same=h===ZN.h;ZN.y=y;ZN.h=h;if(!ZN.g)return;znE();znI();if(!d||!same||m&&!m.hidden)return;ZN.d=d>0===ZN.d>0?ZN.d+d:d;ZN.a=-1;const z=d<0&&y<160?ZN.z*y/(y-d):Math.max(0,Math.min(1,ZN.z-d/90));if(z===ZN.z)return;if(Date.now()-ZN.s>210)document.body.classList.add('zf');ZN.z=+z.toFixed(3);znA()})}
